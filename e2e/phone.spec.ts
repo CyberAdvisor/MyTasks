@@ -529,7 +529,7 @@ test('with Daily Notes on, the calendar tops the Home screen and a tap opens a d
   await fakeGitHub(context);
   await connect(page);
   await page.goto('/app/#/');
-  const calendar = page.getByRole('navigation', { name: 'Lists' }).getByRole('region', { name: 'Calendar' });
+  const calendar = page.getByRole('navigation', { name: 'Lists' }).getByRole('region', { name: 'Calendar', exact: true });
   await expect(calendar).toBeVisible();
   // A later day in view: the first day after today in the month shown, else next month's first.
   const later = await calendar.locator('button.day:not(.past):not(.today)').first();

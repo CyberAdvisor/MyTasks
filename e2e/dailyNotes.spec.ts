@@ -87,7 +87,7 @@ test('a daily note in Today, switched on per device, synced to another device', 
 
 /** The sidebar calendar's button for `date`, moving to its month first. */
 async function dayButton(page: Page, date: string) {
-  const calendar = page.getByRole('region', { name: 'Calendar' });
+  const calendar = page.getByRole('region', { name: 'Calendar', exact: true });
   const shown = await calendar.locator('button[data-date]').first().getAttribute('data-date');
   const months = (Number(date.slice(0, 4)) - Number(shown!.slice(0, 4))) * 12 + Number(date.slice(5, 7)) - Number(shown!.slice(5, 7));
   for (let i = 0; i < Math.abs(months); i++) {
@@ -120,7 +120,7 @@ test('the sidebar calendar opens past and later days; a completed task opens wit
   await restoreSample(page, sample);
   await dailyNotesSwitch(page, true);
   await openList(page, 'Today');
-  const calendar = page.getByRole('region', { name: 'Calendar' });
+  const calendar = page.getByRole('region', { name: 'Calendar', exact: true });
   await expect(calendar).toBeVisible();
   await expect(calendar.locator(`button[data-date="${day()}"]`)).toHaveAttribute('aria-current', 'date');
   await expect(await dayButton(page, day(3))).toHaveAccessibleName(/tasks scheduled$/);
@@ -179,6 +179,6 @@ test('the sidebar calendar opens past and later days; a completed task opens wit
   await expect(calendar.locator('button[data-date]')).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Show the calendar' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Calendar' }).locator('button[data-date]')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Calendar', exact: true }).locator('button[data-date]')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
