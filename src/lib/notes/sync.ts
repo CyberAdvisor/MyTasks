@@ -19,7 +19,7 @@ import type { DeviceConfig, NotesMark } from '../sync/device';
 import type { LostChange } from '../sync/lost';
 import { nowIso } from '../model/ids';
 import { formatWeekdayDate } from '../model/dates';
-import { lostNotes, mergeNotes, notesStamp, readNotesFile, type DayNote } from './model';
+import { lostNotes, mergeNotes, notesReplacement, notesStamp, readNotesFile, type DayNote } from './model';
 import { applyNotes, readNotes } from './store';
 
 /**
@@ -137,4 +137,36 @@ export async function adoptNotes(config: DeviceConfig, file: string | null): Pro
   const keep = new Set(remote.notes.map((n) => n.date));
   const drop = (await readNotes()).map((n) => n.date).filter((d) => !keep.has(d));
   await applyNotes(remote.notes, drop);
+}
+
+/** The notes part of a restore, worked out before anything is replaced (FR-12.8). */
+export interface NotesRestore {
+  /** What this device's notes become. */
+  notes: DayNote[];
+  /** The gist's new notes.json, or null to leave the gist's file alone. */
+  content: string | null;
+  /** The notes, encrypted, would be over MAX_FILE_CHARS: the restore must not go ahead. */
+  tooLarge: boolean;
+}
+
+/**
+ * Work out a restore's notes from the backup's (`backup`) and the gist's
+ * notes file (`file`, null when it has none). A gist notes file that can't be
+ * opened is left as it is (never written over, as in a sync), and this
+ * device's notes are still replaced; with no notes anywhere, no file is made.
+ */
+export async function prepareNotesRestore(config: DeviceConfig, backup: DayNote[], file: string | null, now: string): Promise<NotesRestore> {
+  const remote = file === null ? { notes: [] } : await openNotes(config, file);
+  const known = [...(await readNotes()), ...(remote?.notes ?? [])].map((n) => n.date);
+  const notes = notesReplacement(backup, known, now);
+  if (!remote || !notes.length) return { notes, content: null, tooLarge: false };
+  const sealed = await sealNotes(config, notes);
+  return { notes, content: sealed?.content ?? null, tooLarge: !sealed };
+}
+
+/** Write a restore's notes file to the gist (`prepareNotesRestore`'s content). */
+export async function writeRestoredNotes(config: DeviceConfig, content: string): Promise<void> {
+  await writeNotes(config.token, config.gistId, content);
+  size.set(content.length);
+  problem.set(null);
 }

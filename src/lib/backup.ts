@@ -4,11 +4,17 @@
  *
  * The file is unencrypted JSON: a header saying what it is (`format`,
  * `formatVersion`, `schema`, when it was saved and by which version), then
- * the same tables and synced settings the gist holds (sync/payload.ts). It
- * is built only from the synced tables, in one transaction (readLocal), so
- * it never holds the token, the gist id or the key, which live in the
- * separate `mytasks-device` database. Saving needs no network, so it works
- * whatever state the gist is in.
+ * the same tables and synced settings the gist holds (sync/payload.ts), and
+ * from format version 2 the gist's daily notes (`notes`, as notes.json holds
+ * them, FR-24.1). It is built only from the synced tables, in one
+ * transaction (readLocal), and the notes database, so it never holds the
+ * token, the gist id or the key, which live in the separate `mytasks-device`
+ * database. Saving needs no network, so it works whatever state the gist is
+ * in.
+ *
+ * A version 1 file (no notes) still restores, leaving the notes as they are.
+ * Each part keeps its own 5 MB limit, as in the gist: the tasks' part and the
+ * notes' part are each checked against MAX_FILE_CHARS.
  *
  * Restoring the file is SyncEngine.restore (sync/sync.svelte.ts).
  */
@@ -23,12 +29,14 @@ import type { BaseRecord, Todo } from './model/types';
 import { datedOutOfDeferred } from './model/lists';
 import type { Browser } from './pwa/platform';
 import { gistFileName, type GistLabel } from './model/settings';
+import { readNotesFile, type DayNote } from './notes/model';
+import { readNotes } from './notes/store';
 
 /** What a backup file says it is. */
 export const BACKUP_FORMAT = 'mytasks-backup';
 
-/** The layout of the file around the list; raise it if the header changes. */
-export const BACKUP_FORMAT_VERSION = 1;
+/** The layout of the file around the list; raise it if the header changes. 2 added `notes`. */
+export const BACKUP_FORMAT_VERSION = 2;
 
 /** A backup file as written. */
 export interface BackupFile extends Payload {
@@ -38,6 +46,8 @@ export interface BackupFile extends Payload {
   savedAt: string;
   /** The app version that saved it. */
   appVersion: string;
+  /** The daily notes and their tombstones, oldest day first (format version 2). */
+  notes?: DayNote[];
 }
 
 /** A backup file that passed every check, ready to restore. */
@@ -45,11 +55,13 @@ export interface Backup {
   /** The list, upgraded to this version's schema. */
   list: Payload;
   savedAt: string;
+  /** The daily notes, or null for a version 1 file, whose restore leaves the notes as they are. */
+  notes: DayNote[] | null;
 }
 
 /**
  * Why a file can't be restored:
- * - `toolarge`: over 5 MB, larger than the gist can hold
+ * - `toolarge`: its tasks or its notes over 5 MB, larger than the gist can hold
  * - `toomany`: more tasks than the limit (MAX_TASKS, NFR-7)
  * - `notbackup`: not JSON, or not a My Tasks backup file
  * - `newer`: saved by a newer version of My Tasks
@@ -89,7 +101,8 @@ export function backupFileName(at: Date, gist: GistLabel): string {
 /** The backup file's text, from one consistent snapshot of this device. */
 export async function buildBackup(savedAt = nowIso()): Promise<string> {
   const list = await readLocal();
-  const file: BackupFile = { format: BACKUP_FORMAT, formatVersion: BACKUP_FORMAT_VERSION, savedAt, appVersion: VERSION, ...list };
+  const notes = await readNotes();
+  const file: BackupFile = { format: BACKUP_FORMAT, formatVersion: BACKUP_FORMAT_VERSION, savedAt, appVersion: VERSION, ...list, notes };
   return JSON.stringify(file, null, 1);
 }
 
@@ -100,7 +113,8 @@ export async function buildBackup(savedAt = nowIso()): Promise<string> {
  * the gist (sync/validate.ts). Throws BackupError.
  */
 export function readBackup(text: string): Backup {
-  if (text.length > MAX_FILE_CHARS) throw new BackupError('toolarge');
+  // Both parts at their limit, with room for the header; each part is checked below.
+  if (text.length > 2 * MAX_FILE_CHARS + 1024) throw new BackupError('toolarge');
   let file: unknown;
   try {
     file = JSON.parse(text);
@@ -113,6 +127,10 @@ export function readBackup(text: string): Backup {
   if ((f.formatVersion as number) > BACKUP_FORMAT_VERSION) throw new BackupError('newer');
   if (typeof f.savedAt !== 'string' || Number.isNaN(Date.parse(f.savedAt))) throw new BackupError('invalid');
   const { app, schema, tables, settings } = f;
+  if (JSON.stringify({ app, schema, tables, settings }).length > MAX_FILE_CHARS) throw new BackupError('toolarge');
+  const notes = f.formatVersion === 1 ? null : readNotesFile({ format: 1, notes: f.notes });
+  if (f.formatVersion !== 1 && !notes) throw new BackupError('invalid');
+  if (notes && JSON.stringify(notes).length > MAX_FILE_CHARS) throw new BackupError('toolarge');
   let list: Payload;
   try {
     list = checkList({ app, schema, tables, settings });
@@ -128,19 +146,32 @@ export function readBackup(text: string): Backup {
     return change ? { ...r, ...change } : r;
   };
   list = { ...list, tables: { ...list.tables, todos: list.tables.todos.map(fix), projects: list.tables.projects.map(fix) } };
-  return { list, savedAt: f.savedAt };
+  return { list, savedAt: f.savedAt, notes };
 }
 
-/** What a list holds, not counting deleted records, for the restore confirmation. */
-export function countsOf(list: Payload): { tasks: number; projects: number; areas: number } {
+/** What a backup holds, for the restore confirmation. */
+export interface BackupCounts {
+  tasks: number;
+  projects: number;
+  areas: number;
+  /** Daily notes, for a file that has them (format version 2). */
+  notes?: number;
+}
+
+/** What a list holds, and its notes when given, not counting deleted records or cleared days. */
+export function countsOf(list: Payload, notes: DayNote[] | null = null): BackupCounts {
   const live = (rows: BaseRecord[]) => rows.filter((r) => !r.deletedAt).length;
-  return { tasks: live(list.tables.todos), projects: live(list.tables.projects), areas: live(list.tables.areas) };
+  const counts: BackupCounts = { tasks: live(list.tables.todos), projects: live(list.tables.projects), areas: live(list.tables.areas) };
+  if (notes) counts.notes = notes.filter((n) => !n.deletedAt).length;
+  return counts;
 }
 
-/** "142 tasks, 9 projects and 3 areas". */
-export function countsText(c: { tasks: number; projects: number; areas: number }): string {
+/** "142 tasks, 9 projects and 3 areas", or "…, 3 areas and 40 daily notes". */
+export function countsText(c: BackupCounts): string {
   const n = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
-  return `${n(c.tasks, 'task')}, ${n(c.projects, 'project')} and ${n(c.areas, 'area')}`;
+  const parts = [n(c.tasks, 'task'), n(c.projects, 'project'), n(c.areas, 'area')];
+  if (c.notes !== undefined) parts.push(n(c.notes, 'daily note'));
+  return `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`;
 }
 
 /**

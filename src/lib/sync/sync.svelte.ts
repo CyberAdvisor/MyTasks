@@ -35,8 +35,9 @@ import { exclusive } from './lock';
 import { onReturn } from '../pwa/onReturn';
 import { receiveCalendar, showSavedCalendar } from '../calendar/calendar';
 import { receiveTicks } from '../reminders/ticks';
-import { adoptNotes, rewriteNotes } from '../notes/sync';
-import { deleteNotesDb } from '../notes/store';
+import { adoptNotes, prepareNotesRestore, rewriteNotes, writeRestoredNotes } from '../notes/sync';
+import { applyNotes, deleteNotesDb } from '../notes/store';
+import type { DayNote } from '../notes/model';
 import type { LostChange } from './lost';
 
 /** Delay between a local change and the sync that pushes it. */
@@ -416,12 +417,19 @@ export class SyncEngine {
    * last write fails (offline, say), this device is already restored and
    * the next sync pushes it: 'pending'. Not an undo step.
    *
+   * The daily notes (`notes`, from a version 2 backup) are replaced the
+   * same way, in the notes database just after the tasks, then written to
+   * notes.json with their own PATCH; a notes file the gist holds that can't
+   * be opened is left as it is (prepareNotesRestore). With `notes` null (a
+   * version 1 backup), the notes are left as they are.
+   *
    * Resolves 'synced' or 'pending', or undefined when the device was
    * disconnected meanwhile.
    */
-  async restore(backup: Payload): Promise<'synced' | 'pending' | undefined> {
+  async restore(backup: Payload, notes: DayNote[] | null = null): Promise<'synced' | 'pending' | undefined> {
     return this.exclusive(async (config) => {
-      const env = envelopeOf(await readGist(config.token, config.gistId));
+      const files = await readGistFiles(config.token, config.gistId);
+      const env = envelopeOf(files.tasks);
       if (env.kdf.salt !== config.salt || env.kdf.iterations !== config.iterations) throw new SyncError('passphrase');
       const remote = await openPayload(config.key, env, 'malformed');
       const gistIds = idsOf(remote);
@@ -430,10 +438,14 @@ export class SyncEngine {
       const known = idsOf(await readLocal());
       for (const t of SYNCED_TABLES) known[t].push(...gistIds[t]);
       await sealPayload(config, replacement(backup, known, now));
+      const notesPlan = notes ? await prepareNotesRestore(config, notes, files.notes, now) : null;
+      if (notesPlan?.tooLarge) throw new SyncError('toolarge');
       await replaceLocal(backup, gistIds, now);
+      if (notesPlan) await applyNotes(notesPlan.notes, []);
       clearUndo();
       try {
         await writeGist(config.token, config.gistId, await sealPayload(config, await readLocal()));
+        if (notesPlan?.content) await writeRestoredNotes(config, notesPlan.content);
       } catch (e) {
         // The next sync is a full one.
         await saveConfig({ ...config, lastSync: undefined });

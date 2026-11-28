@@ -4,6 +4,19 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.15.3"></a>
+
+## 1.15.3 — 2026-11-28
+
+### Added
+
+- Settings › Daily Notes › Archive Notes… saves the notes for days more than a number of days ago (365 to start with) to a new Markdown file, "My Tasks Default notes archive 2026-11-28.md", a heading for each day with its bullets, then removes them from every device after a confirmation. A note written ahead is archived only once its day is past. The file isn't encrypted, and My Tasks can't read it back in.
+- Once the notes file reaches 4.5 MB of its 5 MB, Settings › Daily Notes says so, and the sidebar's Make room opens Settings at Daily Notes when only the notes are near their limit.
+
+### Changed
+
+- A backup file holds the daily notes too (format version 2), and Restore from Backup… replaces the notes with the backup's on every device, as it does the tasks. The confirmation counts the notes. A backup saved before this version still restores, leaving the notes as they are.
+
 <a id="v1.15.2"></a>
 
 ## 1.15.2 — 2026-11-28

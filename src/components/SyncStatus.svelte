@@ -18,7 +18,7 @@
   import { syncMessage, syncedLine } from '../lib/sync/messages';
   import { sync } from '../lib/sync/sync.svelte';
   import { changesSince, taskCount } from '../lib/state/live';
-  import { roomWarning } from '../lib/model/limits';
+  import { roomFix, roomWarning } from '../lib/model/limits';
   import { notesChars } from '../lib/notes/sync';
   import { siteUrl } from '../lib/website';
 
@@ -35,6 +35,8 @@
 
   /** How near the gist's limits it is, by tasks, by size or by its daily notes' size; null when none is near. */
   let room = $derived(roomWarning($taskCount, sync.config?.lastSync?.chars, $notesChars));
+  /** Only the notes near 5 MB: Make room opens Settings › Daily Notes (FR-24.6). */
+  let notesFix = $derived(roomFix($taskCount, sync.config?.lastSync?.chars, $notesChars) === 'notes');
   let line = $derived(syncedLine(sync.status, sync.config?.lastSyncedAt ?? null));
   let message = $derived(syncMessage(sync.status, sync.problem, sync.config?.lastSyncedAt ?? null, waiting));
 
@@ -46,7 +48,12 @@
 
 <div class="sync" role="status">
   {#if room}
-    <a href="{siteUrl('guide')}#task-limit" target="_blank" rel="noopener" class="message limit">
+    <a
+      href={notesFix ? hrefFor({ kind: 'settings', section: 'notes' }) : `${siteUrl('guide')}#task-limit`}
+      target={notesFix ? undefined : '_blank'}
+      rel={notesFix ? undefined : 'noopener'}
+      class="message limit"
+    >
       <Icon name="alert" size={13} color="var(--danger)" />
       <span>{room} <span class="fix">Make room</span></span>
     </a>

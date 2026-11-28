@@ -18,7 +18,7 @@ export type Route =
   | { kind: 'list'; list: BuiltInList }
   | { kind: 'area'; id: ID }
   | { kind: 'project'; id: ID }
-  | { kind: 'settings' }
+  | { kind: 'settings'; section?: 'notes' }
   | { kind: 'search'; query: string; tagIds: ID[] }
   | { kind: 'saved'; id: ID }
   | { kind: 'filter'; filter: BuiltInFilter }
@@ -41,7 +41,7 @@ export function parseHash(hash: string): Route {
   }
   if (parts[0] === 'area' && parts[1]) return { kind: 'area', id: parts[1] };
   if (parts[0] === 'project' && parts[1]) return { kind: 'project', id: parts[1] };
-  if (parts[0] === 'settings') return { kind: 'settings' };
+  if (parts[0] === 'settings') return parts[1] === 'notes' ? { kind: 'settings', section: 'notes' } : { kind: 'settings' };
   if (parts[0] === 'day' && isLocalDate(parts[1])) return { kind: 'day', date: parts[1] };
   if ((LISTS as string[]).includes(parts[0])) return { kind: 'list', list: parts[0] as BuiltInList };
   return { kind: 'home' };
@@ -59,7 +59,7 @@ export function hrefFor(r: Route): string {
     case 'project':
       return `#/project/${r.id}`;
     case 'settings':
-      return '#/settings';
+      return r.section ? `#/settings/${r.section}` : '#/settings';
     case 'search': {
       const params = new URLSearchParams({ q: r.query });
       r.tagIds.forEach((id) => params.append('tag', id));
