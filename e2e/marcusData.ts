@@ -75,6 +75,7 @@ export function marcusBackup(today = new Date()): string {
   const now = day();
   const lastTue = daysSince(today, 2);
   const lastThu = daysSince(today, 4);
+  const lastFri = daysSince(today, 5) || -7;
   const firstNext = daysToNextMonth(today, 1);
   const embargo = embargoDay(today);
   const recital = recitalDay(today);
@@ -360,6 +361,15 @@ export function marcusBackup(today = new Date()): string {
     todo('done-1', 'Send Halcyon the shipping address', { ...show, status: 'completed' }),
     todo('done-2', "Renew Biscuit's dog licence", { ...family, status: 'completed' }),
     todo('done-3', 'Quick Takes: foldables follow-up published', { ...show, status: 'completed' }),
+
+    // Done last Friday: the book's past day (chapter 11), grouped by project, then priority.
+    ...[
+      todo('fri-1', 'Publish episode 212', { projectId: 'channel', priority: 1 }),
+      todo('fri-2', 'Send Nimbus the Q1 read schedule', { projectId: 'nimbus', priority: 2 }),
+      todo('fri-3', 'Reply to listener mail', { projectId: 'channel', priority: 3 }),
+      todo('fri-4', 'Get a quote for the basement drywall', { projectId: 'basement', priority: 3 }),
+      todo('fri-5', "Sign Sofia's field trip form", { projectId: 'logistics', priority: 2 }),
+    ].map((t, i) => ({ ...t, status: 'completed' as const, completedAt: at(today, lastFri, 9 + i), loggedAt: at(today, lastFri, 9 + i) })),
   ]
     .map((t) => (t.id.startsWith('fr-') ? { ...t, projectId: 'review', start: 'unscheduled' as const } : t))
     .map((t) => (t.areaId ? { ...t, areaId: null, projectId: ONGOING[t.id] } : t));
@@ -429,6 +439,13 @@ export function marcusBackup(today = new Date()): string {
       { key: 'priorityLabels', value: ['Must today', 'This week', 'Soon', 'Nice to have', 'Waiting on someone'] },
       { key: 'sequentialTags', value: [{ tagId: 'step', priority: 2, contextId: null }] },
     ],
+    // His daily notes for last week (Settings › Daily Notes, chapter 11).
+    [
+      [lastFri - 3, '- Recorded the Aurora X2 first impressions\n- Priya has the edit by Thursday'],
+      [lastFri - 2, '- Studio mic buzzing again: try the other cable\n- Leo’s parent-teacher night, 6 p.m.'],
+      [lastFri - 1, '- Dana confirmed the **Nimbus** reads for Q1\n- Sofia’s game moved to 9 a.m. Saturday'],
+      [lastFri, '- Episode 212 went out at 6 a.m., no hiccups\n- Drywall quote is high: get a second one\n- **Monday:** start the Aurora X2 battery test'],
+    ].map(([d, text]) => ({ date: day(d as number), text: text as string, modifiedAt: at(today, d as number, 21) })),
   );
 }
 

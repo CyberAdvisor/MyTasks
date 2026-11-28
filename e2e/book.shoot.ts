@@ -10,13 +10,13 @@
  * Hide button shows, as in the website's.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { checkOffOne, go, groupToday, marcus, settle } from './marcusPage';
+import { NOW, checkOffOne, go, groupToday, marcus, settle } from './marcusPage';
 
 const SHOTS = 'book/shots';
 const shot = (page: Page, name: string) => page.screenshot({ path: `${SHOTS}/${name}.png` });
 
 test('Mac', async ({ browser }) => {
-  // Eighteen pictures take longer than one test's usual 30 seconds.
+  // Nineteen pictures take longer than one test's usual 30 seconds.
   test.setTimeout(180_000);
   const page = await marcus(browser);
 
@@ -118,6 +118,16 @@ test('Mac', async ({ browser }) => {
   // Chapter 11: the Friday Review's checklist.
   await go(page, '#/project/review', 'Empty the Inbox');
   await shot(page, 'ch11-friday-review');
+
+  // Chapter 11: last Friday in the sidebar's calendar (Settings › Daily Notes
+  // on): his note, and what he completed, by project, then priority.
+  await page.evaluate(() => localStorage.setItem('mytasks.dailyNotes', '1'));
+  await page.reload();
+  const friday = new Date(NOW);
+  friday.setDate(friday.getDate() - 3);
+  const ymd = `${friday.getFullYear()}-${String(friday.getMonth() + 1).padStart(2, '0')}-${String(friday.getDate()).padStart(2, '0')}`;
+  await go(page, `#/day/${ymd}`, 'Publish episode 212');
+  await shot(page, 'ch11-past-day');
 });
 
 test('iPhone', async ({ browser }) => {
