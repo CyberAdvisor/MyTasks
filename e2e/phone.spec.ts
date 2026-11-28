@@ -4,7 +4,8 @@
  * round + button in place of the toolbar (FR-10.5), with the lists sized for
  * touch; pickers and the task menu as sheets along the bottom, and Put Back
  * from a tap in the Trash; focusing on an area from its ⋯ menu; Select mode;
- * compact rows; the tag icon on rows; swipe actions.
+ * compact rows; the tag icon on rows; swipe actions; the calendar at the top
+ * of the Home screen with Daily Notes on (FR-24.2).
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { connect, restoreSample, titleGaps } from './app';
@@ -521,4 +522,25 @@ test('A tap on a highlighted title word keeps it as text', async ({ page, contex
   await expect(entry.locator('.hint')).toHaveText('P2 — set on Return');
   await field.press('Enter');
   await expect(page.getByText('Call Sam tomorrow', { exact: true })).toBeVisible();
+});
+
+test('with Daily Notes on, the calendar tops the Home screen and a tap opens a day (FR-24.2, FR-24.3)', async ({ page, context }) => {
+  await context.addInitScript(() => localStorage.setItem('mytasks.dailyNotes', '1'));
+  await fakeGitHub(context);
+  await connect(page);
+  await page.goto('/app/#/');
+  const calendar = page.getByRole('navigation', { name: 'Lists' }).getByRole('region', { name: 'Calendar' });
+  await expect(calendar).toBeVisible();
+  // A later day in view: the first day after today in the month shown, else next month's first.
+  const later = await calendar.locator('button.day:not(.past):not(.today)').first();
+  if (await later.count()) {
+    const date = await later.getAttribute('data-date');
+    await later.tap();
+    await expect(page).toHaveURL(new RegExp(`#/day/${date}$`));
+    await expect(page.getByText('A daily note can be written on the day itself.')).toBeVisible();
+  }
+  // Today's day opens Today.
+  await page.goto('/app/#/');
+  await calendar.locator('button.day.today').tap();
+  await expect(page).toHaveURL(/#\/today$/);
 });

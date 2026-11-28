@@ -495,10 +495,12 @@
   <h2 id="notes-heading">Daily Notes</h2>
   <label class="switch-row">
     <input type="checkbox" role="switch" checked={$dailyNotesOn} onchange={(e) => setDailyNotes(e.currentTarget.checked)} />
-    <span>Show a daily note in Today</span>
+    <span>Show the calendar and daily notes</span>
   </label>
   <p class="help">
-    A few lines about the day, one bullet per line, with bold, italic and links as in a task's notes. Each gist keeps
+    A month calendar at the top of the sidebar, and a note in Today: a few lines about the day, one bullet per line,
+    with bold, italic and links as in a task's notes. A click on a past day shows its note and the tasks completed
+    that day; on a later day, what's scheduled. Each gist keeps
     its own notes, encrypted, in a file of their own beside the tasks. This device only: other devices keep syncing
     the notes, shown once switched on there.
   </p>

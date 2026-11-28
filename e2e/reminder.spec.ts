@@ -51,6 +51,8 @@ test('A reminder is set, shown, cleared and set again once the helper writes rem
   await expect(page.getByText('Tomorrow, 9:00 AM · press Return')).toBeVisible();
   await page.getByLabel('Type a date and time').press('Enter');
   await expect(page.locator('li.row', { hasText: 'Call the dentist' }).getByLabel('Reminder: Tomorrow, 9:00 AM')).toBeVisible();
+  // Beside the bell, the time with tomorrow's weekday (FR-7.3).
+  await expect(page.locator('li.row', { hasText: 'Call the dentist' }).locator('.remind')).toHaveText(/^[A-Z][a-z]{2} 9:00 AM$/);
 
   // The card's chip, which clears it; the bell button comes back.
   await page.getByText('Call the dentist', { exact: true }).dblclick();

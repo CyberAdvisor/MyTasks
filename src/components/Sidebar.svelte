@@ -7,10 +7,13 @@
   area to move it there (FR-10.11), or onto Inbox, Today, Scheduled,
   Unscheduled, Deferred or Trash (FR-10.3b, see `takesDrop`). With several gists on the device, the gist
   band under the header shows the active one and switches (FR-19.15). While an area is focused (FR-22.1), a band
-  below it shows the area, and only that area is listed (the focused snapshot).
+  below it shows the area, and only that area is listed (the focused snapshot). With Daily Notes on, the
+  calendar comes next (FR-24.2), here and on the phone's Home screen of lists.
 -->
 <script lang="ts">
   import FocusBand from './FocusBand.svelte';
+  import SidebarCalendar from './SidebarCalendar.svelte';
+  import { dailyNotesOn } from '../lib/notes/setting';
   import GistBand from './GistBand.svelte';
   import Icon from './Icon.svelte';
   import Logo from './Logo.svelte';
@@ -195,6 +198,7 @@
 
   <GistBand place="sidebar" />
   <FocusBand place="sidebar" />
+  {#if $dailyNotesOn}<SidebarCalendar />{/if}
 
   <div class="scroll">
     {#each groups as group, gi (gi)}

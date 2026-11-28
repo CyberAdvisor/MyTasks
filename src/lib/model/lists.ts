@@ -342,20 +342,45 @@ export const SCHEDULED_MONTHS = 4;
  * events (never for a year). Tasks on the same date go by priority, those
  * with none last, then in their own order (FR-21.7).
  */
+/** Scheduled's order: by date; on a date, by priority (P1 first, then no priority), then in their own order (FR-21.7). */
+function scheduledOrder(a: Todo, b: Todo): number {
+  const rank = (t: Todo) => t.priority ?? 6;
+  if (a.startDate! !== b.startDate!) return a.startDate! < b.startDate! ? -1 : 1;
+  return rank(a) - rank(b) || compareKeys(a.sortKey, b.sortKey);
+}
+
+/** A future day's tasks (FR-24.3): the tasks Scheduled lists on that date, in its order. */
+export function scheduledOn(s: Snapshot, ref: LocalDate, day: LocalDate): Todo[] {
+  return visibleTodos(s)
+    .filter((t) => t.startDate === day && inScheduled(t, ref))
+    .sort(scheduledOrder);
+}
+
+/** The days after `ref` with tasks in Scheduled, for the sidebar calendar's marks (FR-24.2). */
+export function scheduledDays(s: Snapshot, ref: LocalDate): Set<LocalDate> {
+  return new Set(visibleTodos(s).filter((t) => inScheduled(t, ref)).map((t) => t.startDate!));
+}
+
+/**
+ * A past day's completed tasks (FR-24.3): completed or canceled on that local
+ * day, whether or not they've moved to Completed yet, newest first. Tasks in
+ * the Trash, or in a trashed project, aren't listed.
+ */
+export function completedOn(s: Snapshot, day: LocalDate): Todo[] {
+  return visibleTodos(s)
+    .filter((t) => t.trashedAt === null && t.deletedAt === null && t.status !== 'open')
+    .filter((t) => t.completedAt !== null && localDay(t.completedAt) === day)
+    .sort((a, b) => (a.completedAt! < b.completedAt! ? 1 : -1));
+}
+
 export function scheduledGroups(
   s: Snapshot,
   ref: LocalDate,
   hasEvents: (from: LocalDate, to: LocalDate) => boolean = () => false,
 ): TodoGroup[] {
-  // By date; on a date, by priority (P1 first, then no priority), then in their own order (FR-21.7).
-  const rank = (t: Todo) => t.priority ?? 6;
   const items = visibleTodos(s)
     .filter((t) => inScheduled(t, ref))
-    .sort((a, b) =>
-      a.startDate! !== b.startDate!
-        ? a.startDate! < b.startDate! ? -1 : 1
-        : rank(a) - rank(b) || compareKeys(a.sortKey, b.sortKey),
-    );
+    .sort(scheduledOrder);
   const groups: TodoGroup[] = [];
   const add = (g: Omit<TodoGroup, 'todos'>) => groups.push({ ...g, todos: [] });
   const weekEnd = addDays(ref, 7);

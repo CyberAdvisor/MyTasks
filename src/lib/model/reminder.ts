@@ -14,7 +14,7 @@
  * optional time: "tomorrow 9am", "fri 2:30pm", "jan 12 14:00", "9pm" (today),
  * and "in 2 hours" / "in 30 minutes". A date with no time takes 9:00 AM.
  */
-import { formatWeekdayDate, toLocalDate, addDays } from './dates';
+import { daysBetween, formatShort, formatWeekdayDate, toLocalDate, addDays, whenLabel } from './dates';
 import { parseTypedDate } from './typedDate';
 import type { LocalDate } from './types';
 
@@ -97,6 +97,20 @@ export function reminderLabel(r: string, ref: LocalDate): string {
   if (date === ref) return `Today, ${time}`;
   if (date === addDays(ref, 1)) return `Tomorrow, ${time}`;
   return `${formatWeekdayDate(date)}, ${time}`;
+}
+
+/**
+ * The reminder beside a row's bell (FR-7.3): "8:00 AM" today, "Mon 8:00 AM"
+ * within the next six days, otherwise "Dec 7, 8:00 AM"; on a template the
+ * time alone, since each copy reminds on its own day.
+ */
+export function reminderRowLabel(r: string, ref: LocalDate): string {
+  const date = reminderDate(r);
+  const time = formatTime(reminderTime(r));
+  if (!date || date === ref) return time;
+  const diff = daysBetween(ref, date);
+  if (diff >= 1 && diff <= 6) return `${whenLabel(date, ref)} ${time}`;
+  return `${formatShort(date)}, ${time}`;
 }
 
 /** The time in `now`, rounded up to the next whole hour plus `hours` (Later Today), or null past 11 PM. */

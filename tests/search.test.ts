@@ -104,6 +104,21 @@ describe('Quick Find', () => {
   it('returns nothing for an empty query', () => {
     expect(quickFind(snapshotOf(), ' ', LIST_TITLES)).toEqual([]);
   });
+
+  it('finds daily notes holding every word, newest first, after the tasks (FR-24.5)', () => {
+    const s = snapshotOf({ todos: [todo({ title: 'Call the vet' })] });
+    const notes = [
+      { date: '2026-11-20', text: '- Biscuit to the **vet**\n- Rain all day' },
+      { date: '2026-11-24', text: '- Vet: next visit in March' },
+      { date: '2026-11-25', text: '- Recorded episode 42' },
+      { date: '2026-11-26', text: '' },
+    ];
+    const found = quickFind(s, 'vet', LIST_TITLES, undefined, notes);
+    expect(found.map((r) => r.kind)).toEqual(['todo', 'note', 'note', 'search']);
+    expect(found[1]).toEqual({ kind: 'note', date: '2026-11-24', title: 'Daily note · Tue, Nov 24', line: 'Vet: next visit in March' });
+    expect(found[2]).toMatchObject({ date: '2026-11-20', line: 'Biscuit to the **vet**' });
+    expect(quickFind(s, 'vet rain', LIST_TITLES, undefined, notes).filter((r) => r.kind === 'note')).toHaveLength(1);
+  });
 });
 
 describe('saved search operations', () => {
@@ -148,13 +163,17 @@ describe('saved search operations', () => {
 
 });
 
-describe('search routes', () => {
-  it('round-trips search, saved search and filter routes', async () => {
+describe('search and day routes', () => {
+  it('round-trips search, saved search, filter and day routes', async () => {
     const { hrefFor, parseHash } = await import('../src/lib/state/route');
     const search = { kind: 'search' as const, query: 'milk & eggs', tagIds: ['t1', 't2'] };
     expect(parseHash(hrefFor(search))).toEqual(search);
     expect(parseHash('#/saved/abc')).toEqual({ kind: 'saved', id: 'abc' });
     expect(parseHash('#/filter/deadlines')).toEqual({ kind: 'filter', filter: 'deadlines' });
     expect(parseHash('#/filter/toString')).toEqual({ kind: 'home' });
+    // A day of the sidebar calendar (FR-24.3); a date that isn't real goes Home.
+    expect(parseHash(hrefFor({ kind: 'day', date: '2026-11-24' }))).toEqual({ kind: 'day', date: '2026-11-24' });
+    expect(parseHash('#/day/2026-02-30')).toEqual({ kind: 'home' });
+    expect(parseHash('#/day')).toEqual({ kind: 'home' });
   });
 });

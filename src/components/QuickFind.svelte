@@ -18,6 +18,8 @@
   import { LIST_META } from '../lib/listMeta';
   import { projectProgress, waitingInView, type BuiltInList } from '../lib/model/lists';
   import { quickFind, type FindResult } from '../lib/model/search';
+  import { dayNotes } from '../lib/notes/store';
+  import { dailyNotesOn } from '../lib/notes/setting';
 
   let dialog: HTMLDialogElement;
   let input: HTMLInputElement;
@@ -34,7 +36,9 @@
   // Move Completed Items acts on the view Quick Find was opened over (FR-12.2).
   let view = $derived(viewRefOf($route));
   let waiting = $derived(view ? waitingInView($snapshot, view, $todayDate) : undefined);
-  let results = $derived(searched ? quickFind($snapshot, query, LIST_TITLES, waiting) : []);
+  // Daily notes are searched only where this device shows them (FR-24.5).
+  let notes = $derived($dailyNotesOn ? $dayNotes.values() : []);
+  let results = $derived(searched ? quickFind($snapshot, query, LIST_TITLES, waiting, notes) : []);
 
   // A new search starts at the top.
   $effect(() => {
@@ -75,6 +79,8 @@
         return revealTodo(r.todo, $route, $todayDate);
       case 'move-completed':
         return void moveWaiting(r.waiting);
+      case 'note':
+        return go(r.date === $todayDate ? { kind: 'list', list: 'today' } : { kind: 'day', date: r.date });
       case 'search':
         return go({ kind: 'search', query: r.query, tagIds: [] });
     }
@@ -111,6 +117,7 @@
     if (r.kind === 'todo') return r.logged ? 'Completed' : containerLabel(r.todo, $snapshot);
     if (r.kind === 'project' && r.logged) return 'Completed';
     if (r.kind === 'tag') return 'Tag';
+    if (r.kind === 'note') return r.line;
     if (r.kind === 'move-completed') {
       const n = r.waiting.todos.length + r.waiting.projects.length;
       return `${n} completed ${n === 1 ? 'item' : 'items'}`;
@@ -165,6 +172,8 @@
             <span class="box" class:done={r.logged}></span>
           {:else if r.kind === 'move-completed'}
             <Icon name={LIST_META.logbook.icon} color={LIST_META.logbook.color} size={16} />
+          {:else if r.kind === 'note'}
+            <Icon name="note" size={16} color="var(--text-2)" />
           {:else}
             <Icon name={r.kind === 'area' ? 'area' : r.kind === 'tag' ? 'tag' : 'search'} size={16} color="var(--text-2)" />
           {/if}

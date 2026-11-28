@@ -31,8 +31,10 @@ import { messageFor, readDraftTitle } from './titleEntry';
 export function draftStartFor(r: Route, ref: LocalDate, focus: ID | null = get(focusedArea)): DraftStart {
   if (r.kind === 'project') return { placement: { projectId: r.id } };
   if (r.kind === 'area') return { placement: { areaId: r.id } };
-  if (r.kind !== 'list') return {};
   const inFocus = focus ? { placement: { areaId: focus } } : {};
+  // From a later day's view (FR-24.3), a new task is scheduled on that day.
+  if (r.kind === 'day') return r.date > ref ? { ...inFocus, startDate: r.date } : {};
+  if (r.kind !== 'list') return {};
   if (r.list === 'today') return { ...inFocus, startDate: ref };
   if (r.list === 'scheduled') return { ...inFocus, startDate: addDays(ref, 1) };
   if (r.list === 'unscheduled') return { ...inFocus, start: 'unscheduled' };
@@ -230,6 +232,8 @@ export async function newHeading(projectId: string): Promise<void> {
 /** Whether the current view accepts new to-dos (Completed, Trash and Settings do not). */
 export function canAddHere(r: Route): boolean {
   if (r.kind === 'settings') return false;
+  // A past day lists what was done then (FR-24.3).
+  if (r.kind === 'day') return r.date > today();
   return !(r.kind === 'list' && (r.list === 'logbook' || r.list === 'trash'));
 }
 

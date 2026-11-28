@@ -17,6 +17,8 @@ import { asBullets, cleanNote, lostNotes, mergeNotes, readNotesFile, type DayNot
 import { notesDb, readNotes, saveNote } from '../src/lib/notes/store';
 import { notesProblem, rewriteNotes } from '../src/lib/notes/sync';
 import { FakeGitHub } from './fakeGitHub';
+import { completedOn, scheduledDays, scheduledOn } from '../src/lib/model/lists';
+import { snapshotOf, todo } from './helpers';
 
 const at = (hhmm: string) => `2026-11-27T${hhmm}:00.000Z`;
 const note = (date: string, text: string, time: string): DayNote => ({ date, text, modifiedAt: at(time) });
@@ -44,6 +46,31 @@ describe('the notes file (FR-24.1)', () => {
     expect(cleanNote('- Called Sam\n- \n\n-   \nBought milk  ')).toBe('- Called Sam\nBought milk');
     expect(cleanNote('- \n')).toBe('');
     expect(asBullets('- Called Sam\nBought **milk**\n1. first')).toBe('- Called Sam\n- Bought **milk**\n1. first');
+  });
+});
+
+describe('day views (FR-24.3) and the calendar marks (FR-24.2)', () => {
+  const ref = '2026-11-27';
+
+  it("lists a past day's completed and canceled tasks, newest first, waiting or moved, not trashed", () => {
+    const early = todo({ title: 'Early', status: 'completed', completedAt: '2026-11-24T15:00:00.000Z', loggedAt: '2026-11-25T08:00:00.000Z' });
+    const late = todo({ title: 'Late', status: 'canceled', completedAt: '2026-11-24T20:00:00.000Z' });
+    const trashed = todo({ title: 'Trashed', status: 'completed', completedAt: '2026-11-24T16:00:00.000Z', trashedAt: '2026-11-25T08:00:00.000Z' });
+    const other = todo({ title: 'Other day', status: 'completed', completedAt: '2026-11-22T16:00:00.000Z' });
+    const open = todo({ title: 'Open' });
+    const s = snapshotOf({ todos: [early, late, trashed, other, open] });
+    expect(completedOn(s, '2026-11-24').map((t) => t.title)).toEqual(['Late', 'Early']);
+  });
+
+  it("lists a later day's tasks in Scheduled's order, and marks the days that have them", () => {
+    const p2 = todo({ title: 'P2', start: 'unscheduled', startDate: '2026-11-30', priority: 2, sortKey: 'a0' });
+    const p1 = todo({ title: 'P1', start: 'unscheduled', startDate: '2026-11-30', priority: 1, sortKey: 'a1' });
+    const none = todo({ title: 'None', start: 'unscheduled', startDate: '2026-11-30', sortKey: 'a2' });
+    const later = todo({ title: 'Later', start: 'unscheduled', startDate: '2026-12-02' });
+    const today = todo({ title: 'Today', start: 'unscheduled', startDate: ref });
+    const s = snapshotOf({ todos: [p2, p1, none, later, today] });
+    expect(scheduledOn(s, ref, '2026-11-30').map((t) => t.title)).toEqual(['P1', 'P2', 'None']);
+    expect([...scheduledDays(s, ref)].sort()).toEqual(['2026-11-30', '2026-12-02']);
   });
 });
 

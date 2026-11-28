@@ -22,7 +22,8 @@ import {
 import { bySortKey } from './order';
 import { contextTitle } from './contexts';
 import { carriesTag } from './tags';
-import type { ID, SavedSearch, Todo } from './types';
+import type { ID, LocalDate, SavedSearch, Todo } from './types';
+import { formatWeekdayDate } from './dates';
 
 /** What to search for: words, tags a to-do must all carry, and an optional context. */
 export interface SearchFilter {
@@ -153,6 +154,7 @@ export type FindResult =
   | { kind: 'tag'; id: ID; title: string }
   | { kind: 'todo'; todo: Todo; logged: boolean }
   | { kind: 'move-completed'; title: string; waiting: WaitingItems }
+  | { kind: 'note'; date: LocalDate; title: string; line: string }
   | { kind: 'search'; query: string };
 
 /** Title of the Move Completed Items command (FR-12.2). */
@@ -161,12 +163,35 @@ const MOVE_TO_COMPLETED_TITLE = 'Move Completed Items';
 /** The most to-dos Quick Find lists; the rest are on the full results page. */
 const FIND_TODO_LIMIT = 30;
 
+/** The most daily notes Quick Find lists, newest first. */
+const FIND_NOTE_LIMIT = 10;
+
+/** A day's note as Quick Find searches it (FR-24.5). */
+export interface FindNote {
+  date: LocalDate;
+  text: string;
+}
+
+/** The daily notes holding every word, newest first, each with its first matching line. */
+function findNotes(notes: Iterable<FindNote>, words: string[]): FindResult[] {
+  return [...notes]
+    .filter((n) => n.text && hasAll(fold(n.text), words))
+    .sort((a, b) => (a.date < b.date ? 1 : -1))
+    .slice(0, FIND_NOTE_LIMIT)
+    .map((n) => {
+      const lines = n.text.split('\n').map((l) => l.replace(/^\s*[-*+]\s+/, '').trim());
+      const line = lines.find((l) => words.some((w) => fold(l).includes(w))) ?? lines[0];
+      return { kind: 'note', date: n.date, title: `Daily note · ${formatWeekdayDate(n.date)}`, line };
+    });
+}
+
 /**
  * Quick Find results for `query`: the Move Completed Items command (when
  * `waiting`, the current view's waiting items, is not empty), lists, built-in
  * filters, saved searches,
  * areas, projects and tags whose name matches, then matching to-dos (open
- * first, logged last), then a row that opens the full results page.
+ * first, logged last), then the daily notes holding every word (`notes`,
+ * FR-24.5), then a row that opens the full results page.
  * `listTitles` gives the built-in lists' display names.
  */
 export function quickFind(
@@ -174,6 +199,7 @@ export function quickFind(
   query: string,
   listTitles: Record<BuiltInList, string>,
   waiting: WaitingItems = { todos: [], projects: [] },
+  notes: Iterable<FindNote> = [],
 ): FindResult[] {
   const words = queryWords(query);
   if (!words.length) return [];
@@ -206,6 +232,7 @@ export function quickFind(
     ...logged.map((todo) => ({ kind: 'todo' as const, todo, logged: true })),
   ];
   results.push(...todos.slice(0, FIND_TODO_LIMIT));
+  results.push(...findNotes(notes, words));
   results.push({ kind: 'search', query: query.trim() });
   return results;
 }
