@@ -101,14 +101,20 @@ test('the sidebar calendar opens past and later days; a completed task opens wit
   await fakeGitHub(context);
   const errors = watchErrors(page);
   const now = new Date();
-  const { day, todo, backup } = sampleRecords(now);
+  const { day, todo, project, backup } = sampleRecords(now);
   // Completed the day before (the sample's records were changed then), and one task three days on.
+  // Zebra comes before Apple in the sidebar.
+  const zebra = project('zebra', 'Zebra');
+  const apple = project('apple', 'Apple');
   const sample = backup({
     areas: [],
-    projects: [],
+    projects: [zebra, apple],
     headings: [],
     todos: [
       todo('done', 'Order dog food', { status: 'completed' }),
+      todo('apple-low', 'Apple low', { status: 'completed', projectId: 'apple', priority: 3 }),
+      todo('apple-high', 'Apple high', { status: 'completed', projectId: 'apple', priority: 1 }),
+      todo('zebra-task', 'Zebra task', { status: 'completed', projectId: 'zebra' }),
       todo('later', 'Plan the listener episode', { start: 'unscheduled', startDate: day(3), reminder: `${day(3)}T08:00` }),
     ],
     checklistItems: [],
@@ -131,6 +137,10 @@ test('the sidebar calendar opens past and later days; a completed task opens wit
   await expect(page).toHaveURL(new RegExp(`#/day/${yesterday}$`));
   const completed = page.getByRole('heading', { name: 'Completed that day' });
   await expect(completed).toBeVisible();
+  // Grouped by project in sidebar order, "No project" last, each by priority (FR-24.3).
+  const groups = page.locator('section.group');
+  await expect(groups.locator('h2')).toHaveText(['Zebra', 'Apple', 'No project']);
+  await expect(groups.nth(1).locator('li.row')).toHaveText([/Apple high/, /Apple low/]);
   const row = page.locator('li.row', { hasText: 'Order dog food' });
   await expect(row.getByRole('checkbox')).toBeChecked();
   const box = note(page).getByRole('textbox');
