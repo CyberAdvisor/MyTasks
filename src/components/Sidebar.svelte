@@ -107,6 +107,8 @@
   }
 
   function isActive(r: Route): boolean {
+    // Settings stays marked at any of its sections (#/settings/notes).
+    if (r.kind === 'settings') return $route.kind === 'settings';
     return hrefFor(r) === hrefFor($route);
   }
 

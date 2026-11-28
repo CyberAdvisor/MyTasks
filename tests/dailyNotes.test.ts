@@ -12,9 +12,13 @@ import { syncOnce } from '../src/lib/sync/cycle';
 import { clearConfig, type DeviceConfig } from '../src/lib/sync/device';
 import { createList, joinList } from '../src/lib/sync/setup';
 import { FIRST_DB, setActiveDbName } from '../src/lib/gists/active';
-import { roomWarning } from '../src/lib/model/limits';
+import { roomFix, roomWarning } from '../src/lib/model/limits';
 import { asBullets, cleanNote, lostNotes, mergeNotes, readNotesFile, type DayNote } from '../src/lib/notes/model';
-import { notesDb, readNotes, saveNote } from '../src/lib/notes/store';
+import { archiveNotes, notesDb, readNotes, saveNote } from '../src/lib/notes/store';
+import { notesArchiveFileName, notesMarkdown, selectNotes } from '../src/lib/notes/archive';
+import { buildBackup, readBackup } from '../src/lib/backup';
+import { sync } from '../src/lib/sync/sync.svelte';
+import { archiveCutoff } from '../src/lib/archive';
 import { notesProblem, rewriteNotes } from '../src/lib/notes/sync';
 import { FakeGitHub } from './fakeGitHub';
 import { completedOn, scheduledDays, scheduledOn } from '../src/lib/model/lists';
@@ -258,5 +262,109 @@ describe('the room warning with daily notes', () => {
     expect(roomWarning(10, mb(1), mb(4.6))).toBe('Your daily notes are 4.6 MB of 5 MB.');
     expect(roomWarning(10, mb(4.6), mb(4.7))).toBe('Your gist is 4.6 MB of 5 MB · daily notes 4.7 MB of 5 MB.');
     expect(roomWarning(10, mb(4.6), null)).toBe('Your gist is 4.6 MB of 5 MB.');
+  });
+
+  it('leads to Settings › Daily Notes only when the notes alone are near (FR-24.6)', () => {
+    const mb = (n: number) => Math.round(n * 1024 * 1024);
+    expect(roomFix(10, mb(1), mb(4.6))).toBe('notes');
+    expect(roomFix(10, mb(4.6), mb(4.7))).toBe('guide');
+    expect(roomFix(4600, mb(1), mb(4.7))).toBe('guide');
+    expect(roomFix(10, mb(1), null)).toBe('guide');
+  });
+});
+
+describe('restoring daily notes from a backup (FR-12.8, FR-24.6)', () => {
+  it('replaces the notes on the device and in the gist; a note written since is cleared everywhere', async () => {
+    let a = await createList('good', 'correct horse', ACK);
+    sync.connected(a);
+    await saveNote('2026-11-26', '- kept');
+    await saveNote('2026-11-27', '- changed later');
+    a = await synced(a);
+    const backup = readBackup(await buildBackup());
+    await saveNote('2026-11-27', '- changed after the backup');
+    await saveNote('2026-11-28', '- written after the backup');
+    a = await synced(a);
+    expect(await sync.restore(backup.list, backup.notes)).toBe('synced');
+    const live = (ns: DayNote[]) => ns.filter((n) => !n.deletedAt).map((n) => `${n.date} ${n.text}`);
+    expect(live(await readNotes())).toEqual(['2026-11-26 - kept', '2026-11-27 - changed later']);
+    expect(live(await gistNotes(a))).toEqual(['2026-11-26 - kept', '2026-11-27 - changed later']);
+    // Another device that had the note written since loses it at its next sync.
+    await newDevice();
+    const b = await joinList('good', a.gistId, 'correct horse', ACK);
+    await syncOnce(b);
+    expect(live(await readNotes())).toEqual(['2026-11-26 - kept', '2026-11-27 - changed later']);
+  });
+
+  it('leaves the notes as they are for a version 1 backup', async () => {
+    let a = await createList('good', 'correct horse', ACK);
+    sync.connected(a);
+    const backup = readBackup(await buildBackup());
+    await saveNote('2026-11-27', '- written after');
+    a = await synced(a);
+    const before = gh.file(a.gistId, 'notes.json');
+    await sync.restore(backup.list, null);
+    expect((await readNotes()).map((n) => n.text)).toEqual(['- written after']);
+    expect(gh.file(a.gistId, 'notes.json')).toBe(before);
+  });
+
+  it('never writes over a notes file it can’t read, though this device’s notes are replaced', async () => {
+    let a = await createList('good', 'correct horse', ACK);
+    sync.connected(a);
+    await saveNote('2026-11-26', '- in the backup');
+    a = await synced(a);
+    const backup = readBackup(await buildBackup());
+    gh.gists.get(a.gistId)!.files['notes.json'].content = '{"app":"mytasks-notes"}';
+    await saveNote('2026-11-27', '- written after');
+    expect(await sync.restore(backup.list, backup.notes)).toBe('synced');
+    expect(gh.file(a.gistId, 'notes.json')).toBe('{"app":"mytasks-notes"}');
+    expect((await readNotes()).filter((n) => !n.deletedAt).map((n) => n.text)).toEqual(['- in the backup']);
+  });
+
+  it('changes nothing when the notes would be too large to upload', async () => {
+    const a = await createList('good', 'correct horse', ACK);
+    sync.connected(a);
+    await repo.createTodo({ title: 'one' });
+    const backup = readBackup(await buildBackup());
+    const big = Array.from({ length: 45 }, (_, i) => ({ date: `2025-${String((i % 12) + 1).padStart(2, '0')}-${String(Math.floor(i / 12) + 1).padStart(2, '0')}`, text: 'x'.repeat(90_000), modifiedAt: at('08:00') }));
+    await saveNote('2026-11-27', '- mine');
+    await expect(sync.restore(backup.list, big)).rejects.toMatchObject({ code: 'toolarge' });
+    expect((await readNotes()).map((n) => n.text)).toEqual(['- mine']);
+  });
+});
+
+describe('archiving daily notes (FR-24.6)', () => {
+  it('picks the notes for days before the cutoff, never a later day’s, oldest first', () => {
+    const notes = [note('2025-11-27', '- b', '08:00'), note('2024-03-01', '- a', '08:00'), tomb('2024-01-01', '08:00'), note('2026-12-25', '- ahead', '08:00')];
+    const before = archiveCutoff('2026-11-28', 365);
+    expect(before).toBe('2025-11-28');
+    expect(selectNotes(notes, before).map((n) => n.date)).toEqual(['2024-03-01', '2025-11-27']);
+    // However many days are given, a note written ahead stays until its day is past.
+    expect(selectNotes(notes, archiveCutoff('2026-11-28', 1)).map((n) => n.date)).toEqual(['2024-03-01', '2025-11-27']);
+  });
+
+  it('writes Markdown, a heading per day with its bullets, and names the file by the gist', () => {
+    const md = notesMarkdown([note('2025-11-24', '- Called Sam\nBought **milk**', '08:00'), note('2025-11-25', '- One', '08:00')]);
+    expect(md).toBe('# My Tasks daily notes\n\n## Monday, November 24, 2025\n\n- Called Sam\n- Bought **milk**\n\n## Tuesday, November 25, 2025\n\n- One\n');
+    expect(notesArchiveFileName('2026-11-28', { name: 'Work', colour: 'blue' })).toBe('My Tasks Work notes archive 2026-11-28.md');
+  });
+
+  it('clears what was archived on every device, keeping a note changed since it was picked', async () => {
+    let a = await createList('good', 'correct horse', ACK);
+    await saveNote('2024-03-01', '- old');
+    await saveNote('2024-03-02', '- old, then changed');
+    await saveNote('2026-11-27', '- recent');
+    a = await synced(a);
+    const picked = selectNotes(await readNotes(), '2025-01-01');
+    expect(picked).toHaveLength(2);
+    await new Promise((r) => setTimeout(r, 5));
+    await saveNote('2024-03-02', '- changed while the file was saved');
+    expect(await archiveNotes(picked)).toBe(1);
+    a = await synced(a);
+    const live = (ns: DayNote[]) => ns.filter((n) => !n.deletedAt).map((n) => n.date);
+    expect(live(await gistNotes(a))).toEqual(['2024-03-02', '2026-11-27']);
+    await newDevice();
+    const b = await joinList('good', a.gistId, 'correct horse', ACK);
+    await syncOnce(b);
+    expect(live(await readNotes())).toEqual(['2024-03-02', '2026-11-27']);
   });
 });

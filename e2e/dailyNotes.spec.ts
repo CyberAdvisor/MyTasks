@@ -194,3 +194,81 @@ test('the sidebar calendar opens past and later days; a completed task opens wit
   await expect(note(page)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+test('old notes archived to a Markdown file; a backup saves and restores the notes (FR-24.6, FR-12.8)', async ({ context, page }) => {
+  await fakeGitHub(context);
+  const errors = watchErrors(page);
+  await connect(page);
+  await dailyNotesSwitch(page, true);
+  // Keep each file's contents as the app hands it to the browser.
+  await page.evaluate(() => {
+    const make = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (blob: Blob) => (((window as unknown as { saved: Blob }).saved = blob), make(blob));
+  });
+  const saved = () => page.evaluate(() => (window as unknown as { saved: Blob }).saved.text());
+
+  // A note on a day two years ago, and one today.
+  const old = new Date(Date.now() - 730 * 86_400_000).toISOString().slice(0, 10);
+  await page.evaluate((d) => (location.hash = `#/day/${d}`), old);
+  await note(page).getByRole('textbox').click();
+  await note(page).getByRole('textbox').pressSequentially('Long ago');
+  await note(page).getByRole('textbox').blur();
+  await openList(page, 'Today');
+  await note(page).getByRole('textbox').click();
+  await note(page).getByRole('textbox').pressSequentially('Backed up');
+  await note(page).getByRole('textbox').blur();
+  await expect(note(page).getByRole('listitem')).toHaveText(['Backed up']);
+  await synced(page);
+
+  // Save Backup: the file holds both notes.
+  await page.evaluate(() => (location.hash = '#/settings'));
+  const backupDownload = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save Backup', exact: true }).click();
+  await backupDownload;
+  const backup = await saved();
+  expect(JSON.parse(backup)).toMatchObject({ formatVersion: 2, notes: [{ text: '- Long ago' }, { text: '- Backed up' }] });
+
+  // Archive Notes…: only the old day's note goes to the file, then it's gone.
+  const section = page.getByRole('region', { name: 'Daily Notes' });
+  await expect(section.getByLabel('Archive notes older than')).toHaveValue('365');
+  await section.getByRole('button', { name: 'Archive Notes…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Archive 1 daily note?' });
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Archive', exact: true }).click();
+  expect((await download).suggestedFilename()).toMatch(/^My[ _]Tasks[ _]Default[ _]notes[ _]archive[ _]\d{4}-\d{2}-\d{2}\.md$/);
+  const md = await saved();
+  expect(md).toMatch(/^# My Tasks daily notes\n\n## \w+day, .+\n\n- Long ago\n$/);
+  await expect(section.getByRole('status')).toContainText('Archived 1 daily note.');
+  await section.getByRole('button', { name: 'Archive Notes…' }).click();
+  await expect(section.getByRole('status')).toContainText('No daily notes before');
+  await page.evaluate((d) => (location.hash = `#/day/${d}`), old);
+  await expect(note(page).getByRole('listitem')).toHaveCount(0);
+
+  // Today's note changed, then the backup restored: both notes come back.
+  await openList(page, 'Today');
+  await note(page).getByRole('listitem').first().click();
+  await note(page).getByRole('textbox').fill('- Changed since');
+  await note(page).getByRole('textbox').blur();
+  await page.evaluate(() => (location.hash = '#/settings'));
+  await page.locator('input[type=file][accept^=".json"]').evaluate((input: HTMLInputElement, text) => {
+    const files = new DataTransfer();
+    files.items.add(new File([text], 'backup.json', { type: 'application/json' }));
+    input.files = files.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }, backup);
+  const confirm = page.getByRole('dialog');
+  await expect(confirm).toContainText('and 2 daily notes');
+  await expect(confirm).toContainText('Your daily notes are replaced with the backup’s too.');
+  await confirm.getByRole('button', { name: 'Restore', exact: true }).click();
+  await expect(page.getByText(/^Restored from the backup/)).toBeVisible({ timeout: 15_000 });
+  await openList(page, 'Today');
+  await expect(note(page).getByRole('listitem')).toHaveText(['Backed up']);
+  await page.evaluate((d) => (location.hash = `#/day/${d}`), old);
+  await expect(note(page).getByRole('listitem')).toHaveText(['Long ago']);
+
+  // #/settings/notes (the sidebar's Make room for the notes) opens at Daily Notes.
+  await page.evaluate(() => (location.hash = '#/settings/notes'));
+  await expect(page.getByRole('heading', { name: 'Daily Notes' })).toBeInViewport();
+  await expect(page.getByRole('link', { name: 'Settings' })).toHaveAttribute('aria-current', 'page');
+  expect(errors).toEqual([]);
+});

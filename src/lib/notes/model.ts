@@ -160,3 +160,19 @@ export function asBullets(text: string): string {
     .map((l) => (/^\s*([-*+]|\d+[.)])\s/.test(l) ? l : `- ${l}`))
     .join('\n');
 }
+
+/**
+ * The notes Restore leaves (FR-12.8): the backup's notes, stamped `now` so
+ * they win the next merges on every device, and a tombstone stamped `now`
+ * for every other day this device or the gist knows (`known`), so a note
+ * written since the backup goes everywhere too, as tasks created since do.
+ * Oldest day first.
+ */
+export function notesReplacement(backup: DayNote[], known: Iterable<LocalDate>, now: string): DayNote[] {
+  const kept = new Map(backup.filter((n) => !n.deletedAt).map((n) => [n.date, n.text]));
+  const days = new Set<LocalDate>([...kept.keys(), ...known]);
+  return [...days].sort().map((date) => {
+    const text = kept.get(date);
+    return text === undefined ? { date, text: '', modifiedAt: now, deletedAt: now } : { date, text, modifiedAt: now };
+  });
+}

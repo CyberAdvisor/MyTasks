@@ -80,6 +80,14 @@ export function roomWarning(count: number, chars: number | undefined, notesChars
   return base ? `${base.slice(0, -1)} · daily notes ${notes}.` : `Your daily notes are ${notes}.`;
 }
 
+/**
+ * Where the sidebar's Make room leads: Settings › Daily Notes (Archive
+ * Notes…) when only the notes file is near its limit, else the Guide.
+ */
+export function roomFix(count: number, chars: number | undefined, notesChars?: number | null): 'notes' | 'guide' {
+  return !tasksWarning(count, chars) && nearFileLimit(notesChars ?? undefined) ? 'notes' : 'guide';
+}
+
 /** The warning for the tasks alone: their count, their file's size, or both. */
 function tasksWarning(count: number, chars: number | undefined): string | null {
   const tasks = nearLimit(count);

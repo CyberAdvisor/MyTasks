@@ -12,6 +12,7 @@ import * as repo from '../src/lib/db/repo';
 import { clearUndo, tx, undo } from '../src/lib/db/history';
 import {
   BACKUP_FORMAT,
+  BACKUP_FORMAT_VERSION,
   BackupError,
   backupFileName,
   buildBackup,
@@ -36,6 +37,7 @@ import { sampleBackup } from '../e2e/sampleData';
 import { marcusBackup, marcusCalendar } from '../e2e/marcusData';
 import { localDate } from '../e2e/sampleRecords';
 import { readCalendar } from '../src/lib/calendar/events';
+import { notesDb, saveNote } from '../src/lib/notes/store';
 
 let gh: FakeGitHub;
 /** Every request the app made, as "METHOD url". */
@@ -73,6 +75,8 @@ afterEach(() => {
 async function newDevice(): Promise<void> {
   await db.delete();
   await db.open();
+  await notesDb.delete();
+  await notesDb.open();
   await clearConfig();
 }
 
@@ -135,11 +139,25 @@ describe('the backup file (FR-12.8)', () => {
     const config = await createList('tok-SECRET-123', PASS, ACK);
     const text = await buildBackup('2026-11-13T18:50:00.000Z');
     const file = JSON.parse(text) as BackupFile;
-    expect(file).toMatchObject({ format: BACKUP_FORMAT, formatVersion: 1, schema: SCHEMA_VERSION, app: 'mytasks', savedAt: '2026-11-13T18:50:00.000Z' });
+    expect(file).toMatchObject({ format: BACKUP_FORMAT, formatVersion: 2, schema: SCHEMA_VERSION, app: 'mytasks', savedAt: '2026-11-13T18:50:00.000Z' });
     expect(typeof file.appVersion).toBe('string');
     expect(file.tables.todos.map((t) => (t as unknown as { title: string }).title)).toEqual(['kept']);
     expect(file.settings.map((s) => s.key)).toEqual(['autoP1']);
     for (const secret of ['tok-SECRET-123', config.gistId, config.salt, PASS]) expect(text).not.toContain(secret);
+  });
+
+  it('holds the daily notes, cleared days included (format version 2, FR-24.6)', async () => {
+    await saveNote('2026-11-26', '- Called Sam');
+    await saveNote('2026-11-27', '- to clear');
+    await saveNote('2026-11-27', '');
+    const file = JSON.parse(await buildBackup()) as BackupFile;
+    expect(file.notes).toEqual([
+      expect.objectContaining({ date: '2026-11-26', text: '- Called Sam' }),
+      expect.objectContaining({ date: '2026-11-27', text: '', deletedAt: expect.any(String) }),
+    ]);
+    const backup = readBackup(JSON.stringify(file));
+    expect(backup.notes).toEqual(file.notes);
+    expect(countsText(countsOf(backup.list, backup.notes))).toBe('0 tasks, 0 projects, 0 areas and 1 daily note');
   });
 
   it('is one consistent snapshot, even while another change is being made', async () => {
@@ -250,7 +268,7 @@ describe('checking a file before restoring (FR-12.8)', () => {
 
   it('refuses a file from a newer version, by format or schema', async () => {
     const f = await goodFile();
-    expect(refused(JSON.stringify({ ...f, formatVersion: 2 }))).toBe('newer');
+    expect(refused(JSON.stringify({ ...f, formatVersion: BACKUP_FORMAT_VERSION + 1 }))).toBe('newer');
     expect(refused(JSON.stringify({ ...f, schema: 99 }))).toBe('newer');
   });
 
@@ -263,9 +281,33 @@ describe('checking a file before restoring (FR-12.8)', () => {
     expect(refused(JSON.stringify({ ...f, schema: 0 }))).toBe('invalid');
   });
 
-  it('refuses a file over 5 MB, or with more tasks than the limit (NFR-7)', async () => {
-    expect(refused(' '.repeat(5 * 1024 * 1024 + 1))).toBe('toolarge');
+  it('reads a version 1 file, with no notes, so its restore leaves the notes as they are', async () => {
+    const { notes, ...v1 } = await goodFile();
+    expect(notes).toEqual([]);
+    expect(readBackup(JSON.stringify({ ...v1, formatVersion: 1 })).notes).toBeNull();
+  });
+
+  it('refuses notes that fail the notes file’s checks', async () => {
     const f = await goodFile();
+    const ok = { date: '2026-11-26', text: '- x', modifiedAt: '2026-11-26T08:00:00.000Z' };
+    expect(refused(JSON.stringify({ ...f, notes: [ok] }))).toBe('accepted');
+    expect(refused(JSON.stringify({ ...f, notes: [ok, ok] }))).toBe('invalid');
+    expect(refused(JSON.stringify({ ...f, notes: undefined }))).toBe('invalid');
+  });
+
+  it('refuses a file whose tasks or notes are over 5 MB, or with more tasks than the limit (NFR-7)', async () => {
+    expect(refused(' '.repeat(10 * 1024 * 1024 + 1025))).toBe('toolarge');
+    const f = await goodFile();
+    const long = (n: number, from: number) =>
+      Array.from({ length: n }, (_, i) => ({ date: `20${String(from + Math.floor(i / 12)).padStart(2, '0')}-${String((i % 12) + 1).padStart(2, '0')}-01`, text: 'x'.repeat(90_000), modifiedAt: '2026-11-26T08:00:00.000Z' }));
+    expect(refused(JSON.stringify({ ...f, notes: long(50, 10) }))).toBe('accepted');
+    expect(refused(JSON.stringify({ ...f, notes: long(60, 10) }))).toBe('toolarge');
+    const [first] = f.tables.todos as unknown as Record<string, unknown>[];
+    const bigTask = { ...first, id: uuidv7(), notes: 'x'.repeat(5 * 1024 * 1024) };
+    expect(refused(JSON.stringify({ ...f, tables: { ...f.tables, todos: [first, bigTask] } }))).toBe('toolarge');
+    // Each part has its own 5 MB, as in the gist: near both at once is fine.
+    const fullTask = { ...first, id: uuidv7(), notes: 'x'.repeat(4 * 1024 * 1024) };
+    expect(refused(JSON.stringify({ ...f, tables: { ...f.tables, todos: [first, fullTask] }, notes: long(50, 10) }))).toBe('accepted');
     const [task] = f.tables.todos as unknown as Record<string, unknown>[];
     const many = (n: number) => JSON.stringify({ ...f, tables: { ...f.tables, todos: Array.from({ length: n }, () => ({ ...task, id: uuidv7() })) } });
     expect(refused(many(MAX_TASKS))).toBe('accepted');

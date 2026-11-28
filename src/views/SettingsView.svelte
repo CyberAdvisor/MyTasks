@@ -18,6 +18,8 @@
   - Task Titles (FR-1.12): whether this device reads dates and details typed
     in a task's title; off until switched on.
   - Daily Notes (FR-24.1): whether this device shows a daily note in Today;
+    Archive Notes… (FR-24.6, NotesArchiveControls); `#/settings/notes`
+    (the sidebar's Make room, when only the notes are near 5 MB) opens here;
     off until switched on. The gist's notes file's size, and any problem
     with it.
   - Completed Items: when completed items move to Completed (FR-12.2) and
@@ -35,6 +37,7 @@
   import ChoiceDialog from '../components/ChoiceDialog.svelte';
   import ImportButton from '../components/ImportButton.svelte';
   import ArchiveControls from '../components/ArchiveControls.svelte';
+  import NotesArchiveControls from '../components/NotesArchiveControls.svelte';
   import NamedList from '../components/NamedList.svelte';
   import TagList from '../components/TagList.svelte';
   import Segmented from '../components/Segmented.svelte';
@@ -78,6 +81,9 @@
   } from '../lib/backup';
   import { saveFile } from '../lib/saveFile';
   import { fileSizeText } from '../lib/model/overview';
+  import { nearFileLimit } from '../lib/model/limits';
+  import { route } from '../lib/state/route';
+  import { tick } from 'svelte';
   import { calendar, helperState, latestTime, remindersOn } from '../lib/calendar/calendar';
   import { ticksWrittenAt } from '../lib/reminders/ticks';
   import { formatTimestamp } from '../lib/model/dates';
@@ -165,6 +171,15 @@
     void archiveMessage;
     repo.gistCounts().then((c) => (counts = c));
   });
+  /** Archive Notes…' result and problem lines (FR-24.6). */
+  let notesArchiveMessage = $state('');
+  let notesArchiveError = $state('');
+  /** `#/settings/notes` opens at Daily Notes (the sidebar's Make room). */
+  $effect(() => {
+    if ($route.kind === 'settings' && $route.section === 'notes') {
+      void tick().then(() => document.getElementById('notes-heading')?.scrollIntoView({ block: 'start' }));
+    }
+  });
   /** Archive's result and problem lines (FR-12.11). */
   let archiveMessage = $state('');
   let archiveError = $state('');
@@ -231,7 +246,7 @@
     if (v !== 'restore' || !backup) return;
     backupBusy = true;
     try {
-      const result = await sync.restore(backup.list);
+      const result = await sync.restore(backup.list, backup.notes);
       const from = `Restored from the backup saved ${whenSynced(backup.savedAt)}.`;
       if (result === 'synced') backupMessage = from;
       else if (result === 'pending') backupMessage = `${from} Your gist will be updated at the next sync.`;
@@ -432,8 +447,9 @@
   {#if backupMessage}<p class="backup-done" role="status">{backupMessage}</p>{/if}
   {#if backupError}<p class="form-error" role="alert">⚠ {backupError}</p>{/if}
   <p class="help">
-    The backup file is a copy of your tasks and synced settings that you keep yourself. It is not encrypted: anyone
-    who can open it can read your tasks. Restoring replaces all your tasks, on every device, with the file’s.
+    The backup file is a copy of your tasks, synced settings and daily notes that you keep yourself. It is not
+    encrypted: anyone who can open it can read your tasks and notes. Restoring replaces all your tasks and notes, on
+    every device, with the file’s.
   </p>
 </section>
 
@@ -515,7 +531,23 @@
       synced. Shorten or clear some notes.
     </p>
   {/if}
-  {#if $notesChars !== null}<p class="help">Notes file: {fileSizeText($notesChars)}.</p>{/if}
+  {#if $notesChars !== null}
+    {#if nearFileLimit($notesChars)}
+      <p class="sync-problem" role="alert">
+        <Icon name="alert" size={15} color="var(--danger)" /> Notes file: {fileSizeText($notesChars)}. Archive old notes to
+        make room.
+      </p>
+    {:else}
+      <p class="help">Notes file: {fileSizeText($notesChars)}.</p>
+    {/if}
+    <NotesArchiveControls onmessage={(t) => (notesArchiveMessage = t)} onerror={(t) => (notesArchiveError = t)} />
+    {#if notesArchiveMessage}<p class="backup-done" role="status">{notesArchiveMessage}</p>{/if}
+    {#if notesArchiveError}<p class="form-error" role="alert">⚠ {notesArchiveError}</p>{/if}
+    <p class="help">
+      Archive Notes… saves the notes for older days to a Markdown file, which is not encrypted, then removes them from
+      every device. A note written ahead is archived only once its day is past.
+    </p>
+  {/if}
 </section>
 
 <section aria-labelledby="completed-heading">
@@ -699,9 +731,12 @@
 {#if pendingRestore}
   <ChoiceDialog
     title="Replace all your tasks with this backup?"
-    message={`This backup was saved ${whenSynced(pendingRestore.savedAt)} and holds ${countsText(countsOf(pendingRestore.list))}.`}
+    message={`This backup was saved ${whenSynced(pendingRestore.savedAt)} and holds ${countsText(countsOf(pendingRestore.list, pendingRestore.notes))}.`}
     points={[
       'Everything created since the backup is deleted, and everything changed since goes back to the backup’s version.',
+      pendingRestore.notes
+        ? 'Your daily notes are replaced with the backup’s too.'
+        : 'This backup is from before daily notes were backed up, so your daily notes stay as they are.',
       'Your other devices match the backup when they next sync. Changes they haven’t synced yet are overwritten, but a task created there and not yet synced is kept.',
       'A backup from another gist replaces your tasks rather than adding to them.',
       'This device’s appearance, token, passphrase and gist connection don’t change.',

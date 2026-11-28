@@ -78,6 +78,28 @@ export async function applyNotes(toApply: DayNote[], toDrop: LocalDate[]): Promi
 }
 
 /**
+ * Archive's removal (FR-24.6): clear each note picked, leaving a tombstone,
+ * in one transaction, then tell sync. A note changed or cleared since it was
+ * picked is kept, since the file saved holds the older text. Resolves to how
+ * many were removed.
+ */
+export async function archiveNotes(picked: DayNote[]): Promise<number> {
+  const removed = await notesDb.transaction('rw', notesDb.notes, async () => {
+    const now = nowIso();
+    let count = 0;
+    for (const p of picked) {
+      const n = await notesDb.notes.get(p.date);
+      if (!n || n.deletedAt || n.modifiedAt !== p.modifiedAt) continue;
+      await notesDb.notes.put({ date: p.date, text: '', modifiedAt: now, deletedAt: now });
+      count++;
+    }
+    return count;
+  });
+  if (removed) noteLocalChange();
+  return removed;
+}
+
+/**
  * Delete a gist's notes database from this device (Disconnect). The open
  * one stays usable afterwards (empty), as the task database does after its
  * own delete, until the page reloads on the next gist.
