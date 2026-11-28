@@ -64,9 +64,11 @@
 
   let ref = $derived($todayDate);
   let hasWhen = $derived(draft.deferred || draft.startDate !== null);
-  let where = $derived(placementLabel(draft.placement));
+  /** Where the task will go: a +Project in the title, read on save, else the chip's place (FR-1.12). */
+  let placement = $derived<TodoPlacement>(reading?.fields.projectId ? { projectId: reading.fields.projectId } : draft.placement);
+  let where = $derived(placementLabel(placement));
   /** Placed in a repeating project's template, the reminder is a time on each copy's day (FR-3.8). */
-  let reminderByTime = $derived(!!draft.placement.projectId && !!$snapshot.projects.find((p) => p.id === draft.placement.projectId)?.repeat);
+  let reminderByTime = $derived(!!placement.projectId && !!$snapshot.projects.find((p) => p.id === placement.projectId)?.repeat);
   /** The reminder as it will be saved where the draft is placed now. */
   let reminderShown = $derived(newTaskReminder(draft.reminder, reminderByTime));
 
@@ -121,9 +123,12 @@
     }
   }
 
+  /** A place chosen in the chip wins over a +Project already typed, which stays as text (FR-1.12). */
   function chooseWhere(to: TodoPlacement) {
     whereOpen = false;
     draft.placement = to;
+    const plus = reading?.words.find((w) => w.kind === 'project');
+    if (plus) draft.kept = [...draft.kept, { from: plus.from, to: plus.to }];
   }
 
   /** A deadline, and the start date moved to it when the picker offered that (FR-3.6). */
@@ -193,7 +198,7 @@
       <Popover bind:open={whereOpen} label="Where" align="left">
         {#snippet trigger(toggle, open)}
           <button type="button" class="chip" aria-label="Where: {where}" aria-expanded={open} onclick={toggle}>
-            <Icon name={draft.placement.projectId || draft.placement.areaId ? 'area' : 'inbox'} size={12} />{where}
+            <Icon name={placement.projectId || placement.areaId ? 'area' : 'inbox'} size={12} />{where}
           </button>
         {/snippet}
         <div class="where"><DestinationList onchoose={chooseWhere} /></div>

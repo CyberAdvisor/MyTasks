@@ -4,14 +4,15 @@
  * caller can take those words out of the title and set the task's fields
  * instead: Start Date, a deadline ("by fri", "due jan 12"), a reminder
  * ("at 9am", "tomorrow 9am", "in 30 minutes"), a repeat ("every mon"), a
- * priority (p1–p5), tags (#errand) and a context (@home).
+ * priority (p1–p5), tags (#errand), a context (@home) and a project
+ * (+Garden, or +"Kitchen Remodel" for a name with spaces).
  *
  * It reuses the pickers' readers (typed dates, typed reminders and times) and
  * the Todoist import's repeat phrases, and is stricter than the pickers,
  * since a title is ordinary text: short forms that are also words or names
  * ("tom", "sun", "may") aren't read, a relative date needs "in", a date in
  * numbers needs its year, and words in quotes are never read. Only existing
- * tags and contexts are read. English only, like the pickers.
+ * tags, contexts and open projects are read. English only, like the pickers.
  */
 import { readTodoistDate } from '../import/todoistDates';
 import { readDay } from '../import/rows';
@@ -22,7 +23,7 @@ import { formatShort, toLocalDate } from './dates';
 import type { ID, LocalDate, Priority, RepeatDay, RepeatRule } from './types';
 
 /** What a word or phrase sets. */
-export type TitleWordKind = 'start' | 'deadline' | 'reminder' | 'repeat' | 'priority' | 'tag' | 'context';
+export type TitleWordKind = 'start' | 'deadline' | 'reminder' | 'repeat' | 'priority' | 'tag' | 'context' | 'project';
 
 /** One phrase found in the title, with its place (character offsets, `to` excluded). */
 export interface TitleWord {
@@ -48,6 +49,8 @@ export interface TitleFields {
   priority?: Priority;
   tagIds?: ID[];
   contextId?: ID;
+  /** The project the task goes into. */
+  projectId?: ID;
 }
 
 export interface TitleReading {
@@ -68,6 +71,12 @@ export interface TitleContext {
   /** Each tag with its path ("home/garden"), for #tags. */
   tags: { id: ID; title: string; path: string }[];
   contexts: { id: ID; title: string }[];
+  /**
+   * The open projects a task can go into, for +Project: only the focused
+   * area's while an area is focused. `template`: a repeating project's
+   * template, whose tasks take no dates (as for `template` below).
+   */
+  projects: { id: ID; title: string; template: boolean }[];
   /** Reminders are read only while the helper writes them (FR-3.8). */
   remindersOn: boolean;
   /**
@@ -106,9 +115,13 @@ const DAY_NAMES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 /** The longest phrase tried, in words. */
 const LONGEST = 8;
 
+/** The parts of a title in quotes, as [from, to] offsets. */
+function quotedParts(title: string): [number, number][] {
+  return [...title.matchAll(/"[^"]*"|“[^”]*”/g)].map((m) => [m.index!, m.index! + m[0].length]);
+}
+
 function tokens(title: string): Token[] {
-  const quoted: [number, number][] = [];
-  for (const m of title.matchAll(/"[^"]*"|“[^”]*”/g)) quoted.push([m.index!, m.index! + m[0].length]);
+  const quoted = quotedParts(title);
   const out: Token[] = [];
   for (const m of title.matchAll(/\S+/g)) {
     const from = m.index!;
@@ -145,6 +158,39 @@ function titleTime(words: string[]): ReminderTime | null {
 
 /** Normalised for matching a tag or context name: lower case, letters and digits only. */
 const key = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}/]+/gu, '');
+
+/** A +Project in a title: "+Garden", or a name in quotes, '+"Kitchen Remodel"'. */
+const PLUS = /(^|\s)\+("[^"]*"|“[^”]*”|[^\s"“]+)/g;
+/** Why a date stays as text when the title's +Project is a repeating project's template. */
+const TEMPLATE_DATES = 'A repeating project’s tasks take no dates';
+
+/**
+ * The first +Project in the usable part of a title that names exactly one of
+ * `projects`. A name matching several projects, or none, stays as text, with
+ * why; a later +Project after one is read stays as text too.
+ */
+function titleProject(
+  title: string,
+  projects: TitleContext['projects'],
+  usable: (from: number, to: number) => boolean,
+  unused: TitleReading['unused'],
+): { word: TitleWord; project: TitleContext['projects'][number] } | null {
+  const quoted = quotedParts(title);
+  for (const m of title.matchAll(PLUS)) {
+    const from = m.index! + m[1].length;
+    const inQuotes = /^["“]/.test(m[2]);
+    const name = inQuotes ? m[2].slice(1, -1) : m[2].replace(/[,.;:!?)]+$/, '');
+    const to = from + 1 + (inQuotes ? m[2].length : name.length);
+    // "1+1" or "+" alone isn't a project; nor is a +word inside quotes.
+    if (!/\p{L}/u.test(name) || !usable(from, to)) continue;
+    if (!inQuotes && quoted.some(([a, b]) => from > a && from < b)) continue;
+    const text = title.slice(from, to);
+    const found = projects.filter((p) => key(p.title) === key(name));
+    if (found.length === 1) return { word: { kind: 'project', from, to, text }, project: found[0] };
+    unused.push({ text, why: found.length ? `${text} matches ${found.length} projects` : `${text} isn’t one of your projects` });
+  }
+  return null;
+}
 
 /** The repeat a phrase starting "every" describes, as a rule and its first date. */
 function titleRepeat(text: string, ref: LocalDate): { rule: RepeatRule; first: LocalDate | null } | null {
@@ -188,10 +234,20 @@ export function readTitle(title: string, ctx: TitleContext, opts: ReadOptions = 
   const all = tokens(title);
   const from = opts.from ?? 0;
   const to = opts.to ?? title.length;
-  const usable = (t: Token) => !t.quoted && t.from >= from && t.to <= to && !opts.kept?.some((k) => t.from < k.to && t.to > k.from);
+  const inReach = (a: number, b: number) => a >= from && b <= to && !opts.kept?.some((k) => a < k.to && b > k.from);
+  const usable = (t: Token) => !t.quoted && inReach(t.from, t.to);
   const words: TitleWord[] = [];
   const fields: TitleFields = {};
   const unused: TitleReading['unused'] = [];
+
+  // +Project first: a repeating project's template changes how the rest is read.
+  const plus = titleProject(title, ctx.projects, inReach, unused);
+  if (plus) fields.projectId = plus.project.id;
+  /** The task will be a template's: no start date, deadline or repeat, and a reminder is a time. */
+  const template = ctx.template || !!plus?.project.template;
+  /** Dates found only to say why they stay as text (the +Project's template). */
+  const datesAsText = template && !ctx.template;
+  const keepDate = (toks: Token[]) => unused.push({ text: title.slice(toks[0].from, toks[toks.length - 1].to), why: TEMPLATE_DATES });
   let time: ReminderTime | null = null;
   let relative: ReminderAt | null = null;
   /** The date a time belongs to, when it came right after or before one. */
@@ -219,6 +275,11 @@ export function readTitle(title: string, ctx: TitleContext, opts: ReadOptions = 
     }
     const w = t.word;
 
+    // +Project: read above
+    if (w.startsWith('+') && /\p{L}/u.test(w)) {
+      i++;
+      continue;
+    }
     // p1–p5
     if (/^p[1-5]$/.test(w) && fields.priority === undefined) {
       fields.priority = Number(w[1]) as Priority;
@@ -249,28 +310,34 @@ export function readTitle(title: string, ctx: TitleContext, opts: ReadOptions = 
       continue;
     }
     // every …: a repeat
-    if (w === 'every' && !ctx.template) {
+    if (w === 'every' && (!template || datesAsText)) {
       // A time after it is the reminder's, not part of the repeat.
       const found = longest(i, LONGEST, (ws) => (fields.repeat || ws.some((x) => x === 'at' || TIME_WORD.test(x)) ? null : titleRepeat(ws.join(' '), ctx.ref)));
       if (found) {
-        fields.repeat = found.value;
-        add('repeat', span(i, found.n));
+        if (datesAsText) keepDate(span(i, found.n));
+        else {
+          fields.repeat = found.value;
+          add('repeat', span(i, found.n));
+        }
         i += found.n;
         continue;
       }
     }
     // by/due …: a deadline
-    if ((w === 'by' || w === 'due') && !ctx.template && fields.deadline === undefined) {
+    if ((w === 'by' || w === 'due') && (!template || datesAsText) && fields.deadline === undefined) {
       const found = longest(i + 1, 4, (ws) => titleDate(ws, ctx.ref));
       if (found) {
-        fields.deadline = found.value;
-        add('deadline', span(i, found.n + 1));
+        if (datesAsText) keepDate(span(i, found.n + 1));
+        else {
+          fields.deadline = found.value;
+          add('deadline', span(i, found.n + 1));
+        }
         i += found.n + 1;
         continue;
       }
     }
     // in N minutes/hours: a reminder from now
-    if (w === 'in' && ctx.remindersOn && !ctx.template && relative === null && time === null) {
+    if (w === 'in' && ctx.remindersOn && !template && relative === null && time === null) {
       const toks = span(i, 3);
       if (toks.length === 3 && toks.every(usable) && /^(an?|\d+)$/.test(toks[1].word) && /^(hours?|hrs?|minutes?|mins?)$/.test(toks[2].word)) {
         const n = toks[1].word.startsWith('a') ? 1 : Number(toks[1].word);
@@ -297,8 +364,13 @@ export function readTitle(title: string, ctx: TitleContext, opts: ReadOptions = 
       }
     }
     // A start date
-    if (!ctx.template && fields.startDate === undefined && !fields.repeat) {
+    if ((!template || datesAsText) && fields.startDate === undefined && !fields.repeat) {
       const found = longest(i, 4, (ws) => titleDate(ws, ctx.ref));
+      if (found && datesAsText) {
+        keepDate(span(i, found.n));
+        i += found.n;
+        continue;
+      }
       if (found) {
         const date = found.value;
         const deadline = fields.deadline ?? ctx.deadline;
@@ -334,15 +406,16 @@ export function readTitle(title: string, ctx: TitleContext, opts: ReadOptions = 
     delete fields.deadline;
   }
 
-  if (relative) fields.reminder = ctx.template ? reminderTime(relative) : relative;
+  if (relative) fields.reminder = template ? reminderTime(relative) : relative;
   else if (time !== null) {
-    if (ctx.template || fields.repeat) fields.reminder = time;
+    if (template || fields.repeat) fields.reminder = time;
     else {
       const day = timeDate ?? fields.startDate ?? (ctx.startDate && ctx.startDate > ctx.ref ? ctx.startDate : ctx.ref);
       fields.reminder = reminderAt(day, time);
     }
   }
 
+  if (plus) words.push(plus.word);
   words.sort((a, b) => a.from - b.from);
   const rest = removeWords(title, words);
   if (!rest.trim()) return { words: [], fields: {}, title, unused: [] };
