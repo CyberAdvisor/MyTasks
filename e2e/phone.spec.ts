@@ -537,7 +537,7 @@ test('with Daily Notes on, the calendar tops the Home screen and a tap opens a d
     const date = await later.getAttribute('data-date');
     await later.tap();
     await expect(page).toHaveURL(new RegExp(`#/day/${date}$`));
-    await expect(page.getByText('A daily note can be written on the day itself.')).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Daily Note' })).toBeVisible();
   }
   // Today's day opens Today.
   await page.goto('/app/#/');

@@ -7,7 +7,8 @@
  *
  * The sidebar calendar and day views (FR-24.2 to FR-24.5): marks, a past
  * day's note and completed tasks (opened without reopening), a later day's
- * scheduled tasks, a note found in Quick Find, months and folding.
+ * scheduled tasks and its note written ahead, a note found in Quick Find,
+ * months and folding, and no note while the setting is off.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { connect, openList, restoreSample, synced, watchErrors } from './app';
@@ -157,8 +158,13 @@ test('the sidebar calendar opens past and later days; a completed task opens wit
   // A later day: its scheduled task, with the reminder's time beside the bell.
   await (await dayButton(page, day(3))).click();
   await expect(page.getByRole('heading', { name: 'Scheduled' })).toBeVisible();
-  await expect(page.getByText('A daily note can be written on the day itself.')).toBeVisible();
-  await expect(note(page)).toHaveCount(0);
+  // Its note can be written ahead, and the day's dot says so.
+  const ahead = note(page).getByRole('textbox');
+  await ahead.click();
+  await ahead.pressSequentially('Pack the mic');
+  await ahead.blur();
+  await expect(note(page).getByRole('listitem')).toHaveText(['Pack the mic']);
+  await expect(await dayButton(page, day(3))).toHaveAccessibleName(/has a note$/);
   await expect(page.locator('li.row', { hasText: 'Plan the listener episode' }).locator('.remind')).toHaveText(/8:00 AM$/);
 
   // Quick Find finds the note and opens its day.
@@ -180,5 +186,11 @@ test('the sidebar calendar opens past and later days; a completed task opens wit
   await page.reload();
   await expect(page.getByRole('button', { name: 'Show the calendar' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Calendar', exact: true }).locator('button[data-date]')).toHaveCount(0);
+
+  // With Daily Notes off on this device, a day's address shows no note.
+  await dailyNotesSwitch(page, false);
+  await page.evaluate((d) => (location.hash = `#/day/${d}`), yesterday);
+  await expect(page.getByRole('heading', { name: 'Completed that day' })).toBeVisible();
+  await expect(note(page)).toHaveCount(0);
   expect(errors).toEqual([]);
 });

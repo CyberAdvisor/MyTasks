@@ -3,9 +3,10 @@
 
   A past day: its Daily Note (editable, FR-24.1), then "Completed that day",
   the tasks completed or canceled on it, newest first, each opening without
-  being reopened (FR-24.4). A future day: its calendar events, then the tasks
-  Scheduled lists on it, in Scheduled's order; a note waits for the day
-  itself. No grouping and no tag bar.
+  being reopened (FR-24.4). A later day: its calendar events, its Daily Note,
+  written ahead, then the tasks Scheduled lists on it, in Scheduled's order.
+  The note shows only while this device has Daily Notes on. No grouping and
+  no tag bar.
 -->
 <script lang="ts">
   import Icon from '../components/Icon.svelte';
@@ -13,6 +14,7 @@
   import ViewHeader from '../components/ViewHeader.svelte';
   import CalendarEvents from '../components/CalendarEvents.svelte';
   import DailyNote from '../components/DailyNote.svelte';
+  import { dailyNotesOn } from '../lib/notes/setting';
   import { listSnapshot, todayDate } from '../lib/state/live';
   import { hrefFor } from '../lib/state/route';
   import { containerLabel } from '../lib/labels';
@@ -38,12 +40,12 @@
 </ViewHeader>
 
 {#if past}
-  <DailyNote {date} />
+  {#if $dailyNotesOn}<DailyNote {date} />{/if}
   <TodoList {todos} {ref} mode="logbook" title="Completed that day" {label} />
   {#if !todos.length}<p class="none">No tasks were completed this day.</p>{/if}
 {:else}
   <CalendarEvents day={date} label="Calendar events on {title}" />
-  <p class="none">A daily note can be written on the day itself.</p>
+  {#if $dailyNotesOn}<DailyNote {date} />{/if}
   <TodoList {todos} {ref} list="scheduled" title="Scheduled" {label} />
   {#if !todos.length}<p class="none">Nothing scheduled this day.</p>{/if}
 {/if}
