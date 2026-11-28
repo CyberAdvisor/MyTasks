@@ -36,6 +36,7 @@
   <h2>Encryption</h2>
   <ul>
     <li>Your tasks are encrypted on your device before it is sent to your gist, using the browser's built-in Web Crypto.</li>
+    <li>Daily notes are encrypted the same way, with the same key, and kept in a file of their own in the same gist, <code>notes.json</code>. The app writes it only when a note has changed.</li>
     <li>The key is derived from your passphrase with PBKDF2-SHA-256, 600,000 rounds and a random 16-byte salt.</li>
     <li>Your tasks are encrypted with AES-256-GCM, with a fresh 12-byte IV every time it's saved. GCM also detects any change to the encrypted file.</li>
     <li>Each device asks for your passphrase once and keeps the key in a form the browser won't let any script read out. The app doesn't store your passphrase or send it anywhere.</li>

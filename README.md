@@ -52,6 +52,7 @@ A better task manager that is **free**, **private** and **secure**. My Tasks giv
 | Reminders and notifications | Limited: reminders through Apple Reminders, with the helper on a Mac (Mac only for now) ([Guide](https://mytasks.fyi/guide/#reminders)) | ✅ | ✅ Custom reminders on paid plans | ✅ |
 | Board (Kanban) view | — | — | ✅ | — |
 | Sharing with others | Limited: people who trust each other can share one gist, with the cautions on the [Limitations](https://mytasks.fyi/limitations/#sharing) page | — | ✅ | — |
+| Daily notes | ✅ | — | — | — |
 | Markdown in notes | ✅ | ✅ | ✅ | — |
 | Widgets, Siri and Apple Watch | — ² | ✅ | ✅ | ✅ |
 

@@ -160,10 +160,16 @@ test('Return on a field button finishes; Space opens its picker', async ({ conte
   expect(errors).toEqual([]);
 });
 
+/**
+ * A new project named `name`. Its name is typed only once the new project's
+ * page shows its empty title: before that, the title on screen can be the
+ * previous project's, which would be renamed instead.
+ */
 async function newProject(page: Page, name: string): Promise<void> {
   await page.getByRole('navigation', { name: 'Lists' }).getByRole('button', { name: 'New List' }).click();
   await page.getByRole('menuitem', { name: 'New Project' }).click();
-  const title = page.getByPlaceholder('New Project');
+  const title = page.getByRole('textbox', { name: 'Project title' });
+  await expect(title).toHaveValue('');
   await title.fill(name);
   await title.press('Enter');
 }

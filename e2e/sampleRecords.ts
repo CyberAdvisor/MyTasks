@@ -22,6 +22,7 @@ import type {
 } from '../src/lib/model/types';
 import { SCHEMA_VERSION } from '../src/lib/db/database';
 import type { BackupFile } from '../src/lib/backup';
+import type { DayNote } from '../src/lib/notes/model';
 
 /** A local `YYYY-MM-DD`, `days` from `today`. */
 export function localDate(today: Date, days = 0): string {
@@ -156,19 +157,20 @@ export function sampleRecords(today: Date) {
     ...fields,
   });
 
-  /** The backup file's text. */
-  const backup = (tables: Record<EntityName, BaseRecord[]>, settings: SettingEntry[] = []): string => {
+  /** The backup file's text; with daily notes, format version 2. */
+  const backup = (tables: Record<EntityName, BaseRecord[]>, settings: SettingEntry[] = [], notes?: DayNote[]): string => {
     const file: BackupFile = {
       // backup.ts's BACKUP_FORMAT and BACKUP_FORMAT_VERSION, written out so the
       // screenshot run doesn't load the sync code in Node.
       format: 'mytasks-backup',
-      formatVersion: 1,
+      formatVersion: notes ? 2 : 1,
       savedAt: at,
       appVersion: 'sample',
       app: 'mytasks',
       schema: SCHEMA_VERSION,
       tables,
       settings: settings.map((s) => ({ ...s, modifiedAt: at })),
+      ...(notes ? { notes } : {}),
     };
     return JSON.stringify(file, null, 1);
   };
