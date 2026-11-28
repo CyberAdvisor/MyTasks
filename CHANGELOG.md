@@ -4,6 +4,15 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.15.5"></a>
+
+## 1.15.5 — 2026-11-28
+
+### Changed
+
+- A past day's "Completed that day" is grouped by project, in the order the projects have in the sidebar under their areas, with "No project" last, as in Today's Group By Project. Within each group, tasks are ordered by priority, P1 first, then by when they were completed, latest first.
+- Completed keeps its day groups, and each day's tasks follow the same order: by project in sidebar order, then priority. There are no project groups there.
+
 <a id="v1.15.4"></a>
 
 ## 1.15.4 — 2026-11-28

@@ -370,7 +370,50 @@ export function completedOn(s: Snapshot, day: LocalDate): Todo[] {
   return visibleTodos(s)
     .filter((t) => t.trashedAt === null && t.deletedAt === null && t.status !== 'open')
     .filter((t) => t.completedAt !== null && localDay(t.completedAt) === day)
-    .sort((a, b) => (a.completedAt! < b.completedAt! ? 1 : -1));
+    .sort(completedOrder(s));
+}
+
+/**
+ * A past day's completed tasks (FR-24.3), grouped by project, area or "No
+ * project" in sidebar order (as Today's Group By Project), each group by
+ * priority, then most recently completed first.
+ */
+export function completedGroups(s: Snapshot, day: LocalDate): TodoGroup[] {
+  return groupByContainer(completedOn(s, day), s, { order: byPriorityThenNewest, noneLast: true });
+}
+
+/** Priority first (P1 to P5, none last), then the most recently completed. */
+function byPriorityThenNewest(a: Todo, b: Todo): number {
+  return (a.priority ?? 6) - (b.priority ?? 6) || ((b.completedAt ?? '') < (a.completedAt ?? '') ? -1 : (b.completedAt ?? '') > (a.completedAt ?? '') ? 1 : 0);
+}
+
+/**
+ * Where a task's place comes in the sidebar: each area's own tasks, then its
+ * projects in their order, then projects with no area, then tasks in neither
+ * ("No project") last, as `groupByContainer` with `noneLast` orders them. A
+ * project or area no longer in the sidebar comes just before "No project".
+ */
+function placeRanks(s: Snapshot): (t: Todo) => number {
+  const rank = new Map<string, number>();
+  const areas = bySortKey(s.areas.filter((a) => a.deletedAt === null));
+  const projects = bySortKey(s.projects.filter((pr) => pr.deletedAt === null));
+  const areaIds = new Set(areas.map((a) => a.id));
+  for (const a of areas) {
+    rank.set(`area:${a.id}`, rank.size);
+    for (const pr of projects.filter((x) => x.areaId === a.id)) rank.set(`project:${pr.id}`, rank.size);
+  }
+  for (const pr of projects.filter((x) => !x.areaId || !areaIds.has(x.areaId))) rank.set(`project:${pr.id}`, rank.size);
+  const gone = rank.size;
+  return (t) => {
+    if (!t.projectId && !t.areaId) return gone + 1;
+    return rank.get(t.projectId ? `project:${t.projectId}` : `area:${t.areaId}`) ?? gone;
+  };
+}
+
+/** Completed tasks in sidebar order of their places, then by priority, then newest first (FR-24.3). */
+export function completedOrder(s: Snapshot): (a: Todo, b: Todo) => number {
+  const place = placeRanks(s);
+  return (a, b) => place(a) - place(b) || byPriorityThenNewest(a, b);
 }
 
 export function scheduledGroups(
@@ -505,11 +548,17 @@ export function deferredProjects(s: Snapshot): Project[] {
   return bySortKey(s.projects.filter((pr) => isOpen(pr) && pr.start === 'deferred'));
 }
 
-/** Completed list: moved to-dos grouped by local completion date, newest first. */
+/**
+ * Completed list: moved to-dos grouped by local completion date, newest day
+ * first, each day's tasks in `completedOrder` (sidebar order of their places,
+ * then priority, then newest).
+ */
 export function logbookGroups(s: Snapshot, ref: LocalDate): TodoGroup[] {
+  const order = completedOrder(s);
+  const day = (t: Todo) => (t.completedAt ? localDay(t.completedAt) : '');
   const items = visibleTodos(s)
     .filter(isLogged)
-    .sort((a, b) => ((a.completedAt ?? '') < (b.completedAt ?? '') ? 1 : -1));
+    .sort((a, b) => (day(a) < day(b) ? 1 : day(a) > day(b) ? -1 : order(a, b)));
   const groups = new Map<string, TodoGroup>();
   for (const t of items) {
     const day = t.completedAt ? localDay(t.completedAt) : 'earlier';

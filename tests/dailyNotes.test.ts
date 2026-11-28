@@ -21,8 +21,9 @@ import { sync } from '../src/lib/sync/sync.svelte';
 import { archiveCutoff } from '../src/lib/archive';
 import { notesProblem, rewriteNotes } from '../src/lib/notes/sync';
 import { FakeGitHub } from './fakeGitHub';
-import { completedOn, scheduledDays, scheduledOn } from '../src/lib/model/lists';
-import { snapshotOf, todo } from './helpers';
+import { completedGroups, completedOn, logbookGroups, scheduledDays, scheduledOn } from '../src/lib/model/lists';
+import { project, snapshotOf, todo } from './helpers';
+import type { Area } from '../src/lib/model/types';
 
 const at = (hhmm: string) => `2026-11-27T${hhmm}:00.000Z`;
 const note = (date: string, text: string, time: string): DayNote => ({ date, text, modifiedAt: at(time) });
@@ -64,6 +65,40 @@ describe('day views (FR-24.3) and the calendar marks (FR-24.2)', () => {
     const open = todo({ title: 'Open' });
     const s = snapshotOf({ todos: [early, late, trashed, other, open] });
     expect(completedOn(s, '2026-11-24').map((t) => t.title)).toEqual(['Late', 'Early']);
+  });
+
+  it('groups a past day by project in sidebar order, not by name, each by priority then newest; Completed keeps its days in that order (FR-24.3)', () => {
+    const area: Area = { id: 'area-home', createdAt: '', modifiedAt: '', deletedAt: null, sortKey: 'a0', title: 'Home', tagIds: [], collapsed: false };
+    // Zebra comes before Apple in the sidebar.
+    const zebra = project({ title: 'Zebra', areaId: area.id, sortKey: 'a0' });
+    const apple = project({ title: 'Apple', areaId: area.id, sortKey: 'a1' });
+    const loose = project({ title: 'Loose', sortKey: 'a0' });
+    const done = (title: string, at: string, over: Partial<Parameters<typeof todo>[0]> = {}) =>
+      todo({ title, status: 'completed', completedAt: `2026-11-24T${at}:00.000Z`, loggedAt: '2026-11-25T08:00:00.000Z', ...over });
+    const todos = [
+      done('N1', '15:00'),
+      done('N2', '16:00'),
+      done('L', '15:00', { projectId: loose.id }),
+      done('A-none', '20:00', { projectId: apple.id }),
+      done('A-p2', '15:00', { projectId: apple.id, priority: 2 }),
+      done('A-p1', '14:00', { projectId: apple.id, priority: 1 }),
+      done('Z', '15:00', { projectId: zebra.id }),
+      done('H', '15:00', { areaId: area.id }),
+      todo({ title: 'Older', status: 'completed', completedAt: '2026-11-22T15:00:00.000Z', loggedAt: '2026-11-25T08:00:00.000Z', projectId: zebra.id }),
+    ];
+    const s = snapshotOf({ todos, projects: [apple, zebra, loose], areas: [area] });
+    const groups = completedGroups(s, '2026-11-24');
+    expect(groups.map((g) => [g.title, g.todos.map((t) => t.title)])).toEqual([
+      ['Home', ['H']],
+      ['Zebra', ['Z']],
+      ['Apple', ['A-p1', 'A-p2', 'A-none']],
+      ['Loose', ['L']],
+      ['No project', ['N2', 'N1']],
+    ]);
+    expect(groups[1].subtitle).toBe('Home');
+    // Completed: the same order within each day, no project groups, newest day first.
+    const days = logbookGroups(s, '2026-11-28');
+    expect(days.map((g) => g.todos.map((t) => t.title))).toEqual([['H', 'Z', 'A-p1', 'A-p2', 'A-none', 'L', 'N2', 'N1'], ['Older']]);
   });
 
   it("lists a later day's tasks in Scheduled's order, and marks the days that have them", () => {
