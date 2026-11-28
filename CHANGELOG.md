@@ -4,6 +4,20 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.15.4"></a>
+
+## 1.15.4 — 2026-11-28
+
+### Added
+
+- Setup asks for a name and colour for a new gist, after its passphrase, before it's made. Both are required, and the name goes into the gist's description from the start.
+- Setup also asks once for a name for an existing gist that has none yet, shown as Default. The name reaches the gist at the device's first sync.
+
+### Changed
+
+- Setup and Add Gist… list the account's gists by name, read from each gist's description, with "Default" in grey for one that has none, and when it was updated under it. Setup's button reads "Use This Gist".
+- Setup reads the gist again just before joining it, so a change another device synced while the name was being typed is kept.
+
 <a id="v1.15.3"></a>
 
 ## 1.15.3 — 2026-11-28

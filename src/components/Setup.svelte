@@ -6,7 +6,12 @@
      on the website; the acknowledgment is kept on this device.
   2. None found: choose a passphrase; a new secret gist is made from this
      device's list. One found: enter its passphrase. Several: choose one
-     first. Only invalid ones: they are left alone; Start a New Gist.
+     first, listed by name (read from each gist's description). Only invalid
+     ones: they are left alone; Start a New Gist.
+  3. Name this gist (FR-19.2): a new gist always, and an existing one only
+     while it has no name (shown as Default), once. Required, with a colour.
+     A new gist is made with its name; an existing one gets it as a synced
+     setting, which its first sync here writes into the gist.
 -->
 <script lang="ts">
   import { LOCALE } from '../lib/model/dates';
@@ -17,7 +22,10 @@
   import { installFirst } from '../lib/pwa/platform';
   import { MIN_PASSPHRASE } from '../lib/sync/crypto';
   import { PASSPHRASE_TIP, errorText } from '../lib/sync/messages';
-  import { createList, joinList, lookUp, type FoundList } from '../lib/sync/setup';
+  import { createList, joinGist, lookUp, unlockGist, type FoundList, type UnlockedGist } from '../lib/sync/setup';
+  import GistLabelFields from './GistLabelFields.svelte';
+  import { DEFAULT_GIST_NAME, GIST_NAME_MAX, gistNameProblem, type GistColour } from '../lib/model/settings';
+  import * as repo from '../lib/db/repo';
   import { sync } from '../lib/sync/sync.svelte';
   import type { Acknowledgment } from '../lib/sync/device';
   import { nowIso } from '../lib/model/ids';
@@ -27,7 +35,7 @@
   /** Token page on GitHub with the gist scope and a name filled in. */
   const NEW_TOKEN_URL = 'https://github.com/settings/tokens/new?scopes=gist&description=My%20Tasks';
 
-  type Step = 'token' | 'create' | 'choose' | 'unlock' | 'invalid';
+  type Step = 'token' | 'create' | 'choose' | 'unlock' | 'invalid' | 'name';
 
   let step = $state<Step>('token');
   let token = $state('');
@@ -38,6 +46,10 @@
   let busy = $state(false);
   let error = $state('');
   let showHelp = $state(false);
+  /** The existing gist opened at Unlock while it has no name yet. Raw: it holds a CryptoKey. */
+  let unlocked = $state.raw<UnlockedGist | null>(null);
+  let name = $state('');
+  let colour = $state<GistColour>('blue');
   /**
    * The risks and limitations checkbox: when it was ticked, or null. Raw
    * state: it is stored in IndexedDB as is, which can't hold Svelte's proxies.
@@ -83,12 +95,44 @@
     e.preventDefault();
     if (passphrase.length < MIN_PASSPHRASE) error = `Use at least ${MIN_PASSPHRASE} characters.`;
     else if (passphrase !== confirm) error = 'The passphrases don’t match.';
-    else void run(async () => sync.connected(await createList(token.trim(), passphrase, acknowledged!)));
+    else {
+      error = '';
+      unlocked = null;
+      step = 'name';
+    }
   }
 
+  /** Open the chosen gist; one with a name connects now, one without is named first. */
   function unlock(e: SubmitEvent) {
     e.preventDefault();
-    void run(async () => sync.connected(await joinList(token.trim(), chosen!, passphrase, acknowledged!)));
+    void run(async () => {
+      const gist = await unlockGist(token.trim(), chosen!, passphrase);
+      if (gist.label.name) return sync.connected(await joinGist(token.trim(), gist, acknowledged!));
+      unlocked = gist;
+      step = 'name';
+    });
+  }
+
+  /** Connect with the name and colour: a new gist is made with them, an existing one is given them. */
+  function connectNamed(e: SubmitEvent) {
+    e.preventDefault();
+    const problem = gistNameProblem(name, []);
+    if (problem) return void (error = problem);
+    const label = { name: name.trim(), colour };
+    void run(async () => {
+      if (!unlocked) return sync.connected(await createList(token.trim(), passphrase, acknowledged!, label));
+      const config = await joinGist(token.trim(), unlocked, acknowledged!);
+      // A synced setting: the first sync writes it into the gist, merged like any change.
+      await repo.setSetting('gistLabel', label);
+      sync.connected(config);
+    });
+  }
+
+  /** Back from the name step to the passphrase it followed. */
+  function backFromName() {
+    error = '';
+    step = unlocked ? 'unlock' : 'create';
+    unlocked = null;
   }
 
   function choose(e: SubmitEvent) {
@@ -156,8 +200,8 @@
         {@render errorLine()}
         <p class="note">
           Your token stays on this device and is sent only to GitHub. A token with the gist scope can read and
-          change all your gists. The first time you connect, the app makes a secret gist named “My Tasks”, and
-          finds it again on your other devices.
+          change all your gists. The first time you connect, the app makes a secret gist and asks you to name it,
+          and finds it again on your other devices.
         </p>
       </form>
     {:else if step === 'create'}
@@ -173,7 +217,7 @@
           can’t be read, but a connected device can set a new one in Settings.
         </p>
         <div class="actions">
-          <button type="submit" class="btn-primary" disabled={busy}>{busy ? 'Creating…' : 'Connect'}</button>
+          <button type="submit" class="btn-primary" disabled={busy}>Continue</button>
         </div>
         {@render errorLine()}
       </form>
@@ -185,12 +229,19 @@
           {#each lists as list (list.id)}
             <label class="choice">
               <input type="radio" name="gist" value={list.id} bind:group={chosen} />
-              <span>Updated {updated(list.updatedAt)}<small>gist {list.id.slice(0, 8)}…</small></span>
+              <span>
+                <span class="gist-name" class:unnamed={!list.name}>{list.name ?? DEFAULT_GIST_NAME}</span>
+                <small>Updated {updated(list.updatedAt)} · gist {list.id.slice(0, 8)}…</small>
+              </span>
             </label>
           {/each}
         </fieldset>
+        <p class="note">
+          Names are read from each gist's description. A gist with no name shows as {DEFAULT_GIST_NAME} and is named
+          after its passphrase.
+        </p>
         <div class="actions">
-          <button type="submit" class="btn-primary">Use This List</button>
+          <button type="submit" class="btn-primary">Use This Gist</button>
         </div>
       </form>
     {:else if step === 'unlock'}
@@ -201,6 +252,25 @@
         <p class="note">Anything already on this device is merged into it.</p>
         <div class="actions">
           <button type="submit" class="btn-primary" disabled={busy || !passphrase}>{busy ? 'Unlocking…' : 'Unlock'}</button>
+        </div>
+        {@render errorLine()}
+      </form>
+    {:else if step === 'name'}
+      <form onsubmit={connectNamed}>
+        <h2 class="step-title">Name this gist</h2>
+        <p>
+          {unlocked
+            ? 'This gist has no name yet. Give it a name and colour, so you can tell it apart from other gists you add later. You can change both in Settings › Sync.'
+            : 'Give your new gist a name and colour, so you can tell it apart from other gists you add later. You can change both in Settings › Sync.'}
+        </p>
+        <GistLabelFields bind:name bind:colour />
+        <p class="note">
+          Up to {GIST_NAME_MAX} characters. The name is kept in the gist's description on GitHub, where it can be read;
+          your tasks stay encrypted.
+        </p>
+        <div class="actions">
+          <button type="button" class="btn-plain" disabled={busy} onclick={backFromName}>Back</button>
+          <button type="submit" class="btn-primary" disabled={busy}>{busy ? 'Connecting…' : 'Connect'}</button>
         </div>
         {@render errorLine()}
       </form>
@@ -310,6 +380,19 @@
   }
   .actions {
     display: flex;
+    gap: 8px;
+  }
+  .step-title {
+    margin: 0 0 8px;
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .gist-name {
+    font-weight: 600;
+  }
+  /* A gist with no name, shown as Default. */
+  .gist-name.unnamed {
+    color: var(--text-3);
   }
   fieldset {
     border: 0;

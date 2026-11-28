@@ -38,6 +38,17 @@ export function gistDescription(name: string | null): string {
   return name ? `${GIST_DESCRIPTION} · ${name}` : GIST_DESCRIPTION;
 }
 
+/**
+ * A gist's name as its description shows it (FR-19.2): what follows
+ * "My Tasks · ", or null for plain "My Tasks" or anything else. Readable
+ * before the passphrase, so Setup and Add Gist… can list gists by name.
+ */
+export function nameFromDescription(description: string | null | undefined): string | null {
+  const prefix = `${GIST_DESCRIPTION} · `;
+  const name = description?.startsWith(prefix) ? description.slice(prefix.length).trim() : '';
+  return name || null;
+}
+
 /** What one write puts in a gist: the sealed mytasks.json and the gist's description. */
 export interface GistWrite {
   content: string;
@@ -61,6 +72,8 @@ interface GistRef {
   id: string;
   /** When GitHub last saw it change. */
   updatedAt: string;
+  /** Its description, which carries its name (gistDescription). */
+  description: string | null;
 }
 
 /**
@@ -175,8 +188,8 @@ export async function gistOwner(token: string, id: string): Promise<string | nul
 export async function findGists(token: string): Promise<GistRef[]> {
   const found: GistRef[] = [];
   for (let page = 1; ; page++) {
-    const list = await request('GET', `/gists?per_page=100&page=${page}`, token, json<{ id: string; updated_at: string; files: Record<string, unknown> }[]>);
-    for (const g of list) if (g.files?.[GIST_FILE]) found.push({ id: g.id, updatedAt: g.updated_at });
+    const list = await request('GET', `/gists?per_page=100&page=${page}`, token, json<{ id: string; updated_at: string; description?: string | null; files: Record<string, unknown> }[]>);
+    for (const g of list) if (g.files?.[GIST_FILE]) found.push({ id: g.id, updatedAt: g.updated_at, description: g.description ?? null });
     if (list.length < 100) break;
   }
   return found.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));

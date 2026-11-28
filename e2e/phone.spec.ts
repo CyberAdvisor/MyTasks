@@ -492,7 +492,7 @@ test('with several gists: the band on the Home screen, the gist’s name under e
     db.close();
   });
   await page.goto('/app/');
-  const bandButton = lists.getByRole('button', { name: 'Gist: Default. Switch gist' });
+  const bandButton = lists.getByRole('button', { name: 'Gist: Personal. Switch gist' });
   await expect(bandButton).toBeVisible();
   // At the top of the Home screen, under the header and full width.
   const box = (await bandButton.boundingBox())!;
@@ -502,7 +502,7 @@ test('with several gists: the band on the Home screen, the gist’s name under e
   await bandButton.click();
 
   await lists.getByRole('link', { name: 'Inbox' }).click();
-  await expect(label).toHaveText('Default');
+  await expect(label).toHaveText('Personal');
   // Under the title, in the gist's colour.
   const title = (await page.getByRole('heading', { name: 'Inbox', level: 1 }).boundingBox())!;
   expect((await label.boundingBox())!.y).toBeGreaterThan(title.y);

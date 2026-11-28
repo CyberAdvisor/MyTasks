@@ -235,7 +235,7 @@ test('old notes archived to a Markdown file; a backup saves and restores the not
   const dialog = page.getByRole('dialog', { name: 'Archive 1 daily note?' });
   const download = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Archive', exact: true }).click();
-  expect((await download).suggestedFilename()).toMatch(/^My[ _]Tasks[ _]Default[ _]notes[ _]archive[ _]\d{4}-\d{2}-\d{2}\.md$/);
+  expect((await download).suggestedFilename()).toMatch(/^My[ _]Tasks[ _]Personal[ _]notes[ _]archive[ _]\d{4}-\d{2}-\d{2}\.md$/);
   const md = await saved();
   expect(md).toMatch(/^# My Tasks daily notes\n\n## \w+day, .+\n\n- Long ago\n$/);
   await expect(section.getByRole('status')).toContainText('Archived 1 daily note.');

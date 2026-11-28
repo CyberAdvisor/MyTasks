@@ -14,7 +14,7 @@
   import { untrack } from 'svelte';
   import GistLabelFields from './GistLabelFields.svelte';
   import { LOCALE } from '../lib/model/dates';
-  import { GIST_COLOURS, gistNameProblem, type GistColour } from '../lib/model/settings';
+  import { DEFAULT_GIST_NAME, GIST_COLOURS, gistNameProblem, type GistColour } from '../lib/model/settings';
   import { deviceGists } from '../lib/gists/onDevice.svelte';
   import { MIN_PASSPHRASE } from '../lib/sync/crypto';
   import { PASSPHRASE_TIP, errorText } from '../lib/sync/messages';
@@ -190,7 +190,10 @@
         {#each found as list (list.id)}
           <label class="choice">
             <input type="radio" name="add-gist" value={list.id} bind:group={chosen} />
-            <span>Updated {updated(list.updatedAt)}<small>gist {list.id.slice(0, 8)}…</small></span>
+            <span>
+              <span class="gist-name" class:unnamed={!list.name}>{list.name ?? DEFAULT_GIST_NAME}</span>
+              <small>Updated {updated(list.updatedAt)} · gist {list.id.slice(0, 8)}…</small>
+            </span>
           </label>
         {/each}
         <label class="choice">
@@ -245,6 +248,13 @@
     border-radius: 8px;
     margin-bottom: 8px;
     font-size: 14px;
+  }
+  .gist-name {
+    font-weight: 600;
+  }
+  /* A gist with no name, shown as Default. */
+  .gist-name.unnamed {
+    color: var(--text-3);
   }
   .choice small {
     display: block;

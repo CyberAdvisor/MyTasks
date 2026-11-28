@@ -8,7 +8,8 @@ import { nowIso } from '../model/ids';
 import { KDF_ITERATIONS, deriveKey, newSalt, parseEnvelope, type Envelope } from './crypto';
 import { envelopeOf, mergeAndPush, openPayload, sealPayload } from './cycle';
 import { addGist, freeDbName, refuseIfOnDevice, saveConfig, type Acknowledgment, type DeviceConfig } from './device';
-import { checkToken, createGist, findGists, readGist, writeGist } from './github';
+import { checkToken, createGist, findGists, nameFromDescription, readGist, writeGist } from './github';
+import { db } from '../db/database';
 import { readLocal } from './local';
 import type { Payload } from './payload';
 import { SCHEMA_VERSION } from '../db/database';
@@ -20,6 +21,8 @@ export interface FoundList {
   id: string;
   /** When the list was last written (from its envelope). */
   updatedAt: string;
+  /** Its name, read from its description, or null when it has none (shown as Default). */
+  name: string | null;
 }
 
 /**
@@ -36,7 +39,7 @@ export async function lookUp(token: string): Promise<Lookup> {
   for (const ref of refs) {
     const content = await readGist(token, ref.id);
     const env: Envelope | null = content === null ? null : parseEnvelope(content);
-    if (env) lists.push({ id: ref.id, updatedAt: env.updatedAt });
+    if (env) lists.push({ id: ref.id, updatedAt: env.updatedAt, name: nameFromDescription(ref.description) });
   }
   if (lists.length) return { kind: 'found', lists: lists.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1)) };
   return refs.length ? { kind: 'invalid' } : { kind: 'none' };
@@ -45,8 +48,11 @@ export async function lookUp(token: string): Promise<Lookup> {
 /**
  * First device: a new secret gist holding this device's list, encrypted with
  * `passphrase`. `acknowledged` is the risks and limitations checkbox, as ticked.
+ * `label`, Setup's name and colour (FR-19.2), is stored in this device's
+ * settings first, so the device and the gist (and its description) agree.
  */
-export async function createList(token: string, passphrase: string, acknowledged: Acknowledgment): Promise<DeviceConfig> {
+export async function createList(token: string, passphrase: string, acknowledged: Acknowledgment, label?: GistLabel): Promise<DeviceConfig> {
+  if (label) await db.settings.put(labelSetting(label));
   const salt = newSalt();
   const key = await deriveKey(passphrase, salt, KDF_ITERATIONS);
   const draft = { key, salt, iterations: KDF_ITERATIONS };
@@ -68,19 +74,28 @@ export async function joinList(
   passphrase: string,
   acknowledged: Acknowledgment,
 ): Promise<DeviceConfig> {
-  const env = envelopeOf(await readGist(token, gistId));
-  const key = await deriveKey(passphrase, env.kdf.salt, env.kdf.iterations);
-  const remote = await openPayload(key, env, 'wrong-passphrase');
+  return joinGist(token, await unlockGist(token, gistId, passphrase), acknowledged);
+}
+
+/**
+ * joinList for a gist Setup already opened (`unlockGist`), so its passphrase
+ * isn't worked through twice. The gist is read again just before the merge,
+ * since Setup may have asked for a name meanwhile: a change another device
+ * synced in that time is kept. A passphrase changed meanwhile fails it
+ * (`wrong-passphrase`).
+ */
+export async function joinGist(token: string, gist: UnlockedGist, acknowledged: Acknowledgment): Promise<DeviceConfig> {
+  const now = await openPayload(gist.key, envelopeOf(await readGist(token, gist.gistId)), 'wrong-passphrase');
   const config: DeviceConfig = {
     token,
-    gistId,
-    key,
-    salt: env.kdf.salt,
-    iterations: env.kdf.iterations,
+    gistId: gist.gistId,
+    key: gist.key,
+    salt: gist.salt,
+    iterations: gist.iterations,
     lastSyncedAt: nowIso(),
     acknowledged,
   };
-  await mergeAndPush(config, remote);
+  await mergeAndPush(config, now);
   await saveConfig(config);
   return config;
 }
