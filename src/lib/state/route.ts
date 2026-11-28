@@ -4,12 +4,14 @@
  * Routes: `#/inbox`, `#/today`, `#/scheduled`, `#/unscheduled`, `#/deferred`,
  * `#/logbook`, `#/trash`, `#/area/<id>`, `#/project/<id>`, `#/settings`, and `#/` (the
  * phone Home screen of lists). Search pages: `#/search?q=<text>&tag=<id>`,
- * `#/saved/<id>` and `#/filter/<name>`. Hash routes work on any static host.
+ * `#/saved/<id>` and `#/filter/<name>`. A day of the sidebar calendar (FR-24.3):
+ * `#/day/<YYYY-MM-DD>`. Hash routes work on any static host.
  */
 import { readable, type Readable } from 'svelte/store';
 import type { BuiltInList, ViewRef } from '../model/lists';
 import { FILTER_TITLES, type BuiltInFilter } from '../model/search';
-import type { ID } from '../model/types';
+import type { ID, LocalDate } from '../model/types';
+import { isLocalDate } from '../sync/validate';
 
 export type Route =
   | { kind: 'home' }
@@ -19,7 +21,8 @@ export type Route =
   | { kind: 'settings' }
   | { kind: 'search'; query: string; tagIds: ID[] }
   | { kind: 'saved'; id: ID }
-  | { kind: 'filter'; filter: BuiltInFilter };
+  | { kind: 'filter'; filter: BuiltInFilter }
+  | { kind: 'day'; date: LocalDate };
 
 const LISTS: BuiltInList[] = ['inbox', 'today', 'scheduled', 'unscheduled', 'deferred', 'logbook', 'trash'];
 
@@ -39,6 +42,7 @@ export function parseHash(hash: string): Route {
   if (parts[0] === 'area' && parts[1]) return { kind: 'area', id: parts[1] };
   if (parts[0] === 'project' && parts[1]) return { kind: 'project', id: parts[1] };
   if (parts[0] === 'settings') return { kind: 'settings' };
+  if (parts[0] === 'day' && isLocalDate(parts[1])) return { kind: 'day', date: parts[1] };
   if ((LISTS as string[]).includes(parts[0])) return { kind: 'list', list: parts[0] as BuiltInList };
   return { kind: 'home' };
 }
@@ -65,6 +69,8 @@ export function hrefFor(r: Route): string {
       return `#/saved/${r.id}`;
     case 'filter':
       return `#/filter/${r.filter}`;
+    case 'day':
+      return `#/day/${r.date}`;
   }
 }
 

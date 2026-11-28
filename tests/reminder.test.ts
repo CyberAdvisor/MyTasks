@@ -11,7 +11,7 @@ import { upgradeList } from '../src/lib/db/migrations';
 import { addDays, today } from '../src/lib/model/dates';
 import {
   copyReminderOf, formatTime, isReminderAt, isReminderTime, parseTime, parseTypedReminder,
-  newTaskReminder, reminderLabel, reminderPresets, templateReminder,
+  newTaskReminder, reminderLabel, reminderPresets, reminderRowLabel, templateReminder,
 } from '../src/lib/model/reminder';
 import { isValidRecord } from '../src/lib/sync/validate';
 import { readRows } from '../src/lib/import/rows';
@@ -112,6 +112,14 @@ describe('presets and labels', () => {
     expect(reminderLabel('2026-11-27T09:05', '2026-11-25')).toMatch(/^Fri, Nov 27, 9:05 AM$/);
     expect(reminderLabel('19:30', '2026-11-25')).toBe("7:30 PM on each copy's day");
     expect(formatTime('00:00')).toBe('12:00 AM');
+  });
+
+  it("shows the time beside a row's bell, with the day when it isn't today (FR-7.3)", () => {
+    expect(reminderRowLabel('2026-11-25T08:00', '2026-11-25')).toBe('8:00 AM');
+    expect(reminderRowLabel('2026-11-30T08:00', '2026-11-25')).toBe('Mon 8:00 AM');
+    expect(reminderRowLabel('2026-12-07T08:00', '2026-11-25')).toBe('Dec 7, 8:00 AM');
+    expect(reminderRowLabel('2026-11-20T08:00', '2026-11-25')).toBe('Nov 20, 8:00 AM');
+    expect(reminderRowLabel('10:00', '2026-11-25')).toBe('10:00 AM');
   });
 });
 

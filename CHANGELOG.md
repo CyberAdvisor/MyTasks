@@ -4,6 +4,23 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.15.1"></a>
+
+## 1.15.1 — 2026-11-28
+
+### Added
+
+- With Settings › Daily Notes on, a month calendar sits at the top of the sidebar, and at the top of the Home screen on phones. Today is filled, past days are dimmed, a blue dot marks a day with a note and a grey dot a later day with scheduled tasks. The arrows change month, a click on the month's name comes back to this month, and the arrow before it folds the calendar away on that device.
+- A click on a day opens it. A past day shows its note, which can still be edited, and the tasks completed or canceled that day. A later day shows its calendar events and its scheduled tasks. Today opens Today.
+- A completed task opens with a double-click, Return or a tap, in Completed, a project's completed tasks, search results and a past day, without reopening it. Everything in it can be changed, and it stays completed.
+- Quick Find finds daily notes too, and opens the day.
+- A task with a reminder shows its time beside the bell: "8:00 AM" today, "Mon 8:00 AM" this week, "Dec 7, 8:00 AM" further off.
+
+### Changed
+
+- Settings › Daily Notes' switch reads "Show the calendar and daily notes".
+- In the notice about changes replaced by another device, another day's note opens that day.
+
 <a id="v1.15.0"></a>
 
 ## 1.15.0 — 2026-11-27

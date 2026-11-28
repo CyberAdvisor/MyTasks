@@ -51,7 +51,10 @@ test('A start date stays on or before the deadline, and a deadline today brings 
   await rowMenu(page, 'Write report', 'Start Date…');
   await expect(page.locator(`[data-date="${day(3).iso}"]`)).toHaveAttribute('aria-selected', 'true');
   await expect(page.getByText("A start date can't be later.")).toBeVisible();
-  await expect(page.locator(`[data-date="${day(2).iso}"]`)).toBeEnabled();
+  // The picker opens on the deadline's month, so the day before it shows only when it's in the same month.
+  if (await page.locator(`[data-date="${day(2).iso}"]`).isVisible()) {
+    await expect(page.locator(`[data-date="${day(2).iso}"]`)).toBeEnabled();
+  }
   if (await page.locator(`[data-date="${day(4).iso}"]`).isVisible()) {
     await expect(page.locator(`[data-date="${day(4).iso}"]`)).toBeDisabled();
   }

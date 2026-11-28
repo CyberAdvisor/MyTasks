@@ -4,14 +4,19 @@
  * starts the next), shown with light Markdown once left; the note syncs to
  * another device through the gist's own encrypted notes.json, and clearing
  * it clears it there too.
+ *
+ * The sidebar calendar and day views (FR-24.2 to FR-24.5): marks, a past
+ * day's note and completed tasks (opened without reopening), a later day's
+ * scheduled tasks, a note found in Quick Find, months and folding.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { connect, openList, synced, watchErrors } from './app';
+import { connect, openList, restoreSample, synced, watchErrors } from './app';
 import { fakeGitHub, FakeGitHub } from './fakeGitHub';
+import { sampleRecords } from './sampleRecords';
 
 async function dailyNotesSwitch(page: Page, on: boolean): Promise<void> {
   await page.getByRole('link', { name: 'Settings' }).click();
-  const toggle = page.getByRole('switch', { name: 'Show a daily note in Today' });
+  const toggle = page.getByRole('switch', { name: 'Show the calendar and daily notes' });
   await expect(toggle).toBeChecked({ checked: !on });
   await toggle.setChecked(on);
 }
@@ -78,4 +83,102 @@ test('a daily note in Today, switched on per device, synced to another device', 
   expect(errors).toEqual([]);
   await first.close();
   await second.close();
+});
+
+/** The sidebar calendar's button for `date`, moving to its month first. */
+async function dayButton(page: Page, date: string) {
+  const calendar = page.getByRole('region', { name: 'Calendar', exact: true });
+  const shown = await calendar.locator('button[data-date]').first().getAttribute('data-date');
+  const months = (Number(date.slice(0, 4)) - Number(shown!.slice(0, 4))) * 12 + Number(date.slice(5, 7)) - Number(shown!.slice(5, 7));
+  for (let i = 0; i < Math.abs(months); i++) {
+    await calendar.getByRole('button', { name: months > 0 ? 'Next month' : 'Previous month' }).click();
+  }
+  return calendar.locator(`button[data-date="${date}"]`);
+}
+
+test('the sidebar calendar opens past and later days; a completed task opens without reopening', async ({ context, page }) => {
+  await fakeGitHub(context);
+  const errors = watchErrors(page);
+  const now = new Date();
+  const { day, todo, backup } = sampleRecords(now);
+  // Completed the day before (the sample's records were changed then), and one task three days on.
+  const sample = backup({
+    areas: [],
+    projects: [],
+    headings: [],
+    todos: [
+      todo('done', 'Order dog food', { status: 'completed' }),
+      todo('later', 'Plan the listener episode', { start: 'unscheduled', startDate: day(3), reminder: `${day(3)}T08:00` }),
+    ],
+    checklistItems: [],
+    tags: [],
+    contexts: [],
+    savedSearches: [],
+  });
+  const yesterday = day(-1);
+  await connect(page);
+  await restoreSample(page, sample);
+  await dailyNotesSwitch(page, true);
+  await openList(page, 'Today');
+  const calendar = page.getByRole('region', { name: 'Calendar', exact: true });
+  await expect(calendar).toBeVisible();
+  await expect(calendar.locator(`button[data-date="${day()}"]`)).toHaveAttribute('aria-current', 'date');
+  await expect(await dayButton(page, day(3))).toHaveAccessibleName(/tasks scheduled$/);
+
+  // A past day: its note, written there, and the task completed that day.
+  await (await dayButton(page, yesterday)).click();
+  await expect(page).toHaveURL(new RegExp(`#/day/${yesterday}$`));
+  const completed = page.getByRole('heading', { name: 'Completed that day' });
+  await expect(completed).toBeVisible();
+  const row = page.locator('li.row', { hasText: 'Order dog food' });
+  await expect(row.getByRole('checkbox')).toBeChecked();
+  const box = note(page).getByRole('textbox');
+  await box.click();
+  await box.pressSequentially('Vet visit booked for March');
+  await box.blur();
+  await expect(note(page).getByRole('listitem')).toHaveText(['Vet visit booked for March']);
+  await expect(await dayButton(page, yesterday)).toHaveAccessibleName(/has a note$/);
+
+  // The completed task opens on a double-click, editable, and stays completed.
+  await row.getByText('Order dog food').dblclick();
+  const card = page.getByRole('group', { name: 'Edit task' });
+  await expect(card).toBeVisible();
+  const title = card.getByLabel('Title', { exact: true });
+  await title.fill('Order dog food and treats');
+  await page.keyboard.press('Escape');
+  const renamed = page.locator('li.row', { hasText: 'Order dog food and treats' });
+  await expect(renamed.getByRole('checkbox')).toBeChecked();
+  // Return opens it from the keyboard too.
+  await renamed.getByText('Order dog food and treats').click();
+  await page.keyboard.press('Enter');
+  await expect(card).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // A later day: its scheduled task, with the reminder's time beside the bell.
+  await (await dayButton(page, day(3))).click();
+  await expect(page.getByRole('heading', { name: 'Scheduled' })).toBeVisible();
+  await expect(page.getByText('A daily note can be written on the day itself.')).toBeVisible();
+  await expect(note(page)).toHaveCount(0);
+  await expect(page.locator('li.row', { hasText: 'Plan the listener episode' }).locator('.remind')).toHaveText(/8:00 AM$/);
+
+  // Quick Find finds the note and opens its day.
+  await page.keyboard.press('/');
+  const field = page.getByRole('combobox', { name: 'Quick Find' });
+  await field.fill('vet march');
+  await field.press('Enter');
+  const found = page.getByRole('option', { name: /^Daily note ·/ });
+  await expect(found).toContainText('Vet visit booked for March');
+  await found.click();
+  await expect(page).toHaveURL(new RegExp(`#/day/${yesterday}$`));
+
+  // The month's name returns to this month; the calendar folds away, remembered after a reload.
+  await calendar.getByRole('button', { name: 'Next month' }).click();
+  await calendar.locator('button.month').click(); // titled "This month"
+  await expect(calendar.locator(`button[data-date="${day()}"]`)).toBeVisible();
+  await calendar.getByRole('button', { name: 'Fold the calendar' }).click();
+  await expect(calendar.locator('button[data-date]')).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Show the calendar' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Calendar', exact: true }).locator('button[data-date]')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

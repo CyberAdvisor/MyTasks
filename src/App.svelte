@@ -33,6 +33,7 @@
   import SettingsView from './views/SettingsView.svelte';
   import SearchView from './views/SearchView.svelte';
   import FilterView from './views/FilterView.svelte';
+  import DayView from './views/DayView.svelte';
   import Setup from './components/Setup.svelte';
   import RowMenu from './components/RowMenu.svelte';
   import SidebarMenu from './components/SidebarMenu.svelte';
@@ -80,6 +81,8 @@
   // On wider screens there is no Home screen: open Today instead.
   $effect(() => {
     if (!isPhone && $route.kind === 'home') go({ kind: 'list', list: 'today' });
+    // Today's day is Today (FR-24.3).
+    if ($route.kind === 'day' && $route.date === $todayDate) go({ kind: 'list', list: 'today' });
   });
 
   // Opening a page outside the focused area (with Back or a link) ends the
@@ -183,6 +186,8 @@
               {#key $route.id}<SearchView savedId={$route.id} />{/key}
             {:else if $route.kind === 'filter'}
               {#key $route.filter}<FilterView filter={$route.filter} />{/key}
+            {:else if $route.kind === 'day'}
+              {#key $route.date}<DayView date={$route.date} />{/key}
             {/if}
           </div>
         </div>

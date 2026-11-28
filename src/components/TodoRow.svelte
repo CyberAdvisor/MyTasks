@@ -23,7 +23,7 @@
   import { ui } from '../lib/state/ui.svelte';
   import { settings, snapshot, todoById } from '../lib/state/live';
   import { deadlineLabel } from '../lib/model/dates';
-  import { reminderLabel } from '../lib/model/reminder';
+  import { reminderLabel, reminderRowLabel } from '../lib/model/reminder';
   import { whenMark, type BuiltInList } from '../lib/model/lists';
   import { priorityLabel } from '../lib/model/settings';
   import { checklistProgress, tagTitles } from '../lib/model/tags';
@@ -113,6 +113,8 @@
    * the rows from the last one chosen (FR-10.1). In the Trash a tap on touch
    * opens the task menu (Put Back, Delete Immediately…), since touch has no
    * right-click (FR-1.7). In Select mode a tap selects or deselects (FR-10.2).
+   * A completed task (`logbook`) is selected and opened the same way, without
+   * reopening it (FR-24.4); only Select mode and Cmd/Shift-clicks stay open lists'.
    */
   function onRowClick(e: MouseEvent) {
     const coarse = window.matchMedia('(pointer: coarse)').matches;
@@ -120,7 +122,8 @@
       ui.rowMenu = { id: todo.id, mode, x: e.clientX, y: e.clientY };
       return;
     }
-    if (mode !== 'open') return;
+    if (mode === 'trash') return;
+    if (mode === 'logbook') return void (coarse || e.detail >= 2 ? ui.open(todo.id) : (ui.selectedId = todo.id));
     if (selecting) ui.selection = toggle(ui.selection, todo.id);
     else if (!coarse && (e.metaKey || e.ctrlKey)) ui.selection = toggle(ui.selection, todo.id);
     else if (!coarse && e.shiftKey) ui.selection = rangeTo(ui.selection, rowIds(), todo.id);
@@ -136,7 +139,7 @@
     if ((e as PointerEvent).pointerType === 'touch') return;
     e.preventDefault();
     // A row outside the selection is selected alone; one inside keeps the selection, for a menu acting on all of it.
-    if (mode === 'open' && !ui.isSelected(todo.id)) ui.selectedId = todo.id;
+    if (mode !== 'trash' && !ui.isSelected(todo.id)) ui.selectedId = todo.id;
     const fromKeyboard = e.clientX === 0 && e.clientY === 0;
     const r = item!.getBoundingClientRect();
     ui.rowMenu = {
@@ -165,14 +168,14 @@
   }
 
   function onKey(e: KeyboardEvent) {
-    if (mode === 'open' && e.key === 'Enter') {
+    if (mode !== 'trash' && e.key === 'Enter') {
       e.preventDefault();
       ui.open(todo.id);
     }
   }
 </script>
 
-{#if ui.expandedId === todo.id && mode === 'open'}
+{#if ui.expandedId === todo.id && mode !== 'trash'}
   <li class="card-slot" bind:this={item}><TodoCard {todo} {ref} /></li>
 {:else}
   <li
@@ -180,7 +183,7 @@
     bind:this={item}
     class:selected={ui.isSelected(todo.id)}
     class:done
-    data-row-id={mode === 'open' ? todo.id : undefined}
+    data-row-id={mode !== 'trash' ? todo.id : undefined}
     use:dragItem={mode === 'open' && !selecting ? { type: 'todo', id: todo.id } : null}
     use:swipeRow={mode === 'open' && !selecting ? onSwipe : null}
     oncontextmenu={onContextMenu}
@@ -222,7 +225,12 @@
         {#if prioName}<span class="phone prio-icon" style:color="var(--p{todo.priority})"><Icon name="priority-circle" size={14} label={`Priority: ${prioName}`} /></span>{/if}
         {#if todo.repeatOf}<Icon name="repeat" size={11} color="var(--text-3)" label="Copy of a repeating task" />{/if}
         {#if todo.notes}<Icon name="note" size={11} color="var(--text-3)" label="Has notes" />{/if}
-        {#if todo.reminder && todo.status === 'open'}<Icon name="bell" size={11} color="var(--text-3)" label={`Reminder: ${reminderLabel(todo.reminder, ref)}`} />{/if}
+        {#if todo.reminder && todo.status === 'open'}
+          <!-- The bell and the reminder's time (FR-7.3); the full date and time for screen readers. -->
+          <span class="remind" title={`Reminder: ${reminderLabel(todo.reminder, ref)}`}>
+            <Icon name="bell" size={11} color="var(--text-3)" label={`Reminder: ${reminderLabel(todo.reminder, ref)}`} /><span class="count" aria-hidden="true">{reminderRowLabel(todo.reminder, ref)}</span>
+          </span>
+        {/if}
         {#if checklist.total}
           <span class="progress" title="Checklist">
             <Icon name="checklist" size={11} /><span class="count">{checklist.done}/{checklist.total}</span>
@@ -371,6 +379,7 @@
   }
   .line > :global(svg),
   .line > .progress,
+  .line > .remind,
   .line > .tag-pill,
   .line > .tag-icon {
     flex: none;
@@ -409,7 +418,8 @@
     font-size: 12px;
     padding: 2px 7px;
   }
-  .progress {
+  .progress,
+  .remind {
     display: inline-flex;
     align-items: center;
     gap: 2px;
