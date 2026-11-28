@@ -5,8 +5,9 @@
  * one gist. Each gist has its own task database and syncs only its own file.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { PASSPHRASE, TOKEN, addTask, connect, openList, synced, watchErrors } from './app';
-import { fakeGitHub } from './fakeGitHub';
+import { GIST_NAME, PASSPHRASE, TOKEN, addTask, connect, openList, synced, watchErrors } from './app';
+import { fakeGitHub, FakeGitHub } from './fakeGitHub';
+import { deriveKey, newSalt, seal } from '../src/lib/sync/crypto';
 
 const band = (page: Page) => page.getByRole('navigation', { name: 'Lists' }).getByRole('button', { name: /^Gist: / });
 
@@ -59,7 +60,7 @@ test('add, switch, rename and disconnect gists, keeping their tasks apart', asyn
   await dialog.getByRole('button', { name: 'Continue' }).click();
   await dialog.getByRole('button', { name: 'Add Gist' }).click();
   await expect(dialog.getByRole('alert')).toHaveText(/Enter a name/);
-  await dialog.getByLabel('Name').fill('default');
+  await dialog.getByLabel('Name').fill('personal');
   await dialog.getByRole('button', { name: 'Add Gist' }).click();
   await expect(dialog.getByRole('alert')).toHaveText(/already used on this device/);
   await dialog.getByLabel('Name').fill('Work');
@@ -84,16 +85,16 @@ test('add, switch, rename and disconnect gists, keeping their tasks apart', asyn
   await page.keyboard.press('ArrowDown');
   const menu = page.getByRole('menu', { name: 'Switch gist' });
   await expect(menu.getByRole('menuitem').first()).toBeFocused();
-  await expect(menu.getByRole('menuitem')).toHaveText(['Default', 'Add Gist…', 'Manage Gists…']);
+  await expect(menu.getByRole('menuitem')).toHaveText(['Personal', 'Add Gist…', 'Manage Gists…']);
   await page.keyboard.press('Escape');
   await expect(menu).toBeHidden();
   await expect(band(page)).toBeFocused();
 
   // Switch back with a click: the first gist's tasks, and none of Work's.
   await band(page).click();
-  await menu.getByRole('menuitem', { name: 'Default' }).click();
+  await menu.getByRole('menuitem', { name: 'Personal' }).click();
   await started(page);
-  await expect(band(page)).toHaveAccessibleName('Gist: Default. Switch gist');
+  await expect(band(page)).toHaveAccessibleName('Gist: Personal. Switch gist');
   await openList(page, 'Inbox');
   await expect(page.getByText('Only in the first')).toBeVisible();
   await expect(page.getByText('Only in Work')).toBeHidden();
@@ -101,7 +102,7 @@ test('add, switch, rename and disconnect gists, keeping their tasks apart', asyn
   // Rename… the open gist; Settings lists both, the open one marked.
   await openSettings(page);
   const gists = page.getByRole('list', { name: 'Your Gists' });
-  await expect(gists.getByRole('listitem')).toHaveText([/Default\s*Open\s*Rename…/, /Work\s*Switch/]);
+  await expect(gists.getByRole('listitem')).toHaveText([/Personal\s*Open\s*Rename…/, /Work\s*Switch/]);
   await gists.getByRole('button', { name: 'Rename…' }).click();
   const rename = page.getByRole('dialog', { name: 'Rename Gist' });
   await rename.getByLabel('Name').fill('Personal');
@@ -132,7 +133,7 @@ test('add, switch, rename and disconnect gists, keeping their tasks apart', asyn
   await page.getByRole('checkbox').check();
   await page.getByRole('button', { name: 'Connect' }).click();
   await page.locator(`input[value="${first}"]`).check();
-  await page.getByRole('button', { name: 'Use This List' }).click();
+  await page.getByRole('button', { name: 'Use This Gist' }).click();
   await page.getByLabel('Passphrase', { exact: true }).fill(PASSPHRASE);
   await page.getByRole('button', { name: 'Unlock' }).click();
   await started(page);
@@ -168,8 +169,72 @@ test('Change Token in one gist also changes it for the device’s other gists th
   // The old token stops working; the first gist syncs with the new one.
   gh.tokens.delete(TOKEN);
   await band(page).click();
-  await page.getByRole('menu', { name: 'Switch gist' }).getByRole('menuitem', { name: 'Default' }).click();
+  await page.getByRole('menu', { name: 'Switch gist' }).getByRole('menuitem', { name: 'Personal' }).click();
   await started(page);
-  await expect(band(page)).toHaveAccessibleName('Gist: Default. Switch gist');
+  await expect(band(page)).toHaveAccessibleName('Gist: Personal. Switch gist');
   expect(errors).toEqual([]);
+});
+
+/** A gist made before Setup asked for names: no name in its settings or description. */
+async function unnamedGist(gh: FakeGitHub): Promise<string> {
+  const salt = newSalt();
+  const key = await deriveKey(PASSPHRASE, salt);
+  const tables = Object.fromEntries(['areas', 'projects', 'headings', 'todos', 'checklistItems', 'tags', 'contexts', 'savedSearches'].map((t) => [t, []]));
+  const list = { app: 'mytasks', schema: 15, tables, settings: [] };
+  return gh.add({ 'mytasks.json': JSON.stringify(await seal(key, { salt, iterations: 600_000 }, JSON.stringify(list), '2026-10-03T19:40:00.000Z')) });
+}
+
+test('Setup names a new gist, names one that has none once, and lists gists by name (FR-19.2)', async ({ browser }) => {
+  // A new gist is named at Setup, and its description carries the name.
+  const fresh = new FakeGitHub();
+  const c = await browser.newContext();
+  await fakeGitHub(c, fresh);
+  const newPage = await c.newPage();
+  await connect(newPage);
+  await expect.poll(() => [...fresh.gists.values()][0]?.description).toBe(`My Tasks · ${GIST_NAME}`);
+  await c.close();
+
+  // A gist with no name: named after its passphrase, the name required.
+  const gh = new FakeGitHub();
+  const old = await unnamedGist(gh);
+  const first = await browser.newContext();
+  await fakeGitHub(first, gh);
+  const a = await first.newPage();
+  const errors = watchErrors(a);
+  await a.goto('/app/');
+  await a.getByLabel('Personal access token').fill(TOKEN);
+  await a.getByRole('checkbox').check();
+  await a.getByRole('button', { name: 'Connect' }).click();
+  await a.getByLabel('Passphrase', { exact: true }).fill(PASSPHRASE);
+  await a.getByRole('button', { name: 'Unlock' }).click();
+  await expect(a.getByRole('heading', { name: 'Name this gist' })).toBeVisible({ timeout: 30_000 });
+  await expect(a.getByText('This gist has no name yet.')).toBeVisible();
+  await a.getByRole('button', { name: 'Connect' }).click();
+  await expect(a.getByRole('alert')).toContainText('Enter a name.');
+  await a.getByLabel('Name', { exact: true }).fill('Home');
+  await a.getByRole('radio', { name: 'Green' }).check();
+  await a.getByRole('button', { name: 'Connect' }).click();
+  await started(a);
+  await expect.poll(() => gh.gists.get(old)!.description).toBe('My Tasks · Home');
+  // A second gist, from Add Gist….
+  await addNewGist(a, 'Work', 'Teal');
+  expect(errors).toEqual([]);
+
+  // Another device lists both by name, and a named gist connects with no name step.
+  const second = await browser.newContext();
+  await fakeGitHub(second, gh);
+  const b = await second.newPage();
+  await b.goto('/app/');
+  await b.getByLabel('Personal access token').fill(TOKEN);
+  await b.getByRole('checkbox').check();
+  await b.getByRole('button', { name: 'Connect' }).click();
+  const choices = b.locator('label.choice');
+  await expect(choices).toHaveCount(2);
+  await expect(choices.locator('.gist-name')).toHaveText(['Work', 'Home']);
+  await b.locator(`input[value="${old}"]`).check();
+  await b.getByRole('button', { name: 'Use This Gist' }).click();
+  await b.getByLabel('Passphrase', { exact: true }).fill(PASSPHRASE);
+  await b.getByRole('button', { name: 'Unlock' }).click();
+  await started(b);
+  await expect(b.getByRole('heading', { name: 'Name this gist' })).toHaveCount(0);
 });

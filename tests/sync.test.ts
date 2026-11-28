@@ -9,12 +9,13 @@ import { clearUndo, onLocalChange, undo } from '../src/lib/db/history';
 import { DecryptError, base64Bytes, deriveKey, newSalt, parseEnvelope, seal, toBase64, unseal } from '../src/lib/sync/crypto';
 import { SyncError, sealPayload, syncOnce } from '../src/lib/sync/cycle';
 import { clearConfig, listGists, loadConfig, type DeviceConfig } from '../src/lib/sync/device';
-import { GistError, checkToken, readGist, writeGist } from '../src/lib/sync/github';
+import { GistError, checkToken, nameFromDescription, readGist, writeGist } from '../src/lib/sync/github';
+import { readSettings } from '../src/lib/model/settings';
 import { adoptRemote, applyRemote, readLocal } from '../src/lib/sync/local';
 import { changesSince, returnCheck } from '../src/lib/state/live';
 import { SYNCED_SETTINGS, SYNCED_TABLES, mergePayloads, type Payload } from '../src/lib/sync/payload';
 import { VALIDATED_SETTINGS } from '../src/lib/sync/validate';
-import { addExistingGist, addNewGist, addableGists, createList, joinList, lookUp, unlockGist } from '../src/lib/sync/setup';
+import { addExistingGist, addNewGist, addableGists, createList, joinGist, joinList, lookUp, unlockGist } from '../src/lib/sync/setup';
 import { clock, syncMessage, syncedLine } from '../src/lib/sync/messages';
 import { OFFLINE_RETRY_MS, SyncEngine, sync } from '../src/lib/sync/sync.svelte';
 import { FakeGitHub } from './fakeGitHub';
@@ -432,6 +433,53 @@ describe('setup (FR-19.1 to FR-19.3)', () => {
     const g = gh.gists.get(config.gistId)!;
     expect(g.description).toBe('My Tasks · Work');
     expect(Object.keys(g.files)).toEqual(['mytasks.json']);
+  });
+
+  it('names a new gist at Setup: its description carries the name from the start, and this device has it (FR-19.2)', async () => {
+    const label = { name: 'Personal', colour: 'green' } as const;
+    const config = await createList('good', 'correct horse', ACK, label);
+    expect(gh.gists.get(config.gistId)!.description).toBe('My Tasks · Personal');
+    expect(readSettings(await db.settings.toArray()).gistLabel).toEqual(label);
+    expect((await unlockGist('good', config.gistId, 'correct horse')).label).toEqual(label);
+  });
+
+  it('lists gists by the name in their description, before any passphrase (FR-19.2)', async () => {
+    expect(nameFromDescription('My Tasks · Work')).toBe('Work');
+    expect(nameFromDescription('My Tasks')).toBeNull();
+    expect(nameFromDescription('My Tasks · ')).toBeNull();
+    expect(nameFromDescription('Notes · Work')).toBeNull();
+    expect(nameFromDescription(null)).toBeNull();
+    const unnamed = await createList('good', 'passphrase one', ACK);
+    await newDevice();
+    const named = await createList('good', 'passphrase two', ACK, { name: 'Work', colour: 'teal' });
+    const found = await lookUp('good');
+    expect(found.kind === 'found' && found.lists.map((l) => [l.id, l.name])).toEqual([
+      [named.gistId, 'Work'],
+      [unnamed.gistId, null],
+    ]);
+  });
+
+  it('a gist with no name, named once at Setup, gets its name at the first sync, keeping another device’s change (FR-19.2)', async () => {
+    const first = await createList('good', 'correct horse', ACK);
+    await newDevice();
+    const opened = await unlockGist('good', first.gistId, 'correct horse');
+    expect(opened.label.name).toBeNull();
+    // Another device syncs a task to the gist while the name is being typed.
+    await repo.createTodo({ title: 'from another device' });
+    const [added] = (await readLocal()).tables.todos;
+    await newDevice();
+    await writeGist('good', first.gistId, await sealPayload(opened, { ...opened.list, tables: { ...opened.list.tables, todos: [added] } }));
+    // Setup on a device that already has a task: join, then the name as a synced setting, then the first sync.
+    await repo.createTodo({ title: 'already here' });
+    const config = await joinGist('good', opened, ACK);
+    await repo.setSetting('gistLabel', { name: 'Home', colour: 'green' });
+    await sync.connected(config);
+    await sync.syncNow();
+    expect(gh.gists.get(first.gistId)!.description).toBe('My Tasks · Home');
+    const after = await unlockGist('good', first.gistId, 'correct horse');
+    expect(after.label).toEqual({ name: 'Home', colour: 'green' });
+    expect(after.list.tables.todos.map((r) => r.id)).toContain(added.id);
+    expect(await titles()).toEqual(['already here', 'from another device']);
   });
 
   it('keeps the risks and limitations acknowledgment on this device, through syncs, and never in the gist', async () => {

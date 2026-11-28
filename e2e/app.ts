@@ -34,12 +34,23 @@ export async function connect(page: Page): Promise<void> {
   await page.getByLabel('Passphrase', { exact: true }).fill(PASSPHRASE);
   if (await confirm.isVisible()) {
     await confirm.fill(PASSPHRASE);
-    await page.getByRole('button', { name: 'Connect' }).click();
+    await page.getByRole('button', { name: 'Continue' }).click();
   } else {
     await unlock.click();
   }
-  await expect(page.getByRole('navigation', { name: 'Lists' })).toBeVisible({ timeout: KEY_DERIVATION_TIMEOUT });
+  // A new gist, or one with no name yet, is named first (FR-19.2).
+  const lists = page.getByRole('navigation', { name: 'Lists' });
+  const name = page.getByRole('heading', { name: 'Name this gist' });
+  await expect(lists.or(name)).toBeVisible({ timeout: KEY_DERIVATION_TIMEOUT });
+  if (await name.isVisible()) {
+    await page.getByLabel('Name', { exact: true }).fill(GIST_NAME);
+    await page.getByRole('button', { name: 'Connect' }).click();
+  }
+  await expect(lists).toBeVisible({ timeout: KEY_DERIVATION_TIMEOUT });
 }
+
+/** The name `connect` gives a gist at Setup. */
+export const GIST_NAME = 'Personal';
 
 /** Open a built-in list or a project from the sidebar. */
 export async function openList(page: Page, name: string): Promise<void> {
