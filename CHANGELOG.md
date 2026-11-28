@@ -4,6 +4,17 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.15.6"></a>
+
+## 1.15.6 — 2026-11-28
+
+### Added
+
+- A project named in a task's title, after a +, moves the task there while Settings › Task Titles is on: "Buy soil +Garden", or a name with spaces in quotes, +"Kitchen Remodel". Only open projects are read, and while an area is focused only its projects. The first + is read; a name that matches several projects, or none, stays as text, and the line under the title says why.
+- In Quick Entry the Where chip follows the +Project as you type. A place chosen in the chip afterwards wins, and the +Project stays in the title as text.
+- In an open task's card the task moves when the card closes, with the title's other details, as one Undo.
+- Into a repeating project's template, a title's dates stay as text, with the reason, and a time is the reminder's time on each copy.
+
 <a id="v1.15.5"></a>
 
 ## 1.15.5 — 2026-11-28

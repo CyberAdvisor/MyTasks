@@ -5,6 +5,9 @@
  * the words just typed. While typing, the words to be read are highlighted
  * with what they set underneath, and a click keeps one as text. Return on a
  * field's button saves Quick Entry and closes the card; Space opens the picker.
+ * A +Project moves the task: Quick Entry's Where chip follows it, a place
+ * chosen in the chip keeps it as text, and in the card the task moves when
+ * the card closes.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { addTask, connect, openList, watchErrors } from './app';
@@ -154,5 +157,68 @@ test('Return on a field button finishes; Space opens its picker', async ({ conte
   await card.getByRole('button', { name: 'Deadline', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(card).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+async function newProject(page: Page, name: string): Promise<void> {
+  await page.getByRole('navigation', { name: 'Lists' }).getByRole('button', { name: 'New List' }).click();
+  await page.getByRole('menuitem', { name: 'New Project' }).click();
+  const title = page.getByPlaceholder('New Project');
+  await title.fill(name);
+  await title.press('Enter');
+}
+
+test('A +Project in the title moves the task; the Where chip follows it', async ({ context, page }) => {
+  await fakeGitHub(context);
+  const errors = watchErrors(page);
+  await connect(page);
+  await newProject(page, 'Kitchen Remodel');
+  await newProject(page, 'Garden');
+  await readTitlesSwitch(page, true);
+  await openList(page, 'Inbox');
+  const lists = page.getByRole('navigation', { name: 'Lists' });
+  const entry = page.getByRole('dialog', { name: 'Quick Entry' });
+  const field = entry.getByPlaceholder('New Task');
+  const newTask = () => page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'New Task' }).click();
+
+  // Quick Entry: the chip follows the title, and the task lands in the project.
+  await newTask();
+  await field.pressSequentially('Order tiles +"Kitchen Remodel"');
+  await expect(entry.getByRole('button', { name: 'Where: Kitchen Remodel' })).toBeVisible();
+  await expect(entry.locator('.hint')).toHaveText('Kitchen Remodel — set on Return');
+  await field.press('Enter');
+  await expect(page.getByRole('status').filter({ hasText: 'From the title: Kitchen Remodel' })).toBeVisible();
+  await lists.getByRole('link', { name: 'Kitchen Remodel' }).click();
+  await expect(row(page, 'Order tiles').locator('.title')).toHaveText('Order tiles');
+
+  // A place chosen in the chip afterwards wins: the +Project stays as text.
+  await openList(page, 'Inbox');
+  await newTask();
+  await field.pressSequentially('Weed +Garden');
+  await expect(entry.getByRole('button', { name: 'Where: Garden' })).toBeVisible();
+  await entry.getByRole('button', { name: 'Where: Garden' }).click();
+  await entry.locator('.where').getByRole('button', { name: 'Inbox' }).click();
+  await expect(entry.getByRole('button', { name: 'Where: Inbox' })).toBeVisible();
+  await expect(entry.locator('.layer .kept')).toHaveText('+Garden');
+  await field.press('Enter');
+  await expect(row(page, 'Weed +Garden')).toBeVisible();
+
+  // The card: the task moves when the card closes, and Undo puts it back.
+  await row(page, 'Weed +Garden').dblclick();
+  const title = page.locator('.card textarea.title');
+  await title.fill('Weed');
+  await title.press('Enter');
+  await expect(page.locator('.card')).toBeHidden();
+  await row(page, 'Weed').dblclick();
+  await title.press('End');
+  await title.pressSequentially(' +Garden');
+  await expect(page.locator('.card .hint')).toHaveText('Garden — set on Return');
+  await title.press('Enter');
+  const toast = page.getByRole('status').filter({ hasText: 'From the title: Garden' });
+  await expect(toast).toBeVisible();
+  await lists.getByRole('link', { name: 'Garden' }).click();
+  await expect(row(page, 'Weed').locator('.title')).toHaveText('Weed');
+  await toast.getByRole('button', { name: 'Undo' }).click();
+  await expect(row(page, 'Weed')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

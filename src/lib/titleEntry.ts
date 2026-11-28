@@ -8,14 +8,14 @@ import { get, writable } from 'svelte/store';
 import * as repo from './db/repo';
 import { tx, undoGroup } from './db/history';
 import { readFlag, writeFlag } from './state/flags';
-import { fullSnapshot, settings } from './state/live';
+import { focusedArea, fullSnapshot, settings } from './state/live';
 import { remindersOn } from './calendar/calendar';
 import { formatTime, isReminderTime, reminderDate, reminderTime } from './model/reminder';
 import { ruleText } from './model/repeat';
 import { daysBetween, formatRelative, today } from './model/dates';
 import { priorityLabel, type AppSettings } from './model/settings';
 import { readTitle, typedPart, hasFields, type TitleContext, type TitleFields, type TitleReading, type TitleSpan } from './model/titleWords';
-import type { Snapshot } from './model/lists';
+import { isOpen, type Snapshot } from './model/lists';
 import type { ID, LocalDate, Tag, Todo } from './model/types';
 import type { TodoDraft } from './state/draft.svelte';
 
@@ -41,11 +41,15 @@ function tagPath(tag: Tag, tags: Tag[]): string {
   return names.join('/');
 }
 
-/** What the reader needs, for a task with these dates in this project. */
+/**
+ * What the reader needs, for a task with these dates in this project.
+ * `areaId`: the focused area, whose projects alone a +Project may name.
+ */
 export function titleContext(
   task: { startDate: LocalDate | null; deadline: LocalDate | null; repeat?: unknown; projectId?: ID | null },
   s: Snapshot,
   now = new Date(),
+  areaId: ID | null = get(focusedArea),
 ): TitleContext {
   const project = task.projectId ? s.projects.find((p) => p.id === task.projectId) : undefined;
   return {
@@ -53,6 +57,9 @@ export function titleContext(
     now,
     tags: s.tags.filter((t) => !t.deletedAt).map((t) => ({ id: t.id, title: t.title, path: tagPath(t, s.tags) })),
     contexts: s.contexts.filter((c) => !c.deletedAt).map((c) => ({ id: c.id, title: c.title })),
+    projects: s.projects
+      .filter((p) => isOpen(p) && (!areaId || p.areaId === areaId))
+      .map((p) => ({ id: p.id, title: p.title, template: !!p.repeat })),
     remindersOn: get(remindersOn),
     template: !!task.repeat || !!project?.repeat,
     deadline: task.deadline,
@@ -68,6 +75,7 @@ export function titleSummary(f: TitleFields, ref: LocalDate, s: Snapshot, prefs:
     return after && daysBetween(ref, d) >= -1 && daysBetween(ref, d) <= 1 ? label.toLowerCase() : label;
   };
   const parts: string[] = [];
+  if (f.projectId) parts.push(s.projects.find((p) => p.id === f.projectId)?.title ?? '');
   if (f.startDate) parts.push(day(f.startDate));
   if (f.repeat) parts.push(ruleText(f.repeat.rule));
   if (f.deadline) parts.push(`deadline ${day(f.deadline, true)}`);
@@ -114,6 +122,8 @@ export async function applyTaskTitle(id: ID, r: TitleReading): Promise<void> {
   await undoGroup(() =>
     tx(async () => {
       await repo.updateTodoText(id, { title: r.title });
+      // An open card's task is held where it was until the card closes (FR-1.11).
+      if (f.projectId) await repo.moveTodo(id, { projectId: f.projectId });
       if (f.repeat) await repo.setRepeat(id, f.repeat.rule, f.repeat.first);
       if (f.startDate) await repo.setWhen(id, f.startDate <= ref ? { kind: 'today' } : { kind: 'date', date: f.startDate });
       if (f.deadline) await repo.setDeadline(id, f.deadline);
@@ -144,6 +154,7 @@ export function readDraftTitle(draft: TodoDraft): TitleReading | null {
   draft.title = reading.title;
   draft.kept = [];
   const ref = today();
+  if (f.projectId) draft.placement = { projectId: f.projectId };
   if (f.startDate) draft.setWhen(f.startDate <= ref ? { kind: 'today' } : { kind: 'date', date: f.startDate }, ref);
   if (f.deadline) draft.deadline = f.deadline;
   if (f.reminder) draft.reminder = f.reminder;

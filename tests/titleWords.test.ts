@@ -17,6 +17,13 @@ const ctx = (over: Partial<TitleContext> = {}): TitleContext => ({
     { id: 'home', title: 'Home' },
     { id: 'low', title: 'Low energy' },
   ],
+  projects: [
+    { id: 'gardenp', title: 'Garden', template: false },
+    { id: 'kitchen', title: 'Kitchen Remodel', template: false },
+    { id: 'review', title: 'Weekly Review', template: true },
+    { id: 'review2', title: 'Weekly Review', template: false },
+    { id: 'chores', title: 'Chores', template: true },
+  ],
   remindersOn: true,
   template: false,
   deadline: null,
@@ -177,5 +184,58 @@ describe('words recognised but not used', () => {
 
   it('says nothing for a number after #', () => {
     expect(readTitle('Fix issue #4521', ctx()).unused).toEqual([]);
+  });
+});
+
+describe('+Project', () => {
+  it.each([
+    ['Weed the beds +Garden', 'Weed the beds', { projectId: 'gardenp' }],
+    ['Weed the beds +garden.', 'Weed the beds.', { projectId: 'gardenp' }],
+    ['Order tiles +"Kitchen Remodel" tomorrow', 'Order tiles', { projectId: 'kitchen', startDate: '2026-11-28' }],
+    ['Order tiles +“kitchen remodel” p1', 'Order tiles', { projectId: 'kitchen', priority: 1 }],
+    ['+Garden Weed the beds', 'Weed the beds', { projectId: 'gardenp' }],
+  ])('%s', (title, rest, fields) => {
+    const r = readTitle(title, ctx());
+    expect(r.title).toBe(rest);
+    expect(r.fields).toEqual(fields);
+  });
+
+  it('reads only the first +Project', () => {
+    const r = readTitle('Order tiles +Garden +"Kitchen Remodel"', ctx());
+    expect(r.fields).toEqual({ projectId: 'gardenp' });
+    expect(r.title).toBe('Order tiles +"Kitchen Remodel"');
+  });
+
+  it('leaves sums, a + alone and a +word in quotes as text', () => {
+    for (const title of ['Check 1+1', 'Check +42', 'Ask about "+Garden" + more']) {
+      const r = readTitle(title, ctx());
+      expect(r.fields).toEqual({});
+      expect(r.unused).toEqual([]);
+    }
+  });
+
+  it('says why a name matching several projects, or none, stays as text', () => {
+    const r = readTitle('Plan +"Weekly Review" +Garage', ctx());
+    expect(r.fields).toEqual({});
+    expect(r.unused.map((u) => u.why)).toEqual(['+"Weekly Review" matches 2 projects', '+Garage isn’t one of your projects']);
+  });
+
+  it('reads only the projects it is given (the focused area’s)', () => {
+    expect(readTitle('Weed +Garden', ctx({ projects: [] })).fields).toEqual({});
+  });
+
+  it('keeps a kept +Project as text', () => {
+    expect(readTitle('Weed +Garden', ctx(), { kept: [{ from: 5, to: 12 }] }).fields).toEqual({});
+  });
+
+  it('into a repeating project’s template: dates stay as text, with why, and a time is a time', () => {
+    const r = readTitle('Sweep +Chores tomorrow by fri 9am', ctx());
+    expect(r.fields).toEqual({ projectId: 'chores', reminder: '09:00' });
+    expect(r.title).toBe('Sweep tomorrow by fri');
+    expect(r.unused.map((u) => u.why)).toEqual(['A repeating project’s tasks take no dates', 'A repeating project’s tasks take no dates']);
+  });
+
+  it('reads nothing when the title would be left empty', () => {
+    expect(readTitle('+Garden', ctx()).fields).toEqual({});
   });
 });
