@@ -4,6 +4,18 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.15.2"></a>
+
+## 1.15.2 — 2026-11-28
+
+### Added
+
+- A later day's view has its Daily Note too, so a note can be written ahead, between the day's calendar events and its scheduled tasks. The calendar marks the day with a note's blue dot.
+
+### Changed
+
+- A day's view shows its note only while Settings › Daily Notes is on, on that device.
+
 <a id="v1.15.1"></a>
 
 ## 1.15.1 — 2026-11-28
