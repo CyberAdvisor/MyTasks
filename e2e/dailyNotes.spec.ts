@@ -86,6 +86,19 @@ test('a daily note in Today, switched on per device, synced to another device', 
   await second.close();
 });
 
+/** An icon's drawing and colour, to compare one icon with another. */
+type IconLook = { shape: string; color: string };
+
+/** The icon before the page's title. */
+function headerIcon(page: Page): Promise<IconLook> {
+  return page.locator('header .title svg').first().evaluate((svg) => ({ shape: svg.innerHTML, color: getComputedStyle(svg).stroke }));
+}
+
+/** The icon of one of the sidebar's lists, by its key (`data-list`). */
+function sidebarIcon(page: Page, list: string): Promise<IconLook> {
+  return page.locator(`a.item[data-list="${list}"] svg`).evaluate((svg) => ({ shape: svg.innerHTML, color: getComputedStyle(svg).stroke }));
+}
+
 /** The sidebar calendar's button for `date`, moving to its month first. */
 async function dayButton(page: Page, date: string) {
   const calendar = page.getByRole('region', { name: 'Calendar', exact: true });
@@ -137,6 +150,8 @@ test('the sidebar calendar opens past and later days; a completed task opens wit
   await expect(page).toHaveURL(new RegExp(`#/day/${yesterday}$`));
   const completed = page.getByRole('heading', { name: 'Completed that day' });
   await expect(completed).toBeVisible();
+  // Its header's icon is the sidebar's Completed icon, in its colour.
+  expect(await headerIcon(page)).toEqual(await sidebarIcon(page, 'logbook'));
   // Grouped by project in sidebar order, "No project" last, each by priority (FR-24.3).
   const groups = page.locator('section.group');
   await expect(groups.locator('h2')).toHaveText(['Zebra', 'Apple', 'No project']);
@@ -168,6 +183,8 @@ test('the sidebar calendar opens past and later days; a completed task opens wit
   // A later day: its scheduled task, with the reminder's time beside the bell.
   await (await dayButton(page, day(3))).click();
   await expect(page.getByRole('heading', { name: 'Scheduled' })).toBeVisible();
+  // Its header's icon is the sidebar's Scheduled icon.
+  expect(await headerIcon(page)).toEqual(await sidebarIcon(page, 'scheduled'));
   // Its note can be written ahead, and the day's dot says so.
   const ahead = note(page).getByRole('textbox');
   await ahead.click();

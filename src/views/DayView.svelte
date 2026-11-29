@@ -7,7 +7,8 @@
   (`completedGroups`), each opening without being reopened (FR-24.4). A later
   day: its calendar events, its Daily Note, written ahead, then the tasks
   Scheduled lists on it, in Scheduled's order. The note shows only while this
-  device has Daily Notes on. No tag bar.
+  device has Daily Notes on. No tag bar. The header's icon is Completed's for a
+  past day and Scheduled's for a later one, as the sidebar draws them.
 -->
 <script lang="ts">
   import Icon from '../components/Icon.svelte';
@@ -20,6 +21,7 @@
   import { hrefFor } from '../lib/state/route';
   import { containerLabel, headingLabel } from '../lib/labels';
   import { LOCALE, parseLocalDate } from '../lib/model/dates';
+  import { LIST_META } from '../lib/listMeta';
   import { completedGroups, scheduledOn } from '../lib/model/lists';
   import { startsOf } from '../lib/state/rowLimit.svelte';
   import type { LocalDate, Todo } from '../lib/model/types';
@@ -36,11 +38,12 @@
   let todos = $derived(past ? [] : scheduledOn(s, ref, date));
   let title = $derived(TITLE.format(parseLocalDate(date)));
   let label = $derived((t: Todo) => containerLabel(t, s));
+  let meta = $derived(LIST_META[past ? 'logbook' : 'scheduled']);
 </script>
 
 <a class="back" href={hrefFor({ kind: 'list', list: 'today' })}>‹ Today</a>
 <ViewHeader {title}>
-  {#snippet icon()}<Icon name="calendar" size={28} color={past ? 'var(--text-2)' : 'var(--c-scheduled)'} />{/snippet}
+  {#snippet icon()}<Icon name={meta.icon} size={28} color={meta.color} />{/snippet}
 </ViewHeader>
 
 {#if past}
