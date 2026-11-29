@@ -5,7 +5,7 @@
  * and there is no delete button: erasing the text deletes the item.
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { connect, openList, restoreSample, watchErrors } from './app';
+import { connect, openList, restoreSample, watchErrors, openSettings } from './app';
 import { fakeGitHub } from './fakeGitHub';
 
 /** The open card's checklist items, as shown. */
@@ -106,7 +106,7 @@ test('Cmd/Ctrl+Up and Down move an item, as Alt+Up and Down do; the task stays p
 });
 
 test('with checked items at the bottom, a drop lands where it was made', async ({ page }) => {
-  await page.evaluate(() => (location.hash = '#/settings'));
+  await openSettings(page, 'lists');
   await page.getByLabel('Move checked items to the bottom of the checklist').check();
   await openReview(page);
   expect(await titles(page)).toEqual(['Footer links', 'Headline', 'Pricing section']);

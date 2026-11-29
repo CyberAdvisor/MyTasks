@@ -5,7 +5,7 @@
  * one gist. Each gist has its own task database and syncs only its own file.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { GIST_NAME, PASSPHRASE, TOKEN, addTask, connect, openList, synced, watchErrors } from './app';
+import { GIST_NAME, PASSPHRASE, TOKEN, addTask, connect, openList, synced, watchErrors, openSettings } from './app';
 import { fakeGitHub, FakeGitHub } from './fakeGitHub';
 import { deriveKey, newSalt, seal } from '../src/lib/sync/crypto';
 
@@ -17,13 +17,10 @@ async function started(page: Page): Promise<void> {
   await synced(page);
 }
 
-async function openSettings(page: Page): Promise<void> {
-  await page.getByRole('link', { name: 'Settings' }).click();
-}
 
 /** Add Gist… from Settings: a new gist with this name and colour; the app starts again on it. */
 async function addNewGist(page: Page, name: string, colour: string): Promise<void> {
-  await openSettings(page);
+  await openSettings(page, 'sync');
   await page.getByRole('button', { name: 'Add Gist…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add Gist' });
   await dialog.getByRole('button', { name: 'Continue' }).click();
@@ -33,6 +30,8 @@ async function addNewGist(page: Page, name: string, colour: string): Promise<voi
   await dialog.getByLabel('Name').fill(name);
   await dialog.getByRole('radio', { name: colour }).check();
   await dialog.getByRole('button', { name: 'Add Gist' }).click();
+  // The app starts again on the new gist.
+  await expect(dialog).toBeHidden({ timeout: 30_000 });
   await started(page);
 }
 
@@ -49,7 +48,7 @@ test('add, switch, rename and disconnect gists, keeping their tasks apart', asyn
   await synced(page);
 
   // Add Gist… from Settings: a new gist, with a name required.
-  await openSettings(page);
+  await openSettings(page, 'sync');
   await page.getByRole('button', { name: 'Add Gist…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Add Gist' });
   await expect(dialog.getByRole('radio', { name: /Create a new gist/ })).toBeChecked();
@@ -100,7 +99,7 @@ test('add, switch, rename and disconnect gists, keeping their tasks apart', asyn
   await expect(page.getByText('Only in Work')).toBeHidden();
 
   // Rename… the open gist; Settings lists both, the open one marked.
-  await openSettings(page);
+  await openSettings(page, 'sync');
   const gists = page.getByRole('list', { name: 'Your Gists' });
   await expect(gists.getByRole('listitem')).toHaveText([/Personal\s*Open\s*Rename…/, /Work\s*Switch/]);
   await gists.getByRole('button', { name: 'Rename…' }).click();
@@ -118,7 +117,7 @@ test('add, switch, rename and disconnect gists, keeping their tasks apart', asyn
   await expect(band(page)).toHaveCount(0);
   await openList(page, 'Inbox');
   await expect(page.getByText('Only in Work')).toBeVisible();
-  await openSettings(page);
+  await openSettings(page, 'sync');
   await expect(page.getByRole('list', { name: 'Your Gists' }).getByRole('listitem')).toHaveText([/Work\s*Open/]);
   await expect(page.getByRole('button', { name: 'Disconnect This Device' })).toBeVisible();
 
@@ -137,7 +136,7 @@ test('add, switch, rename and disconnect gists, keeping their tasks apart', asyn
   await page.getByLabel('Passphrase', { exact: true }).fill(PASSPHRASE);
   await page.getByRole('button', { name: 'Unlock' }).click();
   await started(page);
-  await openSettings(page);
+  await openSettings(page, 'sync');
   await page.getByRole('button', { name: 'Add Gist…' }).click();
   const again = page.getByRole('dialog', { name: 'Add Gist' });
   await again.locator(`input[value="${second}"]`).check();
@@ -158,7 +157,7 @@ test('Change Token in one gist also changes it for the device’s other gists th
   await connect(page);
   await synced(page);
   await addNewGist(page, 'Work', 'Teal');
-  await openSettings(page);
+  await openSettings(page, 'sync');
   await page.getByRole('button', { name: 'Change Token' }).click();
   gh.tokens.set('new', 'gist');
   const dialog = page.getByRole('dialog', { name: 'Change Token' });

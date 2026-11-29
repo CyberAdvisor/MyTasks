@@ -4,6 +4,15 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.16.1"></a>
+
+## 1.16.1 — 2026-11-29
+
+### Changed
+
+- Settings is grouped into seven categories: General, Sync and gists, Your data, Lists and priorities, Tags and contexts, Calendar and reminders, and About My Tasks. On a Mac or iPad the categories are listed on the left, beside the one that's open; on iPhone, Settings is the list, and each category opens as its own page with ‹ Settings to go back. Each category has its own address, such as `#/settings/lists`.
+- The links into Settings open the right category: a sync problem's Fix opens Sync and gists, Make room for the daily notes opens Your data, and Manage Tags… and Manage Contexts… open Tags and contexts.
+
 <a id="v1.16.0"></a>
 
 ## 1.16.0 — 2026-11-29

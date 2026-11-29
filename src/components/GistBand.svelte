@@ -75,7 +75,7 @@
 
   async function manage() {
     open = false;
-    go({ kind: 'settings' });
+    go({ kind: 'settings', category: 'sync' });
     await tick();
     document.getElementById('your-gists')?.scrollIntoView({ block: 'start' });
   }

@@ -5,7 +5,7 @@
  * Undo taking it all back.
  */
 import { expect, test } from '@playwright/test';
-import { connect, openList, pickImportFile as pick, watchErrors } from './app';
+import { connect, openList, pickImportFile as pick, watchErrors, openSettings } from './app';
 import { fakeGitHub } from './fakeGitHub';
 import { TODOIST_EXPORT } from '../tests/fixtures/todoistExport';
 
@@ -43,7 +43,7 @@ test('imports the sample after a preview, and one Undo takes it back', async ({ 
 });
 
 test('Import has its own Settings section, not under Backup', async ({ page }) => {
-  await page.evaluate(() => (location.hash = '#/settings'));
+  await openSettings(page, 'data');
   const section = page.getByRole('region', { name: 'Import From Other Apps' });
   await expect(section.getByRole('button', { name: 'Import…' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Backup' }).getByRole('button', { name: 'Import…' })).toHaveCount(0);

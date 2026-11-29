@@ -4,7 +4,7 @@
  * box, and the keys that add a tag and filter by it.
  */
 import { expect, test } from '@playwright/test';
-import { addTask, connect, openList, restoreSample, watchErrors } from './app';
+import { addTask, connect, openList, restoreSample, watchErrors, openSettings } from './app';
 import { fakeGitHub } from './fakeGitHub';
 
 test('nests a tag, filters by parent and child, and uses tag shortcuts', async ({ context, page }) => {
@@ -17,7 +17,7 @@ test('nests a tag, filters by parent and child, and uses tag shortcuts', async (
   const filterKey = (k: string) => (mac ? `Control+Alt+${k}` : `Alt+Shift+${k}`);
 
   // Settings › Tags: three tags, Groceries nested under Errand from its ⋯ menu.
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await openSettings(page, 'tags');
   const tags = page.locator('section[aria-labelledby="tags-heading"]');
   for (const name of ['Errand', 'Groceries', 'Next Up']) {
     await tags.getByLabel('New tag name').fill(name);
@@ -110,7 +110,7 @@ test('nests a tag, filters by parent and child, and uses tag shortcuts', async (
   await expect(row('Milk and eggs')).not.toContainText('Groceries');
 
   // Deleting the parent deletes the nested tag too, after saying so.
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await openSettings(page, 'tags');
   await tags.getByRole('button', { name: 'Delete Errand' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog).toContainText('The tag nested under it is deleted too.');

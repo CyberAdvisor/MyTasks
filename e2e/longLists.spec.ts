@@ -6,7 +6,7 @@
  * many selected tasks among thousands is quick.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { addTask, connect, synced, watchErrors } from './app';
+import { addTask, connect, synced, watchErrors, openSettings } from './app';
 import { fakeGitHub } from './fakeGitHub';
 
 /**
@@ -98,7 +98,7 @@ test('draws a long list in steps, and all of it for commands that need it', asyn
   const errors = watchErrors(page);
   await connect(page);
   // Every task in the list, not the first few per group (FR-23.1).
-  await page.evaluate(() => (location.hash = '#/settings'));
+  await openSettings(page, 'lists');
   await page.getByLabel('Tasks shown per project').selectOption('All');
   await page.evaluate(() => (location.hash = '#/unscheduled'));
   await addTask(page, 'First');
