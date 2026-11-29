@@ -4,6 +4,14 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.16.5"></a>
+
+## 1.16.5 — 2026-11-29
+
+### Changed
+
+- Going to Inbox, Today, Scheduled, Unscheduled, Deferred, Completed and Trash in the installed app is Option-Command-1 to Option-Command-7 only. Command-1 to Command-7 are removed, since Safari never passes them to My Tasks; one set of keys now works in every browser, and Keyboard Help lists only that.
+
 <a id="v1.16.4"></a>
 
 ## 1.16.4 — 2026-11-29
