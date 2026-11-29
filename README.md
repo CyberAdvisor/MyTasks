@@ -9,7 +9,7 @@ A better task manager that is **free**, **private** and **secure**. My Tasks giv
 > [!NOTE]
 > **Ready for use, within its limitations.** Please read the [risks and limitations](https://mytasks.fyi/limitations/) before you rely on it.
 
-![The Today list in My Tasks, with tasks from several projects, their contexts, deadlines and priorities](docs/images/today.png)
+![The Today list in My Tasks, with the month calendar, the day’s note and tasks from several projects, their contexts, deadlines and priorities](docs/images/today.png)
 
 ## Why My Tasks
 
