@@ -217,7 +217,7 @@
           class="key"
           class:listening={listening === tag.id}
           aria-label={tag.shortcut ? `Shortcut for ${name}: ${tag.shortcut}` : `Set a shortcut for ${name}`}
-          title={tag.shortcut ? `${formatTagShortcut(tag.shortcut, mac)} adds or removes the tag, ${formatTagShortcut(tag.shortcut, mac, true)} filters by it` : 'Shortcut'}
+          title={tag.shortcut ? `${formatTagShortcut(tag.shortcut, mac)} adds or removes the tag` : 'Shortcut'}
           onclick={() => listen(tag.id)}
         >
           {listening === tag.id ? '…' : (tag.shortcut ?? '')}

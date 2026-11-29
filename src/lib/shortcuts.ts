@@ -120,13 +120,13 @@ export const BINDINGS: Binding[] = [
   { command: 'priority-0', label: 'Clear priority', both: ['Alt+0'] },
   { command: 'cycle-grouping', label: 'Cycle Today grouping', app: ['Mod+G'], tab: ['G G'] },
   { command: 'find', label: 'Quick Find', both: ['Mod+F', '/'] },
-  { command: 'go-inbox', label: 'Go to Inbox', app: ['Mod+1'], tab: ['G I'] },
-  { command: 'go-today', label: 'Go to Today', app: ['Mod+2'], tab: ['G T'] },
-  { command: 'go-scheduled', label: 'Go to Scheduled', app: ['Mod+3'], tab: ['G S'] },
-  { command: 'go-unscheduled', label: 'Go to Unscheduled', app: ['Mod+4'], tab: ['G U'] },
-  { command: 'go-deferred', label: 'Go to Deferred', app: ['Mod+5'], tab: ['G D'] },
-  { command: 'go-logbook', label: 'Go to Completed', app: ['Mod+6'], tab: ['G C'] },
-  { command: 'go-trash', label: 'Go to Trash', app: ['Mod+7'] },
+  { command: 'go-inbox', label: 'Go to Inbox', app: ['Mod+1', 'Mod+Alt+1'], tab: ['G I'] },
+  { command: 'go-today', label: 'Go to Today', app: ['Mod+2', 'Mod+Alt+2'], tab: ['G T'] },
+  { command: 'go-scheduled', label: 'Go to Scheduled', app: ['Mod+3', 'Mod+Alt+3'], tab: ['G S'] },
+  { command: 'go-unscheduled', label: 'Go to Unscheduled', app: ['Mod+4', 'Mod+Alt+4'], tab: ['G U'] },
+  { command: 'go-deferred', label: 'Go to Deferred', app: ['Mod+5', 'Mod+Alt+5'], tab: ['G D'] },
+  { command: 'go-logbook', label: 'Go to Completed', app: ['Mod+6', 'Mod+Alt+6'], tab: ['G C'] },
+  { command: 'go-trash', label: 'Go to Trash', app: ['Mod+7', 'Mod+Alt+7'] },
   { command: 'toggle-sidebar', label: 'Show or hide the sidebar', both: ['Mod+/'] },
   { command: 'undo', label: 'Undo', both: ['Mod+Z'], inText: false },
   { command: 'redo', label: 'Redo', both: ['Mod+Shift+Z'], inText: false },
@@ -260,25 +260,24 @@ export class KeyResolver {
 }
 
 /**
- * A tag shortcut (FR-6.4): on Apple devices, Control+key adds
- * or removes the tag on the selected tasks and Control+Option+key filters by
- * it; elsewhere, where Ctrl+letter belongs to the browser, Alt+key and
- * Alt+Shift+key. The key is the physical letter or digit, since Option
- * changes the character typed. Never while typing in a text field, and only
- * when no app shortcut took the key first (the caller asks the resolver).
+ * A tag shortcut (FR-6.4): on Apple devices, Control+key adds or removes the
+ * tag on the selected tasks; elsewhere, where Ctrl+letter belongs to the
+ * browser, Alt+key. Returns the tag's key, the physical letter or digit, since
+ * Option changes the character typed. Never while typing in a text field, and
+ * only when no app shortcut took the key first (the caller asks the resolver).
+ * There is no filter chord: Safari never passes Control+Option+key to a page.
  */
-export function tagShortcut(e: KeyInput, mac: boolean, focus: FocusKind): { kind: 'apply' | 'filter'; key: string } | null {
-  if (focus === 'text' || e.metaKey) return null;
+export function tagShortcut(e: KeyInput, mac: boolean, focus: FocusKind): string | null {
+  if (focus === 'text' || e.metaKey || e.shiftKey) return null;
   const key = /^(?:Key|Digit)([A-Z0-9])$/.exec(e.code)?.[1];
   if (!key) return null;
-  if (mac) return e.ctrlKey && !e.shiftKey ? { kind: e.altKey ? 'filter' : 'apply', key } : null;
-  return e.altKey && !e.ctrlKey ? { kind: e.shiftKey ? 'filter' : 'apply', key } : null;
+  if (mac) return e.ctrlKey && !e.altKey ? key : null;
+  return e.altKey && !e.ctrlKey ? key : null;
 }
 
-/** How a tag's shortcut is written for this platform, e.g. ⌃E or Alt+E; `filter` for the filter chord. */
-export function formatTagShortcut(key: string, mac: boolean, filter = false): string {
-  if (mac) return `⌃${filter ? '⌥' : ''}${key}`;
-  return `Alt+${filter ? 'Shift+' : ''}${key}`;
+/** How a tag's shortcut is written for this platform, e.g. ⌃E or Alt+E. */
+export function formatTagShortcut(key: string, mac: boolean): string {
+  return mac ? `⌃${key}` : `Alt+${key}`;
 }
 
 /** Show a binding's keys the way the platform writes them, e.g. ⌘⇧N or Ctrl+Shift+N. */

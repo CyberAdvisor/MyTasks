@@ -1,7 +1,7 @@
 /**
  * Nested tags and tag shortcuts (FR-6.1b, FR-6.4): nesting in Settings ›
  * Tags, filtering by a parent and by the tag nested under it, the shortcut
- * box, and the keys that add a tag and filter by it.
+ * box, the key that adds a tag, and no key that filters by one.
  */
 import { expect, test } from '@playwright/test';
 import { addTask, connect, openList, restoreSample, watchErrors, openSettings } from './app';
@@ -14,6 +14,7 @@ test('nests a tag, filters by parent and child, and uses tag shortcuts', async (
   // The app's own test for Apple devices: Control there, Alt elsewhere.
   const mac = await page.evaluate(() => /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent));
   const addKey = (k: string) => (mac ? `Control+${k}` : `Alt+${k}`);
+  // Filtering by a tag has no key: Safari never passes Control+Option+key to the page.
   const filterKey = (k: string) => (mac ? `Control+Alt+${k}` : `Alt+Shift+${k}`);
 
   // Settings › Tags: three tags, Groceries nested under Errand from its ⋯ menu.
@@ -79,10 +80,10 @@ test('nests a tag, filters by parent and child, and uses tag shortcuts', async (
   };
   await tagWith('Buy batteries', 'Errand');
   await tagWith('Call the plumber', 'Next Up');
-  // No task here has Groceries yet: its filter key does nothing, pressed once or twice.
-  await page.keyboard.press(filterKey('g'));
-  await page.keyboard.press(filterKey('g'));
+  // The old filter chord does nothing.
+  await page.keyboard.press(filterKey('e'));
   await expect(page.locator('li.row')).toHaveCount(3);
+  await expect(page.getByRole('toolbar', { name: 'Filter' }).getByRole('button', { name: 'All' })).toHaveAttribute('aria-pressed', 'true');
   await row('Milk and eggs').getByText('Milk and eggs').click();
   await page.keyboard.press(addKey('g'));
   await expect(row('Milk and eggs')).toContainText('Groceries');
@@ -93,15 +94,15 @@ test('nests a tag, filters by parent and child, and uses tag shortcuts', async (
   await bar.getByRole('button', { name: 'Errand…' }).click();
   await expect(bar.getByRole('button')).toHaveText(['All', 'Errand', 'Groceries', 'Next Up']);
   await expect(page.locator('li.row')).toHaveCount(2);
-  // The child's filter key narrows to its task, with the parent still lit; again, it goes back to
-  // the parent; the parent's key again clears the filter.
-  await page.keyboard.press(filterKey('g'));
+  // The child narrows to its task, with the parent still lit; again, it goes back to the parent;
+  // the parent again clears the filter.
+  await bar.getByRole('button', { name: 'Groceries' }).click();
   await expect(page.locator('li.row')).toHaveCount(1);
   await expect(bar.getByRole('button', { name: 'Errand' })).toHaveAttribute('aria-pressed', 'true');
-  await page.keyboard.press(filterKey('g'));
+  await bar.getByRole('button', { name: 'Groceries' }).click();
   await expect(page.locator('li.row')).toHaveCount(2);
   await expect(bar.getByRole('button', { name: 'Groceries' })).toHaveAttribute('aria-pressed', 'false');
-  await page.keyboard.press(filterKey('e'));
+  await bar.getByRole('button', { name: 'Errand' }).click();
   await expect(page.locator('li.row')).toHaveCount(3);
 
   // The shortcut again removes the tag.

@@ -31,6 +31,19 @@ describe('keyboard bindings (Section 7)', async () => {
     expect(run(key('g', { metaKey: true }), app)).toEqual(cmd('cycle-grouping'));
   });
 
+  it('goes to a list with Cmd+Opt+number too, since Safari keeps Cmd+number', () => {
+    const lists = ['go-inbox', 'go-today', 'go-scheduled', 'go-unscheduled', 'go-deferred', 'go-logbook', 'go-trash'];
+    lists.forEach((c, i) => {
+      // Option changes the character typed, so only the physical key is reliable.
+      const e = key('¡', { metaKey: true, altKey: true, code: `Digit${i + 1}` });
+      expect(run(e, app), c).toEqual(cmd(c));
+      expect(run(e, tab), c).toBeNull();
+    });
+    expect(run(key('2', { metaKey: true }), app)).toEqual(cmd('go-today'));
+    expect(run(key('™', { altKey: true, code: 'Digit2' }), app)).toEqual(cmd('priority-2'));
+    expect(formatKeys('Mod+Alt+1', true)).toBe('⌥⌘1');
+  });
+
   it('uses Ctrl for Mod away from Apple devices', () => {
     const win = { ...app, mac: false };
     expect(run(key('n', { ctrlKey: true }), win)).toEqual(cmd('new-todo'));
