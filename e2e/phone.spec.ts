@@ -544,3 +544,19 @@ test('with Daily Notes on, the calendar tops the Home screen and a tap opens a d
   await calendar.locator('button.day.today').tap();
   await expect(page).toHaveURL(/#\/today$/);
 });
+
+test('a priority’s colour is chosen in a sheet (FR-14.16)', async ({ page, context }) => {
+  await fakeGitHub(context);
+  await connect(page);
+  await page.goto('/app/#/settings');
+  await page.getByRole('button', { name: 'Colour for P2: Orange' }).tap();
+  const sheet = page.getByRole('dialog', { name: 'P2 colour' });
+  await expect(sheet).toBeVisible();
+  // A sheet along the bottom, full width.
+  const box = (await sheet.boundingBox())!;
+  expect(box.width).toBeGreaterThan(350);
+  await sheet.getByRole('button', { name: 'Teal' }).tap();
+  await expect(page.getByRole('button', { name: 'Colour for P2: Teal' })).toBeVisible();
+  await expect(page.locator('.prio-2').first()).toHaveCSS('background-color', 'rgb(20, 184, 166)');
+});
+

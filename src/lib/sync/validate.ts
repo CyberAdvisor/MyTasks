@@ -25,6 +25,7 @@ import { generateKeyBetween } from 'fractional-indexing';
 import { GIST_COLOURS, PRIORITIES, MOVE_TO_COMPLETED, UNSCHEDULED_LIMITS, isGistName } from '../model/settings';
 import { PROJECT_PARTS, TODO_PARTS } from '../model/parts';
 import { isReminderAt, isReminderTime } from '../model/reminder';
+import { SWATCH_NAMES, type SwatchName } from '../model/priorityColors';
 import type { EntityName, SettingEntry } from '../model/types';
 
 /** A check for one field's value. */
@@ -196,6 +197,7 @@ export function isValidRecord(table: EntityName, x: unknown): boolean {
 /** Each synced setting's value (model/settings.ts). Settings not listed here don't sync. */
 const SETTING_VALUES: Record<string, Rule> = {
   priorityLabels: (v) => Array.isArray(v) && v.length === 5 && v.every(str),
+  priorityColors: (v) => Array.isArray(v) && v.length === 5 && v.every((c) => SWATCH_NAMES.includes(c as SwatchName)),
   autoP1: bool,
   defaultP2: bool,
   todayGrouping: oneOf('none', 'project', 'priority', 'context'),

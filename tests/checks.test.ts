@@ -134,6 +134,7 @@ describe('records and settings, field by field', () => {
       13: ['priorityLabels', 'autoP1', 'defaultP2', 'todayGrouping', 'moveToCompleted', 'sinkCompleted', 'sinkChecked', 'sequentialTags', 'showCalendarEvents', 'unscheduledLimit'],
       14: ['priorityLabels', 'autoP1', 'defaultP2', 'todayGrouping', 'moveToCompleted', 'sinkCompleted', 'sinkChecked', 'sequentialTags', 'showCalendarEvents', 'unscheduledLimit', 'gistLabel'],
       15: ['priorityLabels', 'autoP1', 'defaultP2', 'todayGrouping', 'moveToCompleted', 'sinkCompleted', 'sinkChecked', 'sequentialTags', 'showCalendarEvents', 'unscheduledLimit', 'gistLabel'],
+      16: ['priorityLabels', 'priorityColors', 'autoP1', 'defaultP2', 'todayGrouping', 'moveToCompleted', 'sinkCompleted', 'sinkChecked', 'sequentialTags', 'showCalendarEvents', 'unscheduledLimit', 'gistLabel'],
     };
     expect([...SYNCED_SETTINGS].sort(), `schema ${SCHEMA_VERSION}`).toEqual([...(SINCE[SCHEMA_VERSION] ?? [])].sort());
   });

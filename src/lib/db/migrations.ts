@@ -147,6 +147,9 @@ const STEPS: Record<number, (tables: Record<string, Row[]>) => void> = {
   15: (t) => {
     t.todos.forEach(addReminder);
   },
+  // Version 16 adds the synced setting priorityColors (FR-14.16) and no
+  // field, for the same reason as version 10.
+  16: () => {},
 };
 
 /**

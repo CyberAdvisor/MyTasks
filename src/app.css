@@ -317,11 +317,11 @@ dialog.form-dialog .actions {
   color: var(--on-strong);
   white-space: nowrap;
 }
-.prio-1 { background: var(--p1); }
-.prio-2 { background: var(--p2); }
-.prio-3 { background: var(--p3); }
-.prio-4 { background: var(--p4); }
-.prio-5 { background: var(--p5); }
+.prio-1 { background: var(--p1); color: var(--p1-ink); }
+.prio-2 { background: var(--p2); color: var(--p2-ink); }
+.prio-3 { background: var(--p3); color: var(--p3-ink); }
+.prio-4 { background: var(--p4); color: var(--p4-ink); }
+.prio-5 { background: var(--p5); color: var(--p5-ink); }
 
 @media (prefers-reduced-motion: reduce) {
   * {

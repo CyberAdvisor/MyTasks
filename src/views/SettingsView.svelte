@@ -24,7 +24,7 @@
     with it.
   - Completed Items: when completed items move to Completed (FR-12.2) and
     the two "move to the bottom" switches (FR-12.7, FR-7.5).
-  - Priority Settings: P1–P5 labels and the two automatic-rule switches.
+  - Priority Settings: P1–P5 labels and colours (FR-14.16) and the two automatic-rule switches.
   - Sequential Projects (FR-17.1): tags that make a project sequential.
   - Tags: create, rename, reorder, nest, give shortcuts and delete (the Manage Tags window; TagList).
   - Contexts (FR-18.2): the same, for the contexts a to-do can be in.
@@ -67,6 +67,8 @@
   import SiteLink from '../components/SiteLink.svelte';
   import { COMMUNITY } from '../lib/website';
   import SequentialTags from '../components/SequentialTags.svelte';
+  import PriorityColorPicker from '../components/PriorityColorPicker.svelte';
+  import { DEFAULT_PRIORITY_COLORS, samePriorityColors } from '../lib/model/priorityColors';
   import { sync } from '../lib/sync/sync.svelte';
   import { errorText, problemText, whenSynced } from '../lib/sync/messages';
   import {
@@ -604,12 +606,13 @@
 <section aria-labelledby="prio-heading">
   <h2 id="prio-heading">Priority Settings</h2>
 
-  <h3>Labels</h3>
-  <p class="help">Give each priority your own name. The order P1 (highest) to P5 never changes.</p>
+  <h3>Labels and colours</h3>
+  <p class="help">Give each priority your own name and colour. The order P1 (highest) to P5 never changes.</p>
   <ul class="rows">
     {#each PRIORITIES as p (p)}
       {@const label = $settings.priorityLabels[p - 1]}
       <li>
+        <PriorityColorPicker {p} />
         <span class="prio prio-{p}">P{p}</span>
         <input
           class="text"
@@ -625,6 +628,10 @@
       </li>
     {/each}
   </ul>
+
+  {#if !samePriorityColors($settings.priorityColors, DEFAULT_PRIORITY_COLORS)}
+    <button type="button" class="btn-plain small" onclick={() => repo.setSetting('priorityColors', [...DEFAULT_PRIORITY_COLORS])}>Reset All Colours</button>
+  {/if}
 
   <h3>Automatic priority</h3>
   <label class="switch-row">

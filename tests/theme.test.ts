@@ -8,6 +8,7 @@ import { db } from '../src/lib/db/database';
 import { adoptOldTheme, setTheme, theme } from '../src/lib/state/theme';
 import { TITLE_BAR, applyTheme } from '../src/lib/theme';
 import tokensCss from '../src/tokens.css?raw';
+import { DEFAULT_PRIORITY_COLORS, SWATCHES, swatch } from '../src/lib/model/priorityColors';
 
 type Mode = 'light' | 'dark';
 
@@ -54,7 +55,12 @@ const TEXT_PAIRS: [text: string, backgrounds: string[]][] = [
   ['--accent-text', ['--bg', '--surface', '--tag-bg']],
   ['--danger', ['--bg', '--surface']],
   ['--on-accent', ['--accent']],
-  ['--on-strong', ['--p1', '--p2', '--p3', '--p4', '--p5', '--danger']],
+  ['--on-strong', ['--danger']],
+  ['--p1-ink', ['--p1']],
+  ['--p2-ink', ['--p2']],
+  ['--p3-ink', ['--p3']],
+  ['--p4-ink', ['--p4']],
+  ['--p5-ink', ['--p5']],
   ['--toast-text', ['--toast-bg']],
   ['--toast-link', ['--toast-bg']],
 ];
@@ -73,6 +79,19 @@ describe('design tokens', () => {
       expect(failures).toEqual([]);
     });
   }
+
+  it('gives every priority swatch chip text at 4.5:1 or better (FR-14.16)', () => {
+    const failures = SWATCHES.filter((s) => contrast(s.ink, s.bg) < 4.5).map((s) => `${s.name}: ${contrast(s.ink, s.bg).toFixed(2)}`);
+    expect(failures).toEqual([]);
+  });
+
+  it('starts P1 to P5 on the default swatches', () => {
+    const t = tokens('light');
+    DEFAULT_PRIORITY_COLORS.forEach((name, i) => {
+      expect(t.get(`--p${i + 1}`), name).toBe(swatch(name).bg);
+      expect(t.get(`--p${i + 1}-ink`), name).toBe(swatch(name).ink);
+    });
+  });
 
   it('gives every theme-dependent token a light and a dark value', () => {
     const light = tokens('light');

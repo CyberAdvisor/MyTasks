@@ -23,7 +23,7 @@ import type {
 } from '../model/types';
 
 /** The current schema version; synced lists record it (FR-19.4). */
-export const SCHEMA_VERSION = 15;
+export const SCHEMA_VERSION = 16;
 
 export class MyTasksDB extends Dexie {
   areas!: Table<Area, string>;
@@ -118,6 +118,8 @@ export class MyTasksDB extends Dexie {
     this.version(15).stores({}).upgrade(async (tx) => {
       await tx.table('todos').toCollection().modify(addReminder);
     });
+    // Version 16: the synced setting priorityColors, P1 to P5's chip colours (FR-14.16); no record changes.
+    this.version(16).stores({});
   }
 }
 

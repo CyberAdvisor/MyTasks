@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { get } from 'svelte/store';
-import { db } from '../src/lib/db/database';
+import { db, SCHEMA_VERSION } from '../src/lib/db/database';
 import * as repo from '../src/lib/db/repo';
 import { clearUndo } from '../src/lib/db/history';
 import { deriveKey, parseEnvelope, unseal } from '../src/lib/sync/crypto';
@@ -210,7 +210,7 @@ describe('syncing daily notes (FR-24.1)', () => {
     const tasksFile = gh.file(a.gistId)!;
     await expect(gistNotes(a)).resolves.toEqual([expect.objectContaining({ date: '2026-11-27', text: '- Recorded the intro' })]);
     expect(gh.file(a.gistId, 'notes.json')).not.toContain('Recorded');
-    expect(JSON.parse(await unseal(a.key, parseEnvelope(tasksFile)!)).schema).toBe(15);
+    expect(JSON.parse(await unseal(a.key, parseEnvelope(tasksFile)!)).schema).toBe(SCHEMA_VERSION);
 
     await newDevice();
     const b = await joinList('good', a.gistId, 'correct horse', ACK);
