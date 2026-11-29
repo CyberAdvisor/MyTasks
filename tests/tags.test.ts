@@ -56,13 +56,14 @@ describe('tag and checklist helpers', () => {
   it('reads tag shortcut keys: Control on Apple devices, Alt elsewhere, never while typing (FR-6.4)', () => {
     const key = (code: string, mods: Partial<Record<'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey', boolean>>) =>
       ({ key: '', code, ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, ...mods }) as never;
-    expect(tagShortcut(key('KeyE', { ctrlKey: true }), true, 'row')).toEqual({ kind: 'apply', key: 'E' });
-    expect(tagShortcut(key('KeyE', { ctrlKey: true, altKey: true }), true, 'none')).toEqual({ kind: 'filter', key: 'E' });
-    expect(tagShortcut(key('Digit4', { altKey: true }), false, 'row')).toEqual({ kind: 'apply', key: '4' });
-    expect(tagShortcut(key('KeyE', { altKey: true, shiftKey: true }), false, 'row')).toEqual({ kind: 'filter', key: 'E' });
+    expect(tagShortcut(key('KeyE', { ctrlKey: true }), true, 'row')).toBe('E');
+    expect(tagShortcut(key('Digit4', { altKey: true }), false, 'row')).toBe('4');
     expect(tagShortcut(key('KeyE', { ctrlKey: true }), true, 'text')).toBeNull();
     expect(tagShortcut(key('KeyE', { ctrlKey: true }), false, 'row')).toBeNull();
     expect(tagShortcut(key('KeyE', { metaKey: true, ctrlKey: true }), true, 'row')).toBeNull();
+    // No filter chord: Safari never passes Control+Option+key to the page.
+    expect(tagShortcut(key('KeyE', { ctrlKey: true, altKey: true }), true, 'none')).toBeNull();
+    expect(tagShortcut(key('KeyE', { altKey: true, shiftKey: true }), false, 'row')).toBeNull();
   });
 
   it('splits pasted text into checklist lines', () => {

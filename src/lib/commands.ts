@@ -10,7 +10,6 @@ import * as repo from './db/repo';
 import { moveByKeyboard } from './drag/drag';
 import { canAddHere, changeStatus, changeWhen, newHeading, newTodoInline, openQuickEntry, trashTodos } from './actions';
 import { isListed, type BuiltInList, type TodayGrouping } from './model/lists';
-import { nextTagFilter } from './model/tags';
 import type { ID, LocalDate, Priority, Todo } from './model/types';
 import * as bulk from './bulk';
 import { extend, inOrder, selectAll, single } from './model/selection';
@@ -154,20 +153,15 @@ function runOnSeveral(command: Command, ids: ID[], ref: LocalDate): boolean {
 }
 
 /**
- * A tag shortcut (FR-6.4) for the tag with that key. `apply` adds the tag to
- * the open or selected tasks, or removes it when all of them have it (one
- * undo step); `filter` selects the tag in the filter bar, or, if it is
- * already selected, goes back to its parent or clears it (`nextTagFilter`). Returns false when no tag has the key or there is no
- * task to tag, so the key keeps its usual meaning.
+ * A tag shortcut (FR-6.4) for the tag with that key: adds the tag to the open
+ * or selected tasks, or removes it when all of them have it (one undo step).
+ * Returns false when no tag has the key or there is no task to tag, so the key
+ * keeps its usual meaning.
  */
-export function runTagShortcut(kind: 'apply' | 'filter', key: string): boolean {
+export function runTagShortcut(key: string): boolean {
   const s = get(snapshot);
   const tag = s.tags.find((t) => t.shortcut === key);
   if (!tag) return false;
-  if (kind === 'filter') {
-    ui.tagFilter = nextTagFilter(ui.tagFilter, tag.id, s.tags);
-    return true;
-  }
   const several = !ui.expandedId && ui.multiple ? selectedIds() : [];
   const ids = several.length > 1 ? several : [target()?.id].filter((id): id is ID => !!id);
   const todos = s.todos.filter((t) => ids.includes(t.id) && isListed(t));

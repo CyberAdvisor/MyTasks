@@ -14,7 +14,6 @@
     ...BINDINGS.map((b) => ({ label: b.label, keys: keysFor(b, standalone).map((k) => formatKeys(k, mac)) })).filter((r) => r.keys.length),
     // Tag shortcuts (FR-6.4): the key is each tag's own, set in Settings › Tags.
     { label: 'Add or remove a tag (its key from Settings › Tags)', keys: [formatTagShortcut('key', mac)] },
-    { label: 'Filter by a tag', keys: [formatTagShortcut('key', mac, true)] },
   ];
 
   let dialog: HTMLDialogElement;

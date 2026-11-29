@@ -135,7 +135,7 @@
       if (!result) {
         // Tag shortcuts (FR-6.4), only for keys no app shortcut uses.
         const tagKey = tagShortcut(e, mac, ctx.focus);
-        if (tagKey && runTagShortcut(tagKey.kind, tagKey.key)) e.preventDefault();
+        if (tagKey && runTagShortcut(tagKey)) e.preventDefault();
         return;
       }
       if ('pending' in result) e.preventDefault();

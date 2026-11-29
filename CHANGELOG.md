@@ -4,6 +4,18 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.16.4"></a>
+
+## 1.16.4 — 2026-11-29
+
+### Changed
+
+- In the installed app, Option-Command-1 to Option-Command-7 also go to Inbox, Today, Scheduled, Unscheduled, Deferred, Completed and Trash. Safari on a Mac keeps Command-1 to Command-7 for itself, so they never reached My Tasks there; they still work in the installed Chrome and Edge app. Keyboard Help lists both.
+
+### Removed
+
+- The tag shortcut that filtered the list by a tag (Control-Option and the tag's key on Apple devices, Alt+Shift and the key elsewhere): Safari never passes it to the page. Filter by a tag from the bar under the list's title; Control and the tag's key (Alt elsewhere) still adds or removes the tag.
+
 <a id="v1.16.3"></a>
 
 ## 1.16.3 — 2026-11-29
