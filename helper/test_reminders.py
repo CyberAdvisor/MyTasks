@@ -368,6 +368,19 @@ class Setup(unittest.TestCase):
             rm.run_js({'action': 'read', 'list': LIST}, run=run)
         self.assertIn('requestFullAccessToRemindersWithCompletion', rm.REMINDERS_JS)
 
+    def test_request_on_standard_input(self):
+        request = {'action': 'apply', 'ops': [{'op': 'create', 'title': 'Say "hi"\u2028\nline 2 \U0001F600 */ </script>'}]}
+        run = mock.Mock(return_value=mock.Mock(returncode=0, stdout=json.dumps({'status': rm.FULL_ACCESS}), stderr=''))
+        rm.run_js(request, run=run)
+        args, kwargs = run.call_args
+        self.assertEqual(args[0], ['osascript', '-l', 'JavaScript', '-'])  # nothing on the command line
+        first, rest = kwargs['input'].split('\n', 1)
+        self.assertEqual(rest, rm.REMINDERS_JS)
+        self.assertTrue(first.startswith('const REQUEST = ') and first.endswith(';'))
+        self.assertTrue(first.isascii())
+        self.assertEqual(json.loads(first[len('const REQUEST = '):-1]), request)
+        self.assertIn('const req = REQUEST;', rm.REMINDERS_JS)
+
 
 class WithTheCalendar(unittest.TestCase):
     """calendar_sync.py: the mark in calendar.json, the tasks read, a Reminders problem kept apart."""

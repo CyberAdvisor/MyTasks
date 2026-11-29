@@ -4,6 +4,14 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.16.3"></a>
+
+## 1.16.3 — 2026-11-29
+
+### Changed
+
+- The calendar helper passes its changes for Apple Reminders, with the task titles and notes they carry, on standard input instead of on a command line, where other programs on the Mac could read them. A very long list of changes can no longer pass the system's limit on a command line's length. To take it, run the helper's setup lines from the Guide again, which also update a helper already installed.
+
 <a id="v1.16.2"></a>
 
 ## 1.16.2 — 2026-11-29
