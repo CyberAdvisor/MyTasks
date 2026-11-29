@@ -210,8 +210,8 @@ function apply(store, cal, op, created) {
   return '';
 }
 
-function run(argv) {
-  const req = JSON.parse(argv[0]);
+function run() {
+  const req = REQUEST;
   if (accessStatus() === 0) requestAccess();
   const out = { status: accessStatus() };
   if (out.status !== 3) return JSON.stringify(out);
@@ -247,10 +247,22 @@ function run(argv) {
 """
 
 
+def js_input(request: dict) -> str:
+    """REMINDERS_JS with the request as its first line, `const REQUEST = <JSON>;`.
+
+    The request carries task titles and notes, so it goes to osascript on
+    standard input with the script, never on its command line, where other
+    programs on the Mac could read it and a long list of changes could pass
+    the argument-size limit. ASCII-only JSON is a JavaScript value with no
+    line break in it, so nothing in a title can end the line or the value.
+    """
+    return f'const REQUEST = {json.dumps(request, ensure_ascii=True)};\n{REMINDERS_JS}'
+
+
 def run_js(request: dict, run=subprocess.run) -> dict:
     """Send one request to REMINDERS_JS; its answer, once access is given."""
     try:
-        r = run(['osascript', '-l', 'JavaScript', '-', json.dumps(request)], input=REMINDERS_JS,
+        r = run(['osascript', '-l', 'JavaScript', '-'], input=js_input(request),
                 capture_output=True, text=True, timeout=TIMEOUT)
     except subprocess.TimeoutExpired:
         raise RemindersError('Reminders took too long to answer; trying again at the next reading.') from None
