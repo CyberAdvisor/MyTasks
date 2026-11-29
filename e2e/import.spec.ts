@@ -56,6 +56,13 @@ test('a file with a problem names the row and changes nothing', async ({ page })
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+test('a file over 5 MB is refused before it is read (v1.16.2)', async ({ page }) => {
+  await pick(page, 'huge.csv', 'type,title\n' + 'task,A task\n'.repeat(450_000));
+  const section = page.getByRole('region', { name: 'Import From Other Apps' });
+  await expect(section.getByRole('alert')).toContainText('This file is too large to import. Nothing was imported.');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
 test('a deferred row with a start date comes in scheduled on that date (v1.5.3)', async ({ page }) => {
   await pick(page, 'dated.csv', 'type,title,start,start_date\ntask,Book a table,deferred,2099-12-18');
   await page.getByRole('dialog', { name: 'Import “dated.csv”?' }).getByRole('button', { name: 'Import', exact: true }).click();

@@ -4,6 +4,16 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.16.2"></a>
+
+## 1.16.2 — 2026-11-29
+
+### Changed
+
+- Import… refuses a file over 5 MB, or several picked together over 5 MB, before reading it: "This file is too large to import." Such a file would hold more tasks than a gist can, and reading it could hold up the app for a long time.
+- A long gist file is read no further than just past 5 MB, whatever size GitHub gives for it, and is then refused as too large, as before.
+- The website and the app are served with two more headers: one turning off the camera, microphone, location and payment features, which My Tasks doesn't use, and one keeping a page opened from another site from reaching My Tasks' window.
+
 <a id="v1.16.1"></a>
 
 ## 1.16.1 — 2026-11-29

@@ -230,7 +230,28 @@ async function fullText(file: GistFile | undefined): Promise<string | null> {
   if (!file.truncated && typeof file.content === 'string') return file.content;
   if ((file.size ?? 0) > MAX_FILE_CHARS) return file.content ?? '';
   if (!isRawUrl(file.raw_url)) throw new GistError('server');
-  return timedFetch(file.raw_url, { cache: 'no-store' }, (res) => res.text());
+  return timedFetch(file.raw_url, { cache: 'no-store' }, readCapped);
+}
+
+/**
+ * A raw file's text, read no further than just past MAX_FILE_CHARS: GitHub's
+ * stated size isn't trusted, so a larger answer is cut off there and then
+ * fails the envelope check as too large, without being held whole in memory.
+ */
+async function readCapped(res: Response): Promise<string> {
+  if (!res.body) return res.text();
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let text = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    text += decoder.decode(value, { stream: true });
+    if (text.length > MAX_FILE_CHARS) {
+      await reader.cancel();
+      return text;
+    }
+  }
 }
 
 /**

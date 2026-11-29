@@ -1,14 +1,14 @@
 <!--
   Import… in Settings › Import From Other Apps (FR-12.6): pick a CSV file in
   the template's format (FR-12.9), or one or more Todoist exports (FR-12.13),
-  check it completely, preview what it adds, then add it in one undo step. Messages go to the section through onmessage
+  refuse it unread if it's over 5 MB, check it completely, preview what it adds, then add it in one undo step. Messages go to the section through onmessage
   and onerror, so they show under its button.
 -->
 <script lang="ts">
   import ChoiceDialog from './ChoiceDialog.svelte';
   import * as repo from '../lib/db/repo';
   import { TaskLimitError, limitRefusal } from '../lib/model/limits';
-  import { importProblem, planCounts, planMatches, prepareImport, type PreparedImport } from '../lib/import';
+  import { checkImportSize, importProblem, planCounts, planMatches, prepareImport, type PreparedImport } from '../lib/import';
   import { ui } from '../lib/state/ui.svelte';
 
   let {
@@ -33,6 +33,7 @@
     onmessage('');
     onerror('');
     try {
+      checkImportSize(picked);
       const files = await Promise.all(picked.map(async (f) => ({ name: f.name, text: await f.text() })));
       pending = await prepareImport(files);
     } catch (e) {

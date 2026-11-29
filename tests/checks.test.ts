@@ -241,6 +241,28 @@ describe('the gist file envelope', () => {
     expect(gh.rawFetches).toBe(0);
     expect(parseEnvelope(content!)).toBeNull();
   });
+
+  it('stops reading a long gist file just past 5 MB when GitHub says it is small', async () => {
+    const id = gh.add({ 'mytasks.json': 'x'.repeat(50) });
+    gh.truncateOver = 10;
+    const chunk = new TextEncoder().encode('x'.repeat(1024 * 1024));
+    let pulled = 0;
+    vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+      if (!String(input).startsWith('https://gist.githubusercontent.com/')) return gh.fetch(input, init);
+      // A 20 MB answer, one megabyte at a time.
+      const body = new ReadableStream<Uint8Array>({
+        pull(c) {
+          if (++pulled > 20) c.close();
+          else c.enqueue(chunk);
+        },
+      });
+      return new Response(body);
+    });
+    const content = await readGist('good', id);
+    expect(content!.length).toBeLessThanOrEqual(MAX_FILE_CHARS + chunk.length);
+    expect(pulled).toBeLessThan(10);
+    expect(parseEnvelope(content!)).toBeNull();
+  });
 });
 
 describe('new passphrases', () => {

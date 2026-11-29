@@ -1,12 +1,16 @@
 # Response headers for Cloudflare (NFR-11, NFR-13). GitHub Pages can't send
 # headers and serves this file as plain text; Cloudflare reads it instead.
 # The pages' own Content Security Policy stays in their meta tags (so a copy on
-# GitHub Pages keeps it); this header adds what a meta tag can't carry:
-# no other site may show My Tasks in a frame.
+# GitHub Pages keeps it); these headers add what a meta tag can't carry: no
+# other site may show My Tasks in a frame, the camera, microphone, location and
+# payment features are off, and a page opened from another site can't reach
+# this one's window. HSTS is set in Cloudflare's own settings.
 /*
   Content-Security-Policy: frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin
 
 # Always check for a newer copy, so a deploy shows at once.
 /assets/site.css
