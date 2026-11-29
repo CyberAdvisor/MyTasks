@@ -27,11 +27,10 @@ describe('keyboard bindings (Section 7)', async () => {
     expect(run(key('k', { metaKey: true }), app)).toEqual(cmd('complete'));
     expect(run(key('k', { metaKey: true, altKey: true, code: 'KeyK' }), app)).toEqual(cmd('cancel'));
     expect(run(key('N', { metaKey: true, shiftKey: true }), app)).toEqual(cmd('new-heading'));
-    expect(run(key('2', { metaKey: true }), app)).toEqual(cmd('go-today'));
     expect(run(key('g', { metaKey: true }), app)).toEqual(cmd('cycle-grouping'));
   });
 
-  it('goes to a list with Cmd+Opt+number too, since Safari keeps Cmd+number', () => {
+  it('goes to a list with Cmd+Opt+number only, since Safari keeps Cmd+number', () => {
     const lists = ['go-inbox', 'go-today', 'go-scheduled', 'go-unscheduled', 'go-deferred', 'go-logbook', 'go-trash'];
     lists.forEach((c, i) => {
       // Option changes the character typed, so only the physical key is reliable.
@@ -39,7 +38,7 @@ describe('keyboard bindings (Section 7)', async () => {
       expect(run(e, app), c).toEqual(cmd(c));
       expect(run(e, tab), c).toBeNull();
     });
-    expect(run(key('2', { metaKey: true }), app)).toEqual(cmd('go-today'));
+    expect(run(key('2', { metaKey: true }), app)).toBeNull();
     expect(run(key('™', { altKey: true, code: 'Digit2' }), app)).toEqual(cmd('priority-2'));
     expect(formatKeys('Mod+Alt+1', true)).toBe('⌥⌘1');
   });

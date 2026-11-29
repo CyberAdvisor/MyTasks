@@ -1,7 +1,7 @@
 /**
  * Go to a list in the installed app on a Mac (Section 8, FR-7.1k): Safari keeps
- * Cmd+number for itself, so Cmd+Opt+number goes to the lists too, and Keyboard
- * Help lists both. The tag filter chord is gone from Keyboard Help (FR-6.4).
+ * Cmd+number for itself, so Cmd+Opt+number goes to the lists, and Keyboard
+ * Help lists only that. The tag filter chord is gone from Keyboard Help (FR-6.4).
  */
 import { expect, test } from '@playwright/test';
 import { connect } from './app';
@@ -29,8 +29,8 @@ test('in the installed Mac app, Cmd+Opt+number goes to a list, and Keyboard Help
 
   await page.keyboard.press('Meta+Shift+Slash');
   const help = page.getByRole('dialog');
-  await expect(help).toContainText('⌥⌘1');
-  await expect(help).toContainText('⌘1');
+  // The Go to Inbox row lists Opt+Cmd+1 alone.
+  await expect(help.locator('dt', { hasText: 'Go to Inbox' }).locator('+ dd')).toHaveText('⌥⌘1');
   await expect(help).toContainText('Add or remove a tag');
   await expect(help).not.toContainText('Filter by a tag');
   await context.close();
