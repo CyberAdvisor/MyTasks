@@ -92,7 +92,7 @@
     <p class="hint">No tags yet. Type a name and press Enter.</p>
   {/if}
   <hr class="menu-sep" />
-  <button type="button" class="menu-item manage" onclick={() => go({ kind: 'settings' })}>Manage Tags…</button>
+  <button type="button" class="menu-item manage" onclick={() => go({ kind: 'settings', category: 'tags' })}>Manage Tags…</button>
 </div>
 
 <style>

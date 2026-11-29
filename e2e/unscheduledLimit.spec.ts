@@ -4,7 +4,7 @@
  * that group, and its Show 3 closes it again; it closes too when the view changes.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { addTask, connect, watchErrors } from './app';
+import { addTask, connect, watchErrors, openSettings } from './app';
 import { fakeGitHub } from './fakeGitHub';
 
 /** A project in the sidebar with `count` tasks, numbered from 1. */
@@ -53,7 +53,7 @@ test('three tasks per group until Show All; the setting changes it', async ({ pa
   await expect(garden.locator('.row')).toHaveCount(3);
 
   // Settings › Unscheduled: All shows every task, and the choice is kept.
-  await page.evaluate(() => (location.hash = '#/settings'));
+  await openSettings(page, 'lists');
   const setting = page.getByLabel('Tasks shown per project');
   await expect(setting).toHaveValue('3');
   await setting.selectOption('All');
@@ -65,7 +65,7 @@ test('three tasks per group until Show All; the setting changes it', async ({ pa
   await expect(page.locator('main .show-all')).toHaveCount(0);
 
   // 1 shows one per group.
-  await page.evaluate(() => (location.hash = '#/settings'));
+  await openSettings(page, 'lists');
   await page.getByLabel('Tasks shown per project').selectOption('1');
   await page.evaluate(() => (location.hash = '#/unscheduled'));
   await expect(garden.locator('.row')).toHaveCount(1);

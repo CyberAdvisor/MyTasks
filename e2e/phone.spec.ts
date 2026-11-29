@@ -548,7 +548,7 @@ test('with Daily Notes on, the calendar tops the Home screen and a tap opens a d
 test('a priority’s colour is chosen in a sheet (FR-14.16)', async ({ page, context }) => {
   await fakeGitHub(context);
   await connect(page);
-  await page.goto('/app/#/settings');
+  await page.goto('/app/#/settings/lists');
   await page.getByRole('button', { name: 'Colour for P2: Orange' }).tap();
   const sheet = page.getByRole('dialog', { name: 'P2 colour' });
   await expect(sheet).toBeVisible();
@@ -558,5 +558,22 @@ test('a priority’s colour is chosen in a sheet (FR-14.16)', async ({ page, con
   await sheet.getByRole('button', { name: 'Teal' }).tap();
   await expect(page.getByRole('button', { name: 'Colour for P2: Teal' })).toBeVisible();
   await expect(page.locator('.prio-2').first()).toHaveCSS('background-color', 'rgb(20, 184, 166)');
+});
+
+test('Settings is a list of categories, each its own page with ‹ Settings (FR-25.1)', async ({ page, context }) => {
+  await fakeGitHub(context);
+  await connect(page);
+  await page.goto('/app/#/settings');
+  const nav = page.getByRole('navigation', { name: 'Settings categories' });
+  await expect(nav.getByRole('link')).toHaveCount(7);
+  await expect(page.getByRole('heading', { name: 'Appearance' })).toBeHidden();
+  await nav.getByRole('link', { name: /^Lists and priorities/ }).tap();
+  await expect(page).toHaveURL(/#\/settings\/lists$/);
+  await expect(page.getByRole('heading', { name: 'Lists and priorities', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Priority Settings' })).toBeVisible();
+  await expect(nav).toBeHidden();
+  await page.getByRole('link', { name: 'Settings', exact: true }).tap();
+  await expect(page).toHaveURL(/#\/settings$/);
+  await expect(nav).toBeVisible();
 });
 

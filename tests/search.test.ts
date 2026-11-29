@@ -176,4 +176,17 @@ describe('search and day routes', () => {
     expect(parseHash('#/day/2026-02-30')).toEqual({ kind: 'home' });
     expect(parseHash('#/day')).toEqual({ kind: 'home' });
   });
+
+  it('round-trips Settings categories, and #/settings/notes opens Your data (FR-25.1)', async () => {
+    const { hrefFor, parseHash } = await import('../src/lib/state/route');
+    const { SETTINGS_CATEGORIES } = await import('../src/lib/model/settingsCategories');
+    expect(SETTINGS_CATEGORIES.map((c) => c.id)).toEqual(['general', 'sync', 'data', 'lists', 'tags', 'calendar', 'about']);
+    for (const { id } of SETTINGS_CATEGORIES) {
+      expect(parseHash(hrefFor({ kind: 'settings', category: id }))).toEqual({ kind: 'settings', category: id });
+    }
+    expect(parseHash('#/settings')).toEqual({ kind: 'settings' });
+    expect(parseHash('#/settings/notes')).toEqual({ kind: 'settings', category: 'data', section: 'notes' });
+    expect(hrefFor({ kind: 'settings', category: 'data', section: 'notes' })).toBe('#/settings/notes');
+    expect(parseHash('#/settings/constructor')).toEqual({ kind: 'settings' });
+  });
 });

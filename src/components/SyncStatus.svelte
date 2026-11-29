@@ -59,7 +59,7 @@
     </a>
   {/if}
   {#if message && sync.status === 'error'}
-    <a href={hrefFor({ kind: 'settings' })} class="message">
+    <a href={hrefFor({ kind: 'settings', category: 'sync' })} class="message">
       <Icon name="alert" size={13} color="var(--danger)" />
       <span>{message} <span class="fix">{sync.problem === 'passphrase' ? 'Enter it' : 'Fix'}</span></span>
     </a>

@@ -80,6 +80,24 @@ export function watchErrors(page: Page): string[] {
   return errors;
 }
 
+/** Open a Settings category (FR-25.1): general, sync, data, lists, tags, calendar or about. */
+export async function openSettings(page: Page, category: string): Promise<void> {
+  await page.evaluate((c) => (location.hash = `#/settings/${c}`), category);
+  // The category's region (a section inside may share its name, as About My Tasks does).
+  await expect(page.getByRole('region', { name: SETTINGS_NAMES[category] }).first()).toBeVisible();
+}
+
+/** Each Settings category's name, as its page region is named. */
+const SETTINGS_NAMES: Record<string, string> = {
+  general: 'General',
+  sync: 'Sync and gists',
+  data: 'Your data',
+  lists: 'Lists and priorities',
+  tags: 'Tags and contexts',
+  calendar: 'Calendar and reminders',
+  about: 'About My Tasks',
+};
+
 /** Wait until the sidebar says the device has synced. */
 export async function synced(page: Page): Promise<void> {
   await expect(page.getByText(/^Synced /)).toBeVisible({ timeout: 15_000 });
@@ -87,7 +105,7 @@ export async function synced(page: Page): Promise<void> {
 
 /** Replace the device's tasks with a backup's (the sample by default), through Settings › Restore from Backup…. */
 export async function restoreSample(page: Page, backup: string = sampleBackup()): Promise<void> {
-  await page.evaluate(() => (location.hash = '#/settings'));
+  await openSettings(page, 'data');
   // Hand the file to Restore's file input, as picking it would.
   await page.locator('input[type=file][accept^=".json"]').evaluate((input: HTMLInputElement, text) => {
     const files = new DataTransfer();
@@ -118,7 +136,7 @@ export async function titleGaps(page: Page): Promise<{ bar: number | null; first
 
 /** Hand a file to Import's file input, as picking it would. */
 export async function pickImportFile(page: Page, name: string, text: string): Promise<void> {
-  await page.evaluate(() => (location.hash = '#/settings'));
+  await openSettings(page, 'data');
   await page.getByLabel('Import file').evaluate(
     (input: HTMLInputElement, [n, t]) => {
       const files = new DataTransfer();

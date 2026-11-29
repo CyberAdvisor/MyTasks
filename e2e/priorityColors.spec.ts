@@ -4,7 +4,7 @@
  * the gist's other devices. The phone's sheet is in phone.spec.ts.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { addTask, connect, openList, synced, watchErrors } from './app';
+import { addTask, connect, openList, synced, watchErrors, openSettings } from './app';
 import { FakeGitHub, fakeGitHub } from './fakeGitHub';
 
 /** A chip's colour and text colour. */
@@ -33,7 +33,7 @@ test('a priority takes the colour chosen in Settings, on every device', async ({
   expect(await chipLook(a, 'P1')).toEqual(RED);
 
   // Settings: P1's swatch opens the colours, titled; Purple is chosen and ticked.
-  await a.evaluate(() => (location.hash = '#/settings'));
+  await openSettings(a, 'lists');
   await a.getByRole('button', { name: 'Colour for P1: Red' }).click();
   const picker = a.getByRole('dialog', { name: 'P1 colour' });
   await expect(picker).toBeVisible();
@@ -62,7 +62,7 @@ test('a priority takes the colour chosen in Settings, on every device', async ({
   expect(await chipLook(b, 'P1')).toEqual(PURPLE);
 
   // Reset puts the default back.
-  await a.evaluate(() => (location.hash = '#/settings'));
+  await openSettings(a, 'lists');
   await a.getByRole('button', { name: 'Colour for P1: Purple' }).click();
   await a.getByRole('dialog', { name: 'P1 colour' }).getByRole('button', { name: 'Reset to Red' }).click();
   await expect(a.getByRole('button', { name: 'Colour for P1: Red' })).toBeVisible();

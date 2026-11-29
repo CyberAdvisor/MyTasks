@@ -4,7 +4,7 @@
  * files; this checks them in a browser.
  */
 import { expect, test } from '@playwright/test';
-import { connect, watchErrors } from './app';
+import { connect, watchErrors, openSettings } from './app';
 import { fakeGitHub } from './fakeGitHub';
 import { COMMUNITY } from '../src/lib/website';
 
@@ -55,7 +55,7 @@ test("the website's colours match the app's list and sidebar, in light and dark"
 test('Settings › About My Tasks links to the community on Reddit, in a new tab', async ({ context, page }) => {
   await fakeGitHub(context);
   await connect(page);
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await openSettings(page, 'about');
   const link = page.getByRole('link', { name: 'Help and community (r/mytasksfyi)' });
   await expect(link).toHaveAttribute('href', COMMUNITY);
   await expect(link).toHaveAttribute('target', '_blank');
@@ -64,7 +64,7 @@ test('Settings › About My Tasks links to the community on Reddit, in a new tab
 test('Settings › About My Tasks links to the Book page, in a new tab', async ({ context, page }) => {
   await fakeGitHub(context);
   await connect(page);
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await openSettings(page, 'about');
   const link = page.getByRole('link', { name: 'The book: My Tasks, Your Way' });
   await expect(link).toHaveAttribute('href', 'https://mytasks.fyi/book/');
   await expect(link).toHaveAttribute('target', '_blank');

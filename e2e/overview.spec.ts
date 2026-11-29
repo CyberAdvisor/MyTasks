@@ -1,9 +1,9 @@
 /**
- * Settings › Sync's "In your gist" overview (v1.4.3): counts by state and
+ * Settings › Sync and gists' "In your gist" overview (v1.4.3): counts by state and
  * the gist file's size after a sync.
  */
 import { expect, test } from '@playwright/test';
-import { connect, pickImportFile } from './app';
+import { connect, openSettings, pickImportFile } from './app';
 import { fakeGitHub } from './fakeGitHub';
 
 test('shows tasks and projects by state, and the file size once synced', async ({ page, context }) => {
@@ -15,7 +15,8 @@ test('shows tasks and projects by state, and the file size once synced', async (
     'type,title,project,status,completed_date\nproject,P,,,\ntask,Open one,P,,\ntask,Done one,P,completed,2026-01-02\ntask,Dropped,,canceled,2026-01-03',
   );
   await page.getByRole('dialog').getByRole('button', { name: 'Import', exact: true }).click();
-  const sync = page.getByRole('region', { name: 'Sync' });
+  await openSettings(page, 'sync');
+  const sync = page.getByRole('region', { name: 'Sync', exact: true });
   await sync.getByRole('button', { name: 'Sync Now' }).click();
 
   const table = sync.getByRole('table', { name: 'In your gist' });

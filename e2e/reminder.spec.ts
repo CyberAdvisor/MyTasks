@@ -8,7 +8,7 @@
  * A reminder ticked in Reminders completes its task, with Undo (FR-21.11).
  */
 import { expect, test, type Page } from '@playwright/test';
-import { addCalendar, addTask, addTicks, connect, gistTaskId, openList, synced, watchErrors } from './app';
+import { addCalendar, addTask, addTicks, connect, gistTaskId, openList, synced, watchErrors, openSettings } from './app';
 import { fakeGitHub } from './fakeGitHub';
 import { toLocalDate } from '../src/lib/model/dates';
 
@@ -31,7 +31,7 @@ test('A reminder is set, shown, cleared and set again once the helper writes rem
   await expect(page.getByRole('menuitem', { name: 'Reminder…' })).toHaveCount(0);
   await page.keyboard.press('Escape');
   const remindersLine = page.getByText('Reminders: on.');
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await openSettings(page, 'calendar');
   await expect(page.getByRole('heading', { name: 'Calendar Events' })).toBeVisible();
   await expect(remindersLine).toHaveCount(0);
 
@@ -40,7 +40,7 @@ test('A reminder is set, shown, cleared and set again once the helper writes rem
   const today = toLocalDate(new Date());
   await addCalendar(gh, { format: 1, from: today, to: today, calendars: [], events: [], reminders: true });
   await page.reload();
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await openSettings(page, 'calendar');
   await expect(remindersLine).toBeVisible();
   await openList(page, 'Unscheduled');
 

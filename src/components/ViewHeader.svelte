@@ -25,6 +25,7 @@
     heading,
     menu,
     actions,
+    back = { href: '#/', label: 'Lists' },
   }: {
     /** Plain title text; ignored when `heading` is given. */
     title?: string;
@@ -36,6 +37,8 @@
     menu?: Snippet;
     /** Buttons shown on the right. */
     actions?: Snippet;
+    /** The phone's back link: Lists by default, Settings from a Settings category (FR-25.1). */
+    back?: { href: string; label: string };
   } = $props();
 
   /** Today's date in words, for the printed page ("Saturday, November 14, 2026"). */
@@ -50,7 +53,7 @@
     <button type="button" class="done" onclick={() => ui.stopSelecting()}>Done</button>
   </div>
 {:else}
-<a class="back" href="#/"><Icon name="chevron-left" size={18} /> Lists</a>
+<a class="back" href={back.href}><Icon name="chevron-left" size={18} /> {back.label}</a>
 <button
   type="button"
   class="sidebar-btn"

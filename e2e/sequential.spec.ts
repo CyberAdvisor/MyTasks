@@ -4,7 +4,7 @@
  * show their place (after the project and heading, FR-1.9), and Reset Other Tasks… returns extra ones.
  */
 import { expect, test } from '@playwright/test';
-import { addTask, connect, openList, watchErrors } from './app';
+import { addTask, connect, openList, watchErrors, openSettings } from './app';
 import { fakeGitHub } from './fakeGitHub';
 
 test('completing a sequential project’s task moves the next one into Today', async ({ context, page }) => {
@@ -28,7 +28,7 @@ test('completing a sequential project’s task moves the next one into Today', a
   await page.keyboard.press('Escape');
 
   // Settings › Sequential Projects lists the tag, with P3.
-  await page.getByRole('link', { name: 'Settings' }).click();
+  await openSettings(page, 'lists');
   await page.getByRole('button', { name: 'Add Tag' }).first().click();
   await page.getByLabel('Priority', { exact: true }).selectOption('3');
 

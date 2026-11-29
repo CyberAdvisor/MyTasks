@@ -11,7 +11,7 @@
  * months and folding, and no note while the setting is off.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { connect, openList, restoreSample, synced, watchErrors } from './app';
+import { connect, openList, restoreSample, synced, watchErrors, openSettings } from './app';
 import { fakeGitHub, FakeGitHub } from './fakeGitHub';
 import { sampleRecords } from './sampleRecords';
 
@@ -248,7 +248,7 @@ test('old notes archived to a Markdown file; a backup saves and restores the not
   await synced(page);
 
   // Save Backup: the file holds both notes.
-  await page.evaluate(() => (location.hash = '#/settings'));
+  await openSettings(page, 'data');
   const backupDownload = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save Backup', exact: true }).click();
   await backupDownload;
@@ -276,7 +276,7 @@ test('old notes archived to a Markdown file; a backup saves and restores the not
   await note(page).getByRole('listitem').first().click();
   await note(page).getByRole('textbox').fill('- Changed since');
   await note(page).getByRole('textbox').blur();
-  await page.evaluate(() => (location.hash = '#/settings'));
+  await openSettings(page, 'data');
   await page.locator('input[type=file][accept^=".json"]').evaluate((input: HTMLInputElement, text) => {
     const files = new DataTransfer();
     files.items.add(new File([text], 'backup.json', { type: 'application/json' }));

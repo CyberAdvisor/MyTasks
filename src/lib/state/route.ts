@@ -2,7 +2,8 @@
  * Hash-based routing.
  *
  * Routes: `#/inbox`, `#/today`, `#/scheduled`, `#/unscheduled`, `#/deferred`,
- * `#/logbook`, `#/trash`, `#/area/<id>`, `#/project/<id>`, `#/settings`, and `#/` (the
+ * `#/logbook`, `#/trash`, `#/area/<id>`, `#/project/<id>`, `#/settings` (or
+ * `#/settings/<category>`, FR-25.1), and `#/` (the
  * phone Home screen of lists). Search pages: `#/search?q=<text>&tag=<id>`,
  * `#/saved/<id>` and `#/filter/<name>`. A day of the sidebar calendar (FR-24.3):
  * `#/day/<YYYY-MM-DD>`. Hash routes work on any static host.
@@ -12,13 +13,15 @@ import type { BuiltInList, ViewRef } from '../model/lists';
 import { FILTER_TITLES, type BuiltInFilter } from '../model/search';
 import type { ID, LocalDate } from '../model/types';
 import { isLocalDate } from '../sync/validate';
+import { isSettingsCategory, type SettingsCategory } from '../model/settingsCategories';
 
 export type Route =
   | { kind: 'home' }
   | { kind: 'list'; list: BuiltInList }
   | { kind: 'area'; id: ID }
   | { kind: 'project'; id: ID }
-  | { kind: 'settings'; section?: 'notes' }
+  /** A Settings category (FR-25.1); `section: 'notes'` is Your data at the daily notes' size and Archive Notes…. */
+  | { kind: 'settings'; category?: SettingsCategory; section?: 'notes' }
   | { kind: 'search'; query: string; tagIds: ID[] }
   | { kind: 'saved'; id: ID }
   | { kind: 'filter'; filter: BuiltInFilter }
@@ -41,7 +44,10 @@ export function parseHash(hash: string): Route {
   }
   if (parts[0] === 'area' && parts[1]) return { kind: 'area', id: parts[1] };
   if (parts[0] === 'project' && parts[1]) return { kind: 'project', id: parts[1] };
-  if (parts[0] === 'settings') return parts[1] === 'notes' ? { kind: 'settings', section: 'notes' } : { kind: 'settings' };
+  if (parts[0] === 'settings') {
+    if (parts[1] === 'notes') return { kind: 'settings', category: 'data', section: 'notes' };
+    return isSettingsCategory(parts[1]) ? { kind: 'settings', category: parts[1] } : { kind: 'settings' };
+  }
   if (parts[0] === 'day' && isLocalDate(parts[1])) return { kind: 'day', date: parts[1] };
   if ((LISTS as string[]).includes(parts[0])) return { kind: 'list', list: parts[0] as BuiltInList };
   return { kind: 'home' };
@@ -59,7 +65,8 @@ export function hrefFor(r: Route): string {
     case 'project':
       return `#/project/${r.id}`;
     case 'settings':
-      return r.section ? `#/settings/${r.section}` : '#/settings';
+      if (r.section) return `#/settings/${r.section}`;
+      return r.category ? `#/settings/${r.category}` : '#/settings';
     case 'search': {
       const params = new URLSearchParams({ q: r.query });
       r.tagIds.forEach((id) => params.append('tag', id));

@@ -7,7 +7,7 @@
  * fixed at noon, so the day's events are the same whenever the test runs.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { addCalendar, addTicks, connect, openList, restoreSample, synced, titleGaps, watchErrors } from './app';
+import { addCalendar, addTicks, connect, openList, restoreSample, synced, titleGaps, watchErrors, openSettings } from './app';
 import { fakeGitHub, type FakeGitHub } from './fakeGitHub';
 import { addDays, addMonths, formatShort, toLocalDate } from '../src/lib/model/dates';
 import { whenSynced } from '../src/lib/sync/messages';
@@ -130,7 +130,7 @@ test('Today and Scheduled show the events; an event opens its details; Settings 
   await page.keyboard.press('Escape');
 
   // Settings: when the helper wrote them; hiding them hides them in Today.
-  await page.evaluate(() => (location.hash = '#/settings'));
+  await openSettings(page, 'calendar');
   await expect(page.getByText(/Last updated Today at .+ · 6\s+events from 2\s+calendars/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Set up the calendar helper' })).toHaveAttribute('href', 'https://mytasks.fyi/guide/#calendar');
   await page.getByRole('switch', { name: 'Show calendar events in Today and Scheduled' }).uncheck();
@@ -148,11 +148,12 @@ test('a gist the helper has no passphrase for says to run its setup again (FR-21
   gh.gists.get(id)!.files['calendar.json'] = { content: JSON.stringify({ app: 'mytasks-calendar', format: 1, setupNeeded: true, updatedAt: new Date().toISOString() }) };
   await page.reload();
   await synced(page);
-  await page.evaluate(() => (location.hash = '#/settings'));
+  await openSettings(page, 'calendar');
   await expect(page.getByRole('alert').filter({ hasText: /Calendar events aren.t set up for this gist/ })).toBeVisible();
   // Only that message: no options, no pointer to the setup, no time in Sync.
   await expect(page.getByRole('switch', { name: 'Show calendar events in Today and Scheduled' })).toHaveCount(0);
   await expect(page.getByText('Calendar events and reminders need the My Tasks helper on a Mac.')).toHaveCount(0);
+  await openSettings(page, 'sync');
   await expect(page.getByText(/Calendar helper last updated/)).toHaveCount(0);
 });
 
@@ -165,11 +166,13 @@ test('Settings shows how to set up the helper until it writes this gist, then th
   const lastWrite = page.getByText(/Calendar helper last updated/);
 
   // No calendar file: only the pointer to the helper's setup.
-  await page.evaluate(() => (location.hash = '#/settings'));
+  await openSettings(page, 'calendar');
   await expect(page.getByText('Calendar events and reminders need the My Tasks helper on a Mac.')).toBeVisible();
   await expect(page.getByRole('link', { name: 'How to set it up' })).toHaveAttribute('href', 'https://mytasks.fyi/guide/#calendar');
   await expect(show).toHaveCount(0);
+  await openSettings(page, 'sync');
   await expect(lastWrite).toHaveCount(0);
+  await openSettings(page, 'calendar');
 
   // The helper wrote its calendar file, then a tick later: the options show, and Sync gives the later time.
   const today = toLocalDate(new Date());
@@ -180,6 +183,7 @@ test('Settings shows how to set up the helper until it writes this gist, then th
   await synced(page);
   await expect(show).toBeVisible();
   await expect(page.getByText('Calendar events and reminders need the My Tasks helper on a Mac.')).toHaveCount(0);
+  await openSettings(page, 'sync');
   await expect(lastWrite).toContainText(`Calendar helper last updated ${whenSynced(calendarAt.toISOString())}`);
   await addTicks(gh, [], ticksAt);
   await page.getByText(/^Synced /).click();

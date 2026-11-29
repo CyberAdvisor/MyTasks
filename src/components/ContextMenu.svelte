@@ -37,7 +37,7 @@
       {#if contextId === null}<Icon name="check" size={13} />{/if}
     </button>
   {/if}
-  <button type="button" class="menu-item manage" role="menuitem" onclick={() => go({ kind: 'settings' })}>Manage Contexts…</button>
+  <button type="button" class="menu-item manage" role="menuitem" onclick={() => go({ kind: 'settings', category: 'tags' })}>Manage Contexts…</button>
 </div>
 
 <style>
