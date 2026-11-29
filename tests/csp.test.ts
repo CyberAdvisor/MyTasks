@@ -44,9 +44,11 @@ describe('Cloudflare hosting (NFR-13): site/_headers and wrangler.jsonc', () => 
   /** The header lines under a path rule, up to the next blank line. */
   const rule = (path: string) => headers.split(`\n${path}\n`)[1]?.split('\n\n')[0] ?? '';
 
-  it('forbids framing and sniffing on every page, beside the meta-tag policies', () => {
+  it('forbids framing and sniffing, and turns off unused features, on every page, beside the meta-tag policies', () => {
     expect(rule('/*')).toContain("Content-Security-Policy: frame-ancestors 'none'");
     expect(rule('/*')).toContain('X-Content-Type-Options: nosniff');
+    expect(rule('/*')).toContain('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+    expect(rule('/*')).toContain('Cross-Origin-Opener-Policy: same-origin');
     // Only frame-ancestors: a second full policy would also apply, and the
     // website's (no connections) would then block the app's sync.
     expect(rule('/*').match(/Content-Security-Policy: (.*)/)?.[1]).toBe("frame-ancestors 'none'");

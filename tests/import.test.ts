@@ -14,7 +14,7 @@ import { MAX_TASKS, TaskLimitError } from '../src/lib/model/limits';
 import { isValidRecord } from '../src/lib/sync/validate';
 import { CsvError, parseCsv } from '../src/lib/import/csv';
 import { ImportError, readRows } from '../src/lib/import/rows';
-import { planCounts, planMatches, prepareImport } from '../src/lib/import';
+import { MAX_IMPORT_BYTES, checkImportSize, importProblem, planCounts, planMatches, prepareImport } from '../src/lib/import';
 import { todo } from './helpers';
 import type { EntityName } from '../src/lib/model/types';
 import SAMPLE from '../site/assets/import/mytasks-import-sample.csv?raw';
@@ -44,6 +44,16 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe('the size check', () => {
+  it('refuses picked files over 5 MB together, before they are read', () => {
+    expect(MAX_IMPORT_BYTES).toBe(5 * 1024 * 1024);
+    expect(() => checkImportSize([{ size: MAX_IMPORT_BYTES }])).not.toThrow();
+    expect(() => checkImportSize([{ size: MAX_IMPORT_BYTES + 1 }])).toThrow('This file is too large to import.');
+    expect(() => checkImportSize([{ size: MAX_IMPORT_BYTES / 2 }, { size: MAX_IMPORT_BYTES / 2 + 1 }])).toThrow('These files are too large to import together.');
+    expect(importProblem(new ImportError(null, 'This file is too large to import.'))).toBe('This file is too large to import. Nothing was imported.');
+  });
 });
 
 describe('the CSV reader', () => {

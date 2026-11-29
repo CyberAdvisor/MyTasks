@@ -30,7 +30,7 @@
 
 <main class="page">
   <h1>Security</h1>
-  <p class="updated">Last updated November 25, 2026</p>
+  <p class="updated">Last updated November 29, 2026</p>
   <p>How My Tasks protects your tasks, and what it can't protect against. The code is open source, so you can <a href="https://github.com/CyberAdvisor/MyTasks">check it yourself</a>.</p>
 
   <h2>Encryption</h2>
@@ -63,7 +63,7 @@
 
   <h2>The app and this website</h2>
   <ul>
-    <li>Both are static files served over HTTPS by Cloudflare. There is no My Tasks server. Cloudflare also sends headers that stop other sites from showing My Tasks in a frame.</li>
+    <li>Both are static files served over HTTPS by Cloudflare. There is no My Tasks server. Cloudflare also sends headers that tell browsers to use only HTTPS for mytasks.fyi, stop other sites from showing My Tasks in a frame or reaching its window, and turn off the camera, microphone, location and payment features, which My Tasks doesn’t use.</li>
     <li>A strict Content Security Policy lets the app run only its own scripts, never <code>eval</code>, and connect only to itself and GitHub's gist API. This website loads nothing from outside the site and may not connect anywhere.</li>
     <li>Notes are stored as plain text and never shown as HTML, so pasted text can't run in the app. Their simple formatting (bold, italic, lists, links) is drawn by the app itself, and only web and email links become clickable, opening in a new tab when you click them.</li>
     <li>Every file read from your gist is checked field by field before it is used, and a file that fails is never applied. The app also checks its own data before uploading it.</li>

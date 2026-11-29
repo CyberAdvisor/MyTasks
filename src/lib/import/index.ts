@@ -8,6 +8,7 @@
 import * as repo from '../db/repo';
 import { nowIso, uuidv7 } from '../model/ids';
 import { today } from '../model/dates';
+import { MAX_FILE_CHARS } from '../sync/crypto';
 import { CsvError, parseCsv } from './csv';
 import { ImportError, readRows, type ImportRow } from './rows';
 import { buildPlan, planCounts, planMatches, type ImportPlan } from './plan';
@@ -29,6 +30,20 @@ export interface PreparedImport {
   name: string;
   /** Set when the files were Todoist exports: the projects they make, and the tasks whose dates couldn't be read. */
   todoist: { projects: string[]; unreadable: number } | null;
+}
+
+/**
+ * The most an import may read, all picked files together: the gist's own
+ * limit. A CSV holds a task in far fewer characters than the gist does, so
+ * anything larger couldn't fit under the task limit anyway; refusing it from
+ * `File.size`, before reading, keeps a mistaken pick from freezing the tab.
+ */
+export const MAX_IMPORT_BYTES = MAX_FILE_CHARS;
+
+/** Refuse picked files larger together than MAX_IMPORT_BYTES. Throws an ImportError. */
+export function checkImportSize(files: readonly { size: number }[]): void {
+  const total = files.reduce((sum, f) => sum + f.size, 0);
+  if (total > MAX_IMPORT_BYTES) throw new ImportError(null, files.length === 1 ? 'This file is too large to import.' : 'These files are too large to import together.');
 }
 
 /** Check the picked files completely and build their preview. Throws with a message to show. */
