@@ -4,6 +4,19 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.16.0"></a>
+
+## 1.16.0 — 2026-11-29
+
+### Added
+
+- Each priority can have its own colour: in Settings › Priority Settings, click the swatch beside a priority and choose one of ten. The colours sync with the gist, like the priority labels, and Reset puts back the default.
+
+### Changed
+
+- The priority colours are brighter: Red, Orange, Yellow, Blue and Grey by default. A chip's text is white or near-black, whichever reads clearly on its colour.
+- The gist's tasks file moves to schema 16. A device still on an older version shows "Update needed — reload the app" once another device has synced, until it restarts.
+
 <a id="v1.15.7"></a>
 
 ## 1.15.7 — 2026-11-29

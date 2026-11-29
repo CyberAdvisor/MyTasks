@@ -47,7 +47,7 @@
   const ANSWER: Record<AttendeeStatus, { icon: 'check' | 'x' | 'help' | 'minus'; color: string; label: string }> = {
     accepted: { icon: 'check', color: 'var(--c-logbook)', label: 'accepted' },
     declined: { icon: 'x', color: 'var(--danger)', label: 'declined' },
-    tentative: { icon: 'help', color: 'var(--p2)', label: 'maybe' },
+    tentative: { icon: 'help', color: 'var(--tentative)', label: 'maybe' },
     other: { icon: 'minus', color: 'var(--text-3)', label: 'no answer' },
   };
 

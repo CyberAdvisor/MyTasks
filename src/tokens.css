@@ -88,12 +88,22 @@
   --gist-grey: light-dark(#55555a, #b6b6bc);
   --gist-grey-bg: light-dark(#ececef, #3a3a3d);
 
-  /* Priority chips, P1 (highest) to P5 (FR-14.4). */
-  --p1: light-dark(#c4271b, #ff6b5e);
-  --p2: light-dark(#b35600, #ff9f43);
-  --p3: light-dark(#8a6d00, #e6c437);
-  --p4: light-dark(#1f5bb8, #7fb0ff);
-  --p5: light-dark(#6b6b70, #9a9aa1);
+  /* Priority chips, P1 (highest) to P5 (FR-14.4): the default swatches and
+     their chip text, the same in both themes (model/priorityColors.ts, which
+     sets the ones chosen in Settings, FR-14.16). */
+  --p1: #dc2626;
+  --p1-ink: #ffffff;
+  --p2: #f57c00;
+  --p2-ink: #1c1c1e;
+  --p3: #f5c400;
+  --p3-ink: #1c1c1e;
+  --p4: #2563eb;
+  --p4-ink: #ffffff;
+  --p5: #8e8e93;
+  --p5-ink: #1c1c1e;
+
+  /* A calendar event the user answered "maybe" (FR-21.4). */
+  --tentative: light-dark(#b35600, #ff9f43);
 
   /* The Undo toast is dark in both themes, a step lighter in dark. */
   --toast-bg: light-dark(#2c2c2e, #3a3a3e);

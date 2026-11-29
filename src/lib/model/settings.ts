@@ -6,11 +6,14 @@
  * never breaks the app.
  */
 import type { TodayGrouping } from './lists';
+import { DEFAULT_PRIORITY_COLORS, cleanPriorityColors, type SwatchName } from './priorityColors';
 import type { ID, Priority, SettingEntry } from './types';
 
 export interface AppSettings {
   /** Display labels for P1 to P5 (FR-14.3). Index 0 is P1. */
   priorityLabels: string[];
+  /** FR-14.16: the swatch for P1 to P5's chips. Index 0 is P1. */
+  priorityColors: SwatchName[];
   /** FR-14.9: set P1 automatically for due and overdue to-dos in Today. */
   autoP1: boolean;
   /** FR-14.10: set P2 by default for to-dos added to Today. */
@@ -73,6 +76,7 @@ export const DEFAULT_PRIORITY_LABELS = ['P1', 'P2', 'P3', 'P4', 'P5'];
 
 export const DEFAULT_SETTINGS: AppSettings = {
   priorityLabels: DEFAULT_PRIORITY_LABELS,
+  priorityColors: [...DEFAULT_PRIORITY_COLORS],
   autoP1: true,
   defaultP2: true,
   todayGrouping: 'none',
@@ -103,6 +107,7 @@ export function readSettings(rows: SettingEntry[]): AppSettings {
   };
   return {
     priorityLabels: cleanLabels(labels),
+    priorityColors: cleanPriorityColors(stored.get('priorityColors')),
     autoP1: bool('autoP1', DEFAULT_SETTINGS.autoP1),
     defaultP2: bool('defaultP2', DEFAULT_SETTINGS.defaultP2),
     todayGrouping: GROUPINGS.find((g) => g === stored.get('todayGrouping')) ?? DEFAULT_SETTINGS.todayGrouping,

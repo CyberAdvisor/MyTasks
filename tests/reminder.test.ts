@@ -188,7 +188,7 @@ describe('schema 15', () => {
     delete task.reminder;
     const tables = { areas: [], projects: [], headings: [], todos: [task], checklistItems: [], tags: [], contexts: [], savedSearches: [] };
     const list = upgradeList({ schema: 14, tables }, SCHEMA_VERSION) as { tables: { todos: Record<string, unknown>[] } };
-    expect(SCHEMA_VERSION).toBe(15);
+    expect(SCHEMA_VERSION).toBeGreaterThanOrEqual(15);
     expect(list.tables.todos[0].reminder).toBe(null);
   });
 

@@ -37,6 +37,7 @@ export const SYNCED_TABLES = ENTITY_NAMES;
  */
 export const SYNCED_SETTINGS: SettingKey[] = [
   'priorityLabels',
+  'priorityColors',
   'autoP1',
   'defaultP2',
   'todayGrouping',

@@ -43,9 +43,10 @@
   import { get } from 'svelte/store';
   import { tick, untrack } from 'svelte';
   import { focusArea, setFocus } from './lib/state/focus';
-  import { fullSnapshot, listSnapshot, todayDate } from './lib/state/live';
+  import { fullSnapshot, listSnapshot, settings, todayDate } from './lib/state/live';
   import { outsideFocus } from './lib/model/focus';
   import { applyTheme } from './lib/theme';
+  import { applyPriorityColors } from './lib/model/priorityColors';
   import { theme } from './lib/state/theme';
   import { ui } from './lib/state/ui.svelte';
   import { canAddHere, draftStartFor, openQuickEntry, trashProject } from './lib/actions';
@@ -77,6 +78,8 @@
 
   // Light, dark or system theme (FR-V.3).
   $effect(() => applyTheme($theme));
+  // P1 to P5's chip colours, synced per gist (FR-14.16).
+  $effect(() => applyPriorityColors($settings.priorityColors));
 
   // On wider screens there is no Home screen: open Today instead.
   $effect(() => {
