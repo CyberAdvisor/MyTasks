@@ -1631,11 +1631,14 @@ export async function deleteTodoForever(id: ID): Promise<void> {
 // Tags (FR-6.1, FR-6.2)
 // ---------------------------------------------------------------------------
 
-/** Create a tag at the end of the Manage Tags list. */
-export function createTag(title: string): Promise<ID> {
+/**
+ * Create a tag at the end of the Manage Tags list. `id` is given when the
+ * caller needs the new tag's id before the save finishes (the Tags picker).
+ */
+export function createTag(title: string, id: ID = uuidv7()): Promise<ID> {
   return tx(async () => {
     const keys = await siblingKeys<Tag>('tags', () => true);
-    const tag: Tag = { ...base(keyAtEnd(keys)), title: title.trim(), shortcut: null, parentTagId: null };
+    const tag: Tag = { ...base(keyAtEnd(keys)), id, title: title.trim(), shortcut: null, parentTagId: null };
     await db.tags.add(tag);
     return tag.id;
   });

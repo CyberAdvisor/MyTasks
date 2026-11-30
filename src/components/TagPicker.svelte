@@ -14,6 +14,7 @@
   import { tagTree } from '../lib/model/tags';
   import * as repo from '../lib/db/repo';
   import type { ID } from '../lib/model/types';
+  import { uuidv7 } from '../lib/model/ids';
 
   let {
     tagIds,
@@ -46,13 +47,24 @@
     ondone();
   }
 
-  /** Enter adds the matching tag, or creates a new one with the typed name. */
-  async function onKey(e: KeyboardEvent) {
+  /**
+   * Enter adds the matching tag, or creates a new one with the typed name.
+   * Nothing is awaited before `ontoggle`: the owner works out which item to
+   * tag when it's called, and if the page changed during the tag's save,
+   * that item would be gone and the tag never added. The new tag's id is
+   * made here, so the tag is created and added at once; the two saves run
+   * in the order they're started.
+   */
+  function onKey(e: KeyboardEvent) {
     if (e.key !== 'Enter' || !filter.trim()) return;
     e.preventDefault();
     const name = filter;
     filter = '';
-    const tagId = exact?.id ?? (await repo.createTag(name));
+    let tagId = exact?.id;
+    if (!tagId) {
+      tagId = uuidv7();
+      void repo.createTag(name, tagId);
+    }
     ontoggle(tagId, true);
     ondone();
   }
