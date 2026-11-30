@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { websiteOnly } from '../scripts/websiteOnly.mjs';
 
 describe('websiteOnly', () => {
-  it('skips a PR that changes only website pages, docs or the top-level notes', () => {
-    expect(websiteOnly(['site/privacy/index.html', 'site/assets/site.css', 'README.md', 'CHANGELOG.md', 'docs/images/a.png'])).toBe(true);
+  it('skips a PR that changes only website pages, the Guide\'s sources, docs or the top-level notes', () => {
+    expect(websiteOnly(['site/privacy/index.html', 'site/assets/site.css', 'README.md', 'CHANGELOG.md', 'docs/images/a.png', 'guide/guide.json', 'guide/articles/install.html'])).toBe(true);
   });
 
   it('keeps the check when anything can reach the app', () => {

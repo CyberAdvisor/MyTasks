@@ -7,8 +7,8 @@
  */
 import { pathToFileURL } from 'node:url';
 
-/** Paths that never reach the app: the website, docs and the top-level notes. */
-const WEBSITE_ONLY = [/^site\//, /^docs\//, /^(README|DEVELOPMENT|SECURITY|CHANGELOG)\.md$/];
+/** Paths that never reach the app: the website, the Guide's sources, docs and the top-level notes. */
+const WEBSITE_ONLY = [/^site\//, /^guide\//, /^docs\//, /^(README|DEVELOPMENT|SECURITY|CHANGELOG)\.md$/];
 
 /** True when every file is website-only (and there is at least one). */
 export function websiteOnly(files) {

@@ -39,12 +39,17 @@ function served(path: string): boolean {
 }
 
 describe('website pages', () => {
-  it('has the twelve pages', () => {
+  it('has the twelve pages, and the Guide\'s articles (scripts/guide.mjs)', () => {
     expect(pages.map((p) => p.name).sort()).toEqual([
       'about/index.html',
       'book/index.html',
       'compare/index.html',
+      'guide/all/index.html',
+      'guide/another-device/index.html',
+      'guide/first-ten-minutes/index.html',
       'guide/index.html',
+      'guide/install/index.html',
+      'guide/token-and-passphrase/index.html',
       'import/index.html',
       'index.html',
       'limitations/index.html',
@@ -68,7 +73,7 @@ describe('website pages', () => {
     const page = (name: string) => sources[`../site/${name}`];
     expect(block(page('index.html'), 'id="help"', '</section>')).toContain(`href="${COMMUNITY}"`);
     expect(block(page('index.html'), '<footer class="site">', '</footer>')).toContain(`href="${COMMUNITY}"`);
-    expect(block(page('guide/index.html'), 'id="troubleshooting"', '</main>')).toContain(`href="${COMMUNITY}"`);
+    expect(block(page('guide/all/index.html'), 'id="troubleshooting"', '</main>')).toContain(`href="${COMMUNITY}"`);
     expect(block(page('limitations/index.html'), 'id="no-warranty"', '</div>')).toContain(`href="${COMMUNITY}"`);
   });
 

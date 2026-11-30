@@ -1,0 +1,81 @@
+{
+  "about": "The Guide's sections and articles, in order (design doc, Section 2). Each article with a slug is written in guide/articles/<slug>.html; one with \"pending\" isn't written yet and links to that section of the full Guide (/guide/all/). \"replaces\" maps the old one-page Guide's ids to this article (an id inside it, or \"\" for its top), so old /guide/#… links arrive here. Run npm run guide after any change.",
+  "sections": [
+    {
+      "id": "get-started",
+      "name": "Get started",
+      "summary": "About ten minutes for your first device.",
+      "articles": [
+        {
+          "slug": "install",
+          "title": "Install My Tasks",
+          "summary": "Put My Tasks on your device as an app, so it opens in its own window, works offline and keeps its data.",
+          "replaces": { "before": "before", "install": "" },
+          "related": ["token-and-passphrase", "another-device"]
+        },
+        {
+          "slug": "token-and-passphrase",
+          "title": "Your GitHub token and passphrase",
+          "summary": "Connect your first device: a token lets My Tasks keep your tasks in your GitHub account, and your passphrase encrypts them.",
+          "replaces": { "token": "token", "passphrase": "passphrase" },
+          "related": ["install", "another-device", "first-ten-minutes"]
+        },
+        {
+          "slug": "first-ten-minutes",
+          "title": "Your first ten minutes",
+          "summary": "Add a few tasks, plan today, make a project, and find your way around.",
+          "replaces": {},
+          "related": ["token-and-passphrase", "another-device"]
+        },
+        {
+          "slug": "another-device",
+          "title": "Add another device",
+          "summary": "Connect a phone, tablet or second computer to the same tasks.",
+          "replaces": { "another-device": "" },
+          "related": ["install", "token-and-passphrase"]
+        }
+      ]
+    },
+    {
+      "id": "basics",
+      "name": "The basics",
+      "summary": "How lists, tasks and dates work.",
+      "articles": [
+        { "title": "The lists explained", "pending": "everyday" },
+        { "title": "Adding and editing tasks", "pending": "everyday" },
+        { "title": "Start dates and deadlines", "pending": "everyday" },
+        { "title": "Areas, projects and headings", "pending": "everyday" },
+        { "title": "Tags and contexts", "pending": "everyday" },
+        { "title": "Priorities", "pending": "everyday" },
+        { "title": "Finding things and saved searches", "pending": "everyday" }
+      ]
+    },
+    {
+      "id": "features",
+      "name": "Features",
+      "summary": "Do more once you're settled in.",
+      "articles": [
+        { "title": "Daily notes", "pending": "daily-notes" },
+        { "title": "Repeating tasks and projects", "pending": "repeating" },
+        { "title": "Reminders", "pending": "reminders" },
+        { "title": "Calendar events", "pending": "calendar" },
+        { "title": "Typing details in a title", "pending": "title-words" },
+        { "title": "Keyboard shortcuts", "pending": "keyboard" },
+        { "title": "Printing", "pending": "everyday" }
+      ]
+    },
+    {
+      "id": "your-data",
+      "name": "Your data",
+      "summary": "Syncing, sharing and keeping it safe.",
+      "articles": [
+        { "title": "Syncing your devices", "pending": "two-devices" },
+        { "title": "Sharing with someone you trust", "pending": "sharing" },
+        { "title": "Several gists", "pending": "several-gists" },
+        { "title": "Back up and restore", "pending": "backup" },
+        { "title": "Importing your tasks", "pending": "todoist" },
+        { "title": "How many tasks", "pending": "task-limit" }
+      ]
+    }
+  ]
+}
