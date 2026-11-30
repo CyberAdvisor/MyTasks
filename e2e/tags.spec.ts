@@ -142,3 +142,30 @@ test('the filter bar shows tags only: no contexts on Today, a project or the Sea
   await expect(page.getByText('Call the plumber about the sink', { exact: true })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('a new tag typed for a project is kept when the page changes straight away (FR-6.2)', async ({ context, page }) => {
+  await fakeGitHub(context);
+  const errors = watchErrors(page);
+  await connect(page);
+  const nav = page.getByRole('navigation', { name: 'Lists' });
+  await nav.getByRole('button', { name: 'New List' }).click();
+  await page.getByRole('menuitem', { name: 'New Project' }).click();
+  const title = page.getByLabel('Project title');
+  await title.fill('Garden');
+  await title.blur();
+  await page.getByRole('button', { name: 'More project actions' }).click();
+  await page.getByRole('menuitem', { name: 'Add Tags' }).click();
+  await page.getByLabel('Find or create a tag').fill('Seeds');
+  // Return, then another page in the same moment: creating the tag takes a save,
+  // and the page has changed before it's done.
+  await page.evaluate(() => {
+    const field = document.querySelector<HTMLInputElement>('input[aria-label="Find or create a tag"]')!;
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    location.hash = '#/today';
+  });
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  // Back on the project, it has the tag.
+  await nav.getByRole('link', { name: 'Garden' }).click();
+  await expect(page.getByRole('button', { name: 'Edit tags' })).toHaveText('Seeds');
+  expect(errors).toEqual([]);
+});
