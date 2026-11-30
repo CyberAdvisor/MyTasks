@@ -43,7 +43,7 @@
     project. Words in
     quotes stay in the title. The words to be read are highlighted as you type: click one to keep it as text. This
     device only.
-    <SiteLink page="guide" hash="title-words">How it reads titles</SiteLink>
+    <SiteLink page="guideTitleWords">How it reads titles</SiteLink>
   </p>
 </section>
 

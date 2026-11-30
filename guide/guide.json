@@ -141,32 +141,105 @@
       "summary": "Do more once you're settled in.",
       "articles": [
         {
+          "slug": "daily-notes",
           "title": "Daily notes",
-          "pending": "daily-notes"
+          "summary": "Keep a few lines about each day beside your tasks, and look back at any day with the sidebar's calendar.",
+          "replaces": {
+            "daily-notes": ""
+          },
+          "related": [
+            "calendar-events",
+            "printing"
+          ]
         },
         {
+          "slug": "repeating",
           "title": "Repeating tasks and projects",
-          "pending": "repeating"
+          "summary": "Set a task or a whole project to repeat, and My Tasks makes a fresh copy each time it comes round.",
+          "replaces": {
+            "repeating": "",
+            "repeat-setup": "set",
+            "repeat-templates": "templates",
+            "repeat-when": "when",
+            "repeat-ahead": "ahead",
+            "repeat-menu": "menu",
+            "repeat-other": "menu",
+            "repeat-import": "import"
+          },
+          "related": [
+            "start-dates-and-deadlines",
+            "reminders"
+          ]
         },
         {
+          "slug": "reminders",
           "title": "Reminders",
-          "pending": "reminders"
+          "summary": "Be alerted at a set time on your iPhone, iPad, Mac and Apple Watch, through Apple Reminders.",
+          "replaces": {
+            "reminders": "",
+            "reminders-set": "set",
+            "reminders-ring": "ring"
+          },
+          "related": [
+            "calendar-events",
+            "title-words"
+          ]
         },
         {
+          "slug": "calendar-events",
           "title": "Calendar events",
-          "pending": "calendar"
+          "summary": "See your Mac's calendar events beside your tasks, on all your devices, with a small helper on your Mac.",
+          "replaces": {
+            "calendar": ""
+          },
+          "related": [
+            "reminders",
+            "daily-notes"
+          ]
         },
         {
+          "slug": "title-words",
           "title": "Typing details in a title",
-          "pending": "title-words"
+          "summary": "Type a date, priority, tag or project in a task's title, as you'd say it, and My Tasks sets it for you.",
+          "replaces": {
+            "title-words": ""
+          },
+          "related": [
+            "adding-and-editing",
+            "start-dates-and-deadlines"
+          ]
         },
         {
+          "slug": "keyboard",
           "title": "Keyboard shortcuts",
-          "pending": "keyboard"
+          "summary": "Every key, in the installed app and in a browser tab.",
+          "replaces": {
+            "keyboard": ""
+          },
+          "related": [
+            "adding-and-editing",
+            "title-words"
+          ]
         },
         {
+          "slug": "printing",
           "title": "Printing",
-          "pending": "everyday"
+          "summary": "Print any list, project, area or saved search as you see it, or save it as a PDF.",
+          "replaces": {},
+          "related": [
+            "lists",
+            "daily-notes"
+          ]
+        },
+        {
+          "slug": "appearance-and-settings",
+          "title": "Appearance and Settings",
+          "summary": "Choose light or dark, find your way around Settings, and see which settings each device keeps for itself.",
+          "replaces": {},
+          "related": [
+            "first-ten-minutes",
+            "priorities"
+          ]
         }
       ]
     },

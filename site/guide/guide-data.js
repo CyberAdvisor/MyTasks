@@ -162,59 +162,116 @@ window.MYTASKS_GUIDE = {
   },
   {
    "title": "Daily notes",
-   "url": "/guide/all/#daily-notes",
+   "url": "/guide/daily-notes/",
    "section": "Features",
-   "summary": "",
-   "headings": [],
-   "text": ""
+   "summary": "Keep a few lines about each day beside your tasks, and look back at any day with the sidebar's calendar.",
+   "headings": [
+    "Turn on daily notes",
+    "Write today's note",
+    "Use the calendar",
+    "Look back, or plan ahead",
+    "Find and print your notes",
+    "On more than one device",
+    "Keep the notes file small"
+   ],
+   "text": "Turn on daily notes A daily note is a few lines about a day, kept beside your tasks: what happened, what you decided, what to remember. Daily notes are off until you turn them on, on each device where you want them. Open Settings › General . Under Daily Notes , turn on Show the calendar and daily notes . A month calendar appears at the top of the sidebar, and today's note appears in Today. Note: the switch only shows or hides the notes on this device. Your other devices keep syncing the notes either way, so they're all there when you turn it on. Write today's note Today's Daily Note sits in Today, between your calendar events and your tasks. Mac and PC Click Add a line… in the Daily Note. Type a line. Press Return to start the next bullet. Click anywhere outside the note when you're done. It's saved as you type. iPhone and iPad Tap Add a line… in the Daily Note. Type a line. Tap return to start the next bullet. Tap outside the note when you're done. It's saved as you type. Each line is a bullet. Bold, italic and links work as in a task's notes: **bold** , *italic* , and [label](https://…) or just an address. To change the note, click or tap it anywhere but on a link. Tip: empty bullets are dropped when the note is saved, and a note you clear is removed. Use the calendar The calendar is at the top of the sidebar, and on iPhone at the top of your lists. Today is filled in, past days are dimmed, and the day you're looking at has a ring. A blue dot under a day means it has a note. A grey dot under a later day means it has scheduled tasks. ‹ and › show other months. Click or tap the month's name to come back to this month. The arrow before the month's name folds the calendar away, and opens it again. Each device remembers. With a keyboard, the arrow keys move between days. Look back, or plan ahead Click or tap a day in the calendar to open it. ‹ Today above its title takes you back (on iPhone, ‹ Lists ). A past day shows its note, then Completed that day : the tasks you completed or canceled that day, grouped by project in the order the projects have in the sidebar, then by priority. A completed task opens without being reopened, so you can still change it. A later day shows its calendar events, its note and the tasks scheduled for it. Write the note ahead of time, if you like. A task you add there starts on that day. Find and print your notes While daily notes are on, Quick Find searches your notes too, after your tasks: each match shows as \"Daily note\" with its day and the line that matched. Choose one to open its day. Printing Today, or a day's view, includes its note. See Printing . On more than one device Each gist keeps its own notes, encrypted with its passphrase, in a file of their own beside your tasks. They sync about two seconds after you stop typing, like your tasks. Note: if the same day's note is changed on two devices before they sync, the later change is kept, and the other device says that its change was replaced. Keep the notes file small Your notes have their own 5 MB, about ten years of everyday notes. From 4.5 MB, the sidebar warns you, and the size in Settings becomes a warning too. To make room: Open Settings › Your data . Under Daily Notes , set Archive notes older than a number of days (365 unless you change it). Click Archive Notes… , check the count, and confirm. My Tasks saves those notes to a Markdown file, a heading for each day with its bullets, and then removes them from every device. Note: the archive file isn't encrypted, and it can't be read back into My Tasks. Keep it somewhere safe. A note written ahead is never archived until its day has passed."
   },
   {
    "title": "Repeating tasks and projects",
-   "url": "/guide/all/#repeating",
+   "url": "/guide/repeating/",
    "section": "Features",
-   "summary": "",
-   "headings": [],
-   "text": ""
+   "summary": "Set a task or a whole project to repeat, and My Tasks makes a fresh copy each time it comes round.",
+   "headings": [
+    "Make a task or project repeat",
+    "Templates and copies",
+    "When copies appear",
+    "Work ahead",
+    "Change, pause or stop a repeat",
+    "Bring repeats in from another app"
+   ],
+   "text": "Make a task or project repeat A task or a whole project can repeat: a weekly review, a monthly bill, a trip you pack for every year. You set it up once, and My Tasks makes a fresh copy each time it comes round. Mac and PC Right-click the task and choose Repeat… . For a project, right-click it in the sidebar, or click ⋯ after its title, and choose Repeat… . Choose how often: daily , weekly (on the days you pick), monthly (on a date such as the 16th or the last day, or a day such as the 2nd Tuesday), yearly , or after completion (a set time after you finish the last copy). Set Every , the date of the Next copy, and when it Ends : never, after a number of times, or on a date. Optional: tick Add deadlines to give each copy a deadline, and have it start some days earlier. Click OK . iPhone and iPad Open the task, tap ⋯ and choose Repeat… . For a project, open it, tap ⋯ after its title and choose Repeat… . Choose Regularly or After Completion at the top, then how often and when it starts and ends. Tap ✓ . Tip: with typing details in a title turned on, type \"every mon\" or \"every! 2 weeks\" in a new task's title. Templates and copies What you set to repeat becomes its template : the pattern each copy is made from. A repeating task shows a blue repeat icon and the date of its next copy. A repeating project shows a repeat icon in the sidebar. Its page says \"You're editing the template of a repeating project\", with its rule and next dates under the title: click them to change the rule. Each copy is an ordinary task or project that you work on and check off as usual. A task's copy has a small grey repeat icon. A project's copy is the whole project: its notes, tags and area, its headings, and its tasks with their checklists, all open. In a copy, Show Repeating Task or Show Repeating Project takes you to its template. Note: a repeating project's template keeps no dates on its tasks, since those belong to each copy. Its tasks show only on its page, never in Today, Unscheduled, search or the counts. When copies appear Copies are made when you open My Tasks, at midnight, and when you come back to it, so each one is there on its day. If My Tasks wasn't opened for several of the dates, one copy is made, for the latest, so a week away doesn't fill Today. A repeat after completion waits: its next copy comes only once you've finished the last one. A task's copy appears in Today. A project's copy appears in the sidebar; its tasks are listed in Unscheduled until you give them dates. Scheduled shows what's coming: a repeating task on its next date, and a repeating project on its next copy's date, with how many tasks it has. Copies are shared across your devices: two devices making the same copy end up with one. Work ahead A repeating task: check off the template itself. Its next copy is made and completed now, and the template moves on to the date after. Complete › Mark as Canceled skips the next copy the same way. A repeating project: choose Complete Project on the template. Its next copy is made now and completed, with its tasks completed or canceled as you choose. A task in a project's template: checking it off, or giving it a date, asks Create Copy Now? Create Copy makes the next copy at once and makes your change on that copy's task. One Undo takes it all back. Change, pause or stop a repeat Right-click a repeating task, or a repeating project's template, and choose Repeat (on iPhone and iPad, open it and tap ⋯ ): Edit Rule… changes the schedule. Show Previous Copy goes to the latest copy. Create Next Copy makes the next copy now, on its day, and moves the template on. Pause stops making copies for a while; Resume starts again, making any copy that has come due. Stop… ends the repeat, after asking. The template and its copies become ordinary tasks or projects. A repeating project's banner has Show Previous Copy and Create Next Copy too. Note: completing a project, or archiving a heading, stops the repeating tasks in it, after saying so. Duplicating a template or a copy gives an ordinary task or project. Deleting a project's template removes its future copies; copies already made stay. When a repeat ends, its template goes to Completed. Bring repeats in from another app Import… brings in repeating tasks and projects from a CSV file, through its repeat columns, and the script for Things 3 writes them for you. A repeating project always comes in as a new project, its template, and today's copy is made as it comes in if it's due. The columns and an example are on Import from other apps ."
   },
   {
    "title": "Reminders",
-   "url": "/guide/all/#reminders",
+   "url": "/guide/reminders/",
    "section": "Features",
-   "summary": "",
-   "headings": [],
-   "text": ""
+   "summary": "Be alerted at a set time on your iPhone, iPad, Mac and Apple Watch, through Apple Reminders.",
+   "headings": [
+    "How reminders work",
+    "Set a reminder",
+    "When it rings",
+    "Tick it off in Reminders",
+    "Reminders from another app"
+   ],
+   "text": "How reminders work A task can have a reminder: a date and time at which you're alerted. My Tasks can't send alerts itself, so reminders ring through Apple Reminders: the calendar helper on your Mac adds each one to a Reminders list, and Apple Reminders alerts you on your iPhone, iPad, Mac and Apple Watch. Note: it's Mac only for now: you need a Mac running the helper, set up with a Reminders list. Until then, tasks have no Reminder field. Setting up the helper is in Calendar events ; its last question is the Reminders list. Set a reminder Mac and PC Open the task, and click the bell at the lower right of the card. Or right-click the task and choose Reminder… , or select it and press Cmd Shift R ( R in a browser tab). Type a date and time, such as \"tomorrow 9am\", \"fri 2:30pm\" or \"in 30 minutes\", and press Return . Or choose Later Today , Tomorrow or On the start date , or pick a day in the calendar and set the Time . iPhone and iPad Tap the task to open it, then tap the bell . Or tap ⋯ and choose Reminder… . Type a date and time, such as \"tomorrow 9am\", and tap return . Or tap Later Today, Tomorrow or On the start date, or pick a day and set the Time. The card shows the reminder as a blue chip with a bell, and the task's row shows a bell with the time. Clear Reminder , in the same picker, removes it. A date alone means 9:00 AM, and a time alone, such as \"9pm\", means today. With several tasks selected, Reminder… sets the same reminder on all of them. In Quick Entry, the bell after Deadline sets the reminder before the task is saved. On a repeating task you set only a time, and each copy reminds at that time on its own day. Tip: with typing details in a title turned on, type \"tomorrow 9am\" or \"at 3pm\" in the title. When it rings A new or changed reminder reaches Apple Reminders at the helper's next reading: up to its interval later (5 to 60 minutes, 15 unless you changed it), and only while your Mac is awake. A reminder set for a few minutes from now can be late. To have a reminder ring as an alarm, mark it Urgent in Reminders. My Tasks leaves it as you set it. Changing a task's title or reminder changes its reminder. Completing the task completes it; canceling, trashing or deleting the task, or clearing its reminder, removes it. Tick it off in Reminders Ticking a reminder in Reminders completes its task in My Tasks, at the time you ticked it. It arrives after the helper's next reading and the app's next sync, and the app says Completed in Reminders , with Undo to reopen the task. For a repeating task, the copy for that day is completed. Note: unticking a reminder doesn't reopen its task, and deleting a reminder doesn't complete it. A task you reopen in My Tasks stays open. Reminders from another app Reminders come across when you import from Todoist, or from Things 3 with its script. See Import from other apps ."
   },
   {
    "title": "Calendar events",
-   "url": "/guide/all/#calendar",
+   "url": "/guide/calendar-events/",
    "section": "Features",
-   "summary": "",
-   "headings": [],
-   "text": ""
+   "summary": "See your Mac's calendar events beside your tasks, on all your devices, with a small helper on your Mac.",
+   "headings": [
+    "What you'll see",
+    "Set up the helper",
+    "Check that it's working",
+    "Show or hide events",
+    "When to run setup again"
+   ],
+   "text": "What you'll see My Tasks can show the events from your Mac's calendars beside your tasks, on all your devices. A small helper on your Mac reads the calendars you choose and puts the events in your gist, encrypted with your passphrase like your tasks. In Today, under the title: each of today's events on one line, with its time or a bar in its calendar's colour. In Scheduled, above each of the next seven days' tasks, then by day for the rest of this month and each month after it. A repeating event is listed once, with how many times it occurs. In a later day's view, opened from the sidebar's calendar when daily notes are on. Events are read-only. Click or tap one to see its time, place, link, attendees and notes. Note: the helper runs only on a Mac, and without it no events show. Google and Outlook calendars you've added to the Mac's Calendar app come through like any other. The same helper adds your tasks' reminders to Apple Reminders. Set up the helper You need your Mac, the GitHub token and passphrase you use for My Tasks, and about ten minutes. Open Terminal (in Applications › Utilities). Paste these three lines and press Return . They make a folder for the helper in your home folder, download its two files there (read calendar_sync.py and reminders.py on GitHub), and install the one package it needs for the encryption, for your user only (no admin rights needed). mkdir -p ~/MyTasksHelper && cd ~/MyTasksHelper curl -fsSLO https://raw.githubusercontent.com/CyberAdvisor/MyTasks/main/helper/calendar_sync.py -O https://raw.githubusercontent.com/CyberAdvisor/MyTasks/main/helper/reminders.py python3 -m pip install --user cryptography If your Mac offers to install the command line developer tools, install them (they include Python) and paste the lines again. Run the setup: python3 calendar_sync.py setup Answer its questions, in this order: your token; the passphrase of each of your gists, asked for by the gist's name ( Return skips one; a passphrase you've already typed is tried on the next gists first); the calendars to show in each gist ( Return for all, or 0 for none); how many months ahead besides this one, for all gists (1 to 6; Return for 4); the Reminders list for your tasks' reminders: a number for one of your lists, Return for a list named My Tasks (made if you don't have one), or 0 to leave reminders off. If macOS asks whether Terminal may access your calendars or your reminders, click Allow . Your token and passphrases are kept in your Mac's Keychain. At the end, setup prints a start line: copy it. Open Shortcuts , create a new shortcut named My Tasks Calendar , add the Run Shell Script action, and paste the start line into it. The line ends in --every 15 : the helper reads your calendars every 15 minutes (5 to 60) and writes only when something changed. Run the shortcut. The first time, macOS asks whether Shortcuts may access your calendars and, with a Reminders list chosen, your reminders: click Allow each time. The helper then keeps running in the background. Tip: so the helper starts again after your Mac restarts, add an automation in Shortcuts: Automation › Time of Day , daily, running My Tasks Calendar. Running it while the helper is already running just replaces it. The same three lines also update a helper you already have. Check that it's working Within a few minutes the events appear: allow up to the helper's interval after setup, plus the app's next sync. Settings › Calendar and reminders , under Calendar Events , says when the helper last wrote the events. Until it first writes to a gist, it says only \"Calendar events and reminders need the My Tasks helper on a Mac.\" Settings › Sync and gists shows Calendar helper last updated beside the last sync. The helper writes only when something changed, so on a quiet calendar that time can be days old while it's running. On the Mac, in Terminal, cd ~/MyTasksHelper && python3 calendar_sync.py status says whether it's running and when it last wrote. python3 calendar_sync.py stop stops it. Show or hide events Open Settings › Calendar and reminders . Under Calendar Events , turn Show calendar events in Today and Scheduled off or on. The switch is for the open gist, and the same on all your devices. To change which calendars a gist shows, run the helper's setup again. When to run setup again Run python3 calendar_sync.py setup again, in the helper's folder, if you change a gist's passphrase in My Tasks, add a gist, or want different calendars or a different Reminders list. Until you do, the helper doesn't write to a gist whose passphrase changed, and that gist's Settings › Calendar and reminders says so; your other gists keep getting events."
   },
   {
    "title": "Typing details in a title",
-   "url": "/guide/all/#title-words",
+   "url": "/guide/title-words/",
    "section": "Features",
-   "summary": "",
-   "headings": [],
-   "text": ""
+   "summary": "Type a date, priority, tag or project in a task's title, as you'd say it, and My Tasks sets it for you.",
+   "headings": [
+    "Turn it on",
+    "What you can type",
+    "See what it will read",
+    "When it's read",
+    "What stays in the title"
+   ],
+   "text": "Turn it on Type a task's details in its title, as you'd say them: \"Call the dentist tomorrow 9am p1 #errand\". My Tasks takes out the words it understands and sets them for you. It's off until you turn it on, on each device where you want it. Open Settings › General . Under Task Titles , turn on Read dates and details from task titles . What you can type A start date: \"today\", \"tomorrow\", a weekday (\"fri\", \"next friday\"), \"next week\", \"in 3 days\", a month and day (\"jan 12\"), or a date in numbers with its year (\"1/12/27\"). A deadline: \"by\" or \"due\" before a date: \"by fri\", \"due jan 12\". A reminder, once reminders are set up: \"at 9am\", \"tomorrow 9am\", \"in 30 minutes\". A time alone is for the task's start date, or today. A repeat: \"every day\", \"every mon\", \"every 15th\", \"every 2nd tue\", or \"every! 2 weeks\" to repeat 2 weeks after you complete it. A priority: p1 to p5. A tag: #errand, or #home/garden for a nested tag. A context: @home. Only tags and contexts you already have are read. A project: a plus sign and its name, \"+Garden\", or a name with spaces in quotes, +\"Kitchen Remodel\". Only open projects count, and while you focus on an area, only its projects. See what it will read As you type, the words that will be read are highlighted, and the line under the title says what they'll set, such as \"Tomorrow · P1 · Errand\", or why a word will stay in the title, such as \"#utilities isn't one of your tags\". Mac and PC To keep a highlighted word as text, click it: it gets a dotted underline. Click it again to have it read after all. iPhone and iPad To keep a highlighted word as text, tap it: it gets a dotted underline. Tap it again to have it read after all. When it's read In Quick Entry, when you save the task. Its Where button follows a +Project as you type; if you then choose a place there yourself, the +Project stays in the title as text. In a task's card, when you press Return , leave the title or close the card. Only the words you've just typed are read: words already in the title stay as they are. A task given a +Project moves there when you close the card. A message says what was set, such as \"From the title: Tomorrow · reminder 9:00 AM · P1 · Errand\". Undo takes it all back, the title included. What stays in the title Words in quotes: Plan the \"next week\" party. Short forms that are also everyday words or names, such as \"Tom\", \"sun\", \"sat\", \"wed\" and \"may\". Type \"tomorrow\", \"saturday\" or \"may 4\" instead. A number alone, \"2 weeks\" without \"in\", and a date in numbers without its year. A second date, priority or project: only the first of each kind is read. A start date later than the deadline, and a project name that matches several open projects, or none. The line under the title says why. Note: a repeating task, or a task in a repeating project, takes only a time, a priority, tags and a context from its title. Titles are read in English only, and only as you type: imported tasks keep their titles as they are."
   },
   {
    "title": "Keyboard shortcuts",
-   "url": "/guide/all/#keyboard",
+   "url": "/guide/keyboard/",
    "section": "Features",
-   "summary": "",
-   "headings": [],
-   "text": ""
+   "summary": "Every key, in the installed app and in a browser tab.",
+   "headings": [
+    "Which keys apply",
+    "Add and find",
+    "Change the selected tasks",
+    "Select and open",
+    "In an open task or Quick Entry",
+    "Get around"
+   ],
+   "text": "Which keys apply The installed app uses the keys in the first column. In a browser tab, some of those belong to the browser, so the second column applies. On Windows and Linux, use Ctrl for Cmd and Alt for Opt . Tip: press ? in the app (or Cmd ? ) for Keyboard Help, the keys that work where you are right now. Add and find Action Installed app Browser tab New task Cmd N or Space N or Space New heading Cmd Shift N Opt H New project Cmd Opt N the same Quick Entry Ctrl Space the same Quick Find (type, then Return to search) Cmd F , or just start typing / or Cmd F Change the selected tasks These act on the open task, or on every selected task. Action Installed app Browser tab Complete Cmd K X Cancel Cmd Opt K Shift X Start Date Cmd S W Deadline Cmd Shift D D Reminder (once reminders are set up) Cmd Shift R R Today, Unscheduled, Deferred Cmd T , Cmd R , Cmd O T , U , F Tags Cmd Shift T # Move Cmd Shift M M Checklist Cmd Shift C C Priority 1 to 5, or clear it Opt 1 to Opt 5 , Opt 0 the same Add or remove a tag (each tag's key is set in Settings › Tags and contexts) Control and the tag's key the same Duplicate Cmd D Opt D Delete (to the Trash) Delete the same Move up or down in the list Cmd ↑ , Cmd ↓ the same Select and open Action Keys Select the task above or below ↑ , ↓ Add the task above or below to the selection Shift ↑ , Shift ↓ Select every task in the list Cmd A Keep just one task selected Esc Open the selected task, or close it Return , Esc In an open task or Quick Entry Action Keys Next or previous field: title, notes, Start Date, Tags, Checklist, Deadline, Reminder (once reminders are on), Priority, Context. Each picker opens as you reach it. Tab , Shift Tab Move between a picker's options, then choose ↑ ↓ , then Return On a field's button: save Quick Entry, or close the task ( Space opens its picker) Return From any field: save Quick Entry, or save and close the task Cmd Return ( Ctrl Return outside the Mac) Move the checklist item you're typing in up or down Cmd ↑ , Cmd ↓ (or Opt ) Start the next checklist item, or the next bullet in a daily note Return Get around Action Installed app Browser tab Go to Inbox, Today, Scheduled, Unscheduled, Deferred, Completed, Trash Opt Cmd 1 to Opt Cmd 7 G then I , T , S , U , D or C (no key for Trash) Change how Today is grouped Cmd G G G Show or hide the sidebar Cmd / the same Move between Settings' categories (Mac and iPad) ↑ , ↓ the same Move between days in the sidebar's calendar arrow keys the same Print Cmd P the same Undo, Redo Cmd Z , Shift Cmd Z the same Keyboard Help ? the same Note: in a browser tab the single-letter keys work only when you're not typing in a field. Filtering a list by a tag has no key: use the bar under the list's title."
   },
   {
    "title": "Printing",
-   "url": "/guide/all/#everyday",
+   "url": "/guide/printing/",
    "section": "Features",
-   "summary": "",
-   "headings": [],
-   "text": ""
+   "summary": "Print any list, project, area or saved search as you see it, or save it as a PDF.",
+   "headings": [
+    "Print a list",
+    "What's printed",
+    "On iPhone and iPad"
+   ],
+   "text": "Print a list You can print any list, project, area or saved search, as you see it on screen. Open the list, project, area or saved search. Click ⋯ after its title and choose Print… , or press Cmd P ( Ctrl P on Windows). Choose your printer, or Save as PDF, in the print dialog. You can also right-click a project, area or saved search in the sidebar and choose Print… . What's printed The page prints as you see it: its grouping, the tag you've filtered by, and sections you've folded. Completed tasks you've hidden in Today stay hidden. A \"Printed\" line with the date follows the title, on paper only. The sidebar, toolbars, menus and Today's calendar events are left off, and every page is black on white. The list runs its full length, and no task is split across two pages. The daily note of Today or a day's view is printed with it. Tip: to print just what you need, filter by a tag, or choose a grouping in Today, before you print. On iPhone and iPad The installed app on iPhone and iPad can't print: Safari doesn't let it. Choosing Print… there says so. To print from an iPhone or iPad, open mytasks.fyi/app in Safari, connect it to your gist, and print from there. Or print from My Tasks on a Mac or PC."
+  },
+  {
+   "title": "Appearance and Settings",
+   "url": "/guide/appearance-and-settings/",
+   "section": "Features",
+   "summary": "Choose light or dark, find your way around Settings, and see which settings each device keeps for itself.",
+   "headings": [
+    "Open Settings",
+    "Choose light or dark",
+    "What's in each category",
+    "On this device, or everywhere"
+   ],
+   "text": "Open Settings Mac and PC Click the gear at the bottom of the sidebar. The categories are listed on the left: click one, or move through them with ↑ and ↓ . iPhone and iPad Tap the gear at the bottom of the sidebar (on iPhone, at the bottom of your lists). On iPad the categories are listed on the left; on iPhone, tap one to open it and ‹ Settings to come back. Choose light or dark Open Settings › General . Under Appearance , choose a Theme : System follows your device's light or dark setting, or choose Light or Dark . Each device keeps its own choice. Tip: to make more room for your tasks, drag the sidebar's right edge, or hide the sidebar with Cmd / . See Areas, projects and headings . What's in each category Category What's there General Appearance ; Task Titles , to type details in a title ; Daily Notes , to turn on the calendar and daily notes . Sync and gists Sync : your gists, with Add Gist…; when this device last synced; what's in your gist; Sync Now, Change Token, Change Passphrase and Disconnect. Your data Backup , Archive , the Daily Notes file with Archive Notes…, and Import From Other Apps . Lists and priorities Completed Items (when completed tasks move to Completed), Unscheduled (tasks shown per project), Priority Settings ( labels, colours and the automatic rules ) and Sequential Projects . Tags and contexts Tags , with their shortcut keys and nesting, and Contexts . See Tags and contexts . Calendar and reminders Calendar Events : whether the calendar helper is set up, showing or hiding events, and whether reminders are on. About My Tasks Links to the website, this Guide, the book, the risks and limitations, Privacy, Security, and r/mytasksfyi for help. In this Guide, \"Settings › Your data\" means that category, and the name after it, such as Backup , a section on its page. On this device, or everywhere Most settings belong to your gist: they're the same on all your devices, and for everyone who shares the gist. A few are for this device only, so each device can have its own: Appearance; Task Titles' Read dates and details from task titles ; Daily Notes' Show the calendar and daily notes , and whether the calendar is folded; the sidebar's width, and whether it's hidden; the area you're focused on. Note: with more than one gist connected, the settings that belong to a gist are kept for each gist on its own."
   },
   {
    "title": "Syncing your devices",
@@ -282,20 +339,20 @@ window.MYTASKS_GUIDE = {
   "gists-what": "/guide/all/#gists-what",
   "gists-size": "/guide/all/#gists-size",
   "everyday": "/guide/all/#everyday",
-  "daily-notes": "/guide/all/#daily-notes",
-  "title-words": "/guide/all/#title-words",
-  "repeating": "/guide/all/#repeating",
-  "repeat-setup": "/guide/all/#repeat-setup",
-  "repeat-templates": "/guide/all/#repeat-templates",
-  "repeat-when": "/guide/all/#repeat-when",
-  "repeat-ahead": "/guide/all/#repeat-ahead",
-  "repeat-menu": "/guide/all/#repeat-menu",
-  "repeat-other": "/guide/all/#repeat-other",
-  "repeat-import": "/guide/all/#repeat-import",
-  "reminders": "/guide/all/#reminders",
-  "reminders-set": "/guide/all/#reminders-set",
-  "reminders-ring": "/guide/all/#reminders-ring",
-  "calendar": "/guide/all/#calendar",
+  "daily-notes": "/guide/daily-notes/",
+  "title-words": "/guide/title-words/",
+  "repeating": "/guide/repeating/",
+  "repeat-setup": "/guide/repeating/#set",
+  "repeat-templates": "/guide/repeating/#templates",
+  "repeat-when": "/guide/repeating/#when",
+  "repeat-ahead": "/guide/repeating/#ahead",
+  "repeat-menu": "/guide/repeating/#menu",
+  "repeat-other": "/guide/repeating/#menu",
+  "repeat-import": "/guide/repeating/#import",
+  "reminders": "/guide/reminders/",
+  "reminders-set": "/guide/reminders/#set",
+  "reminders-ring": "/guide/reminders/#ring",
+  "calendar": "/guide/calendar-events/",
   "backup": "/guide/all/#backup",
   "archive": "/guide/all/#archive",
   "todoist": "/guide/all/#todoist",
@@ -303,7 +360,7 @@ window.MYTASKS_GUIDE = {
   "todoist-what": "/guide/all/#todoist-what",
   "todoist-limits": "/guide/all/#todoist-limits",
   "task-limit": "/guide/all/#task-limit",
-  "keyboard": "/guide/all/#keyboard",
+  "keyboard": "/guide/keyboard/",
   "troubleshooting": "/guide/all/#troubleshooting"
  }
 };
