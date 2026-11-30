@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The lists explained — My Tasks Guide</title>
+<meta name="description" content="How Inbox, Today, Scheduled, Unscheduled, Deferred and Completed work, and what the marks on a task mean.">
+<link rel="canonical" href="https://mytasks.fyi/guide/lists/">
+<meta property="og:site_name" content="My Tasks">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The lists explained — My Tasks Guide">
+<meta property="og:description" content="How Inbox, Today, Scheduled, Unscheduled, Deferred and Completed work, and what the marks on a task mean.">
+<meta property="og:url" content="https://mytasks.fyi/guide/lists/">
+<meta property="og:image" content="https://mytasks.fyi/assets/shots/desktop-light.png">
+<meta property="og:image:alt" content="My Tasks showing Today on a Mac">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!-- Shared header: keep the same on every page (tests/website.test.ts). -->
+<header class="site"><div class="wrap">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 110 110" aria-hidden="true"><rect width="110" height="110" rx="24" fill="#0f5b52"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 51V21l15 19 15-19v30M58 21h32M74 21v30" stroke="#cfefe8" stroke-width="8.5"/><circle cx="55" cy="74" r="15" fill="#cfefe8"/><path d="M47.5 74l5.5 5.5 10-11" stroke="#0f5b52" stroke-width="5"/></g></svg>My Tasks</a>
+  <nav class="main">
+    <a href="/#features">Features</a><a href="/guide/">Guide</a><a href="/compare/">Compare</a><a href="/limitations/">Limitations</a>
+    <a class="btn" href="/app/">Open the app</a>
+  </nav>
+</div></header>
+
+<main class="guide-page wrap">
+<details class="guide-side-phone"><summary>In this section: The basics</summary>
+<p class="side-title">The basics</p>
+<ul><li><a href="/guide/lists/" aria-current="page">The lists explained</a></li><li><a href="/guide/adding-and-editing/">Adding and editing tasks</a></li><li><a href="/guide/start-dates-and-deadlines/">Start dates and deadlines</a></li><li><a href="/guide/areas-and-projects/">Areas, projects and headings</a></li><li><a href="/guide/tags-and-contexts/">Tags and contexts</a></li><li><a href="/guide/priorities/">Priorities</a></li><li><a href="/guide/finding/">Finding things and saved searches</a></li></ul>
+<p class="side-title">More</p>
+<ul><li><a href="/guide/#get-started">Get started</a></li><li><a href="/guide/#features">Features</a></li><li><a href="/guide/#your-data">Your data</a></li><li><a href="/guide/all/#troubleshooting">Troubleshooting</a></li></ul>
+</details>
+<div class="guide-layout">
+<nav class="guide-side" aria-label="Guide">
+<p class="side-title">The basics</p>
+<ul><li><a href="/guide/lists/" aria-current="page">The lists explained</a></li><li><a href="/guide/adding-and-editing/">Adding and editing tasks</a></li><li><a href="/guide/start-dates-and-deadlines/">Start dates and deadlines</a></li><li><a href="/guide/areas-and-projects/">Areas, projects and headings</a></li><li><a href="/guide/tags-and-contexts/">Tags and contexts</a></li><li><a href="/guide/priorities/">Priorities</a></li><li><a href="/guide/finding/">Finding things and saved searches</a></li></ul>
+<p class="side-title">More</p>
+<ul><li><a href="/guide/#get-started">Get started</a></li><li><a href="/guide/#features">Features</a></li><li><a href="/guide/#your-data">Your data</a></li><li><a href="/guide/all/#troubleshooting">Troubleshooting</a></li></ul>
+</nav>
+<article class="guide-article">
+<p class="crumbs"><a href="/guide/">Guide</a> › The basics</p>
+<h1>The lists explained</h1>
+<p class="lede">How Inbox, Today, Scheduled, Unscheduled, Deferred and Completed work, and what the marks on a task mean.</p>
+<div class="toc"><strong>On this page</strong><ol><li><a href="#the-lists">The lists in the sidebar</a></li><li><a href="#marks">The marks on a task</a></li><li><a href="#where-it-went">When a task moves</a></li><li><a href="#unscheduled">See more in Unscheduled</a></li><li><a href="#completed">When completed tasks move</a></li></ol></div>
+<h2 id="the-lists">The lists in the sidebar</h2>
+<p>Every task shows in exactly one of these lists, chosen by its dates. To move a task from one to another, change its start date.</p>
+<ul>
+  <li><strong>Inbox:</strong> new tasks with no date and no project or area, ready to sort.</li>
+  <li><strong>Today:</strong> tasks starting today or earlier. A task stays here until it's done; it's never marked late. Today's calendar events show above them.</li>
+  <li><strong>Scheduled:</strong> tasks starting on a later day, a day at a time for the next week, then by month. Each day's tasks are in priority order, those with none last.</li>
+  <li><strong>Unscheduled:</strong> open tasks with no date, by area and project.</li>
+  <li><strong>Deferred:</strong> tasks you've set aside for some day.</li>
+  <li><strong>Completed</strong> and <strong>Trash:</strong> what's done or canceled, and what you've deleted.</li>
+</ul>
+<p>The sidebar shows how many open tasks each list holds. Today's red number counts what's due or overdue.</p>
+
+<h2 id="marks">The marks on a task</h2>
+<ul>
+  <li>A <strong>yellow star</strong>: it's in Today.</li>
+  <li>A <strong>grey date</strong>, such as "Fri" or "Dec 3": it starts that day.</li>
+  <li>A <strong>dashed checkbox</strong>: it's deferred.</li>
+  <li>No mark: it's unscheduled.</li>
+</ul>
+<p>A task's second line names its project, with its heading after it, such as "Vacation : Packing".</p>
+
+<h2 id="where-it-went">When a task moves</h2>
+<p>When a task leaves the list you're looking at, a message says where it went, such as "Moved to Scheduled for Fri, Nov 20", with <strong>Show</strong> to open that list.</p>
+<p>While the Inbox is on screen, a task you move out of it stays there, with its new mark, under "1 task moved out of the Inbox" until you click <strong>OK</strong> or open another list. And while a task is open for editing, it stays where it is and moves when you close it.</p>
+
+<h2 id="unscheduled">See more in Unscheduled</h2>
+<p>Unscheduled shows the first 3 tasks of each project or area. <strong>Show All</strong> under them shows the rest, and <strong>Show 3</strong> hides them again.</p>
+<ol>
+  <li>Open <strong>Settings › Lists and priorities</strong>.</li>
+  <li>Under <strong>Unscheduled</strong>, choose <strong>Tasks shown per project</strong>: 1, 2, 3, 5, 10, 20 or All.</li>
+</ol>
+
+<h2 id="completed">When completed tasks move</h2>
+<p>A completed task stays in its list, crossed out, until it moves to Completed. By default that happens at midnight.</p>
+<ol>
+  <li>Open <strong>Settings › Lists and priorities</strong>.</li>
+  <li>Under <strong>Completed Items</strong>, choose <strong>Move completed items to Completed</strong>: <strong>Immediately</strong>, <strong>Daily</strong> or <strong>Manually</strong>.</li>
+</ol>
+<p>The same section has <strong>Move completed tasks to the bottom of the list</strong> and <strong>Move checked items to the bottom of the checklist</strong>. To move them yourself, choose <strong>Move Completed Items</strong> in the ⋯ menu after a list's, project's or area's title; it moves only what's waiting in that list.</p>
+<aside class="tip"><strong>Tip:</strong> in Today, <strong>Hide</strong> after the ⋯ hides the completed tasks for now and becomes <strong>Show</strong>. It's there only when Today has completed tasks, and it applies to that device until the app next opens.</aside>
+<p>In Completed, each day's tasks are listed in the order their projects have in the sidebar, then by priority.</p>
+<div class="related"><p class="side-title">Related</p><ul><li><a href="/guide/adding-and-editing/">Adding and editing tasks ›</a></li><li><a href="/guide/start-dates-and-deadlines/">Start dates and deadlines ›</a></li></ul></div>
+<nav class="prevnext" aria-label="Previous and next"><a rel="prev" href="/guide/another-device/">‹ Add another device</a><a rel="next" href="/guide/adding-and-editing/">Adding and editing tasks ›</a></nav>
+</article>
+</div>
+</main>
+
+<!-- Shared footer: keep the same on every page (tests/website.test.ts). -->
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div><h2>Product</h2><a href="/#features">Features</a><a href="/#how">How it works</a><a href="/compare/">Compare</a><a href="/roadmap/">Roadmap</a><a href="/app/">Open the app</a></div>
+    <div><h2>Help</h2><a href="/guide/">Guide</a><a href="/book/">The book</a><a href="/methods/">Ways to organize</a><a href="/import/">Import from other apps</a><a href="/#faq">Common questions</a><a href="https://www.reddit.com/r/mytasksfyi/">Community (r/mytasksfyi)</a><a href="https://github.com/CyberAdvisor/MyTasks/issues">Report an issue</a></div>
+    <div><h2>Project</h2><a href="/about/">About</a><a href="/self-hosting/">Your own copy</a><a href="https://github.com/CyberAdvisor/MyTasks">Source on GitHub</a><a href="https://ko-fi.com/Z8O623D716">Donate</a></div>
+  </div>
+  <div class="base"><a href="/limitations/">Limitations</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><span>Open source, <a href="https://github.com/CyberAdvisor/MyTasks/blob/main/LICENSE">MIT licence</a></span></div>
+</div></footer>
+<script src="/assets/guide.js"></script>
+</body>
+</html>

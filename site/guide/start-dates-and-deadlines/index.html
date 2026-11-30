@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start dates and deadlines — My Tasks Guide</title>
+<meta name="description" content="Plan when to start a task, type dates, set tasks aside, and keep track of what's due.">
+<link rel="canonical" href="https://mytasks.fyi/guide/start-dates-and-deadlines/">
+<meta property="og:site_name" content="My Tasks">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Start dates and deadlines — My Tasks Guide">
+<meta property="og:description" content="Plan when to start a task, type dates, set tasks aside, and keep track of what's due.">
+<meta property="og:url" content="https://mytasks.fyi/guide/start-dates-and-deadlines/">
+<meta property="og:image" content="https://mytasks.fyi/assets/shots/desktop-light.png">
+<meta property="og:image:alt" content="My Tasks showing Today on a Mac">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!-- Shared header: keep the same on every page (tests/website.test.ts). -->
+<header class="site"><div class="wrap">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 110 110" aria-hidden="true"><rect width="110" height="110" rx="24" fill="#0f5b52"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 51V21l15 19 15-19v30M58 21h32M74 21v30" stroke="#cfefe8" stroke-width="8.5"/><circle cx="55" cy="74" r="15" fill="#cfefe8"/><path d="M47.5 74l5.5 5.5 10-11" stroke="#0f5b52" stroke-width="5"/></g></svg>My Tasks</a>
+  <nav class="main">
+    <a href="/#features">Features</a><a href="/guide/">Guide</a><a href="/compare/">Compare</a><a href="/limitations/">Limitations</a>
+    <a class="btn" href="/app/">Open the app</a>
+  </nav>
+</div></header>
+
+<main class="guide-page wrap">
+<details class="guide-side-phone"><summary>In this section: The basics</summary>
+<p class="side-title">The basics</p>
+<ul><li><a href="/guide/lists/">The lists explained</a></li><li><a href="/guide/adding-and-editing/">Adding and editing tasks</a></li><li><a href="/guide/start-dates-and-deadlines/" aria-current="page">Start dates and deadlines</a></li><li><a href="/guide/areas-and-projects/">Areas, projects and headings</a></li><li><a href="/guide/tags-and-contexts/">Tags and contexts</a></li><li><a href="/guide/priorities/">Priorities</a></li><li><a href="/guide/finding/">Finding things and saved searches</a></li></ul>
+<p class="side-title">More</p>
+<ul><li><a href="/guide/#get-started">Get started</a></li><li><a href="/guide/#features">Features</a></li><li><a href="/guide/#your-data">Your data</a></li><li><a href="/guide/all/#troubleshooting">Troubleshooting</a></li></ul>
+</details>
+<div class="guide-layout">
+<nav class="guide-side" aria-label="Guide">
+<p class="side-title">The basics</p>
+<ul><li><a href="/guide/lists/">The lists explained</a></li><li><a href="/guide/adding-and-editing/">Adding and editing tasks</a></li><li><a href="/guide/start-dates-and-deadlines/" aria-current="page">Start dates and deadlines</a></li><li><a href="/guide/areas-and-projects/">Areas, projects and headings</a></li><li><a href="/guide/tags-and-contexts/">Tags and contexts</a></li><li><a href="/guide/priorities/">Priorities</a></li><li><a href="/guide/finding/">Finding things and saved searches</a></li></ul>
+<p class="side-title">More</p>
+<ul><li><a href="/guide/#get-started">Get started</a></li><li><a href="/guide/#features">Features</a></li><li><a href="/guide/#your-data">Your data</a></li><li><a href="/guide/all/#troubleshooting">Troubleshooting</a></li></ul>
+</nav>
+<article class="guide-article">
+<p class="crumbs"><a href="/guide/">Guide</a> › The basics</p>
+<h1>Start dates and deadlines</h1>
+<p class="lede">Plan when to start a task, type dates, set tasks aside, and keep track of what's due.</p>
+<div class="toc"><strong>On this page</strong><ol><li><a href="#start-date">Set a start date</a></li><li><a href="#type-a-date">Type a date</a></li><li><a href="#deferred">Set a task aside</a></li><li><a href="#deadline">Add a deadline</a></li><li><a href="#before-deadline">A start date can't be later than the deadline</a></li></ol></div>
+<h2 id="start-date">Set a start date</h2>
+<p>A task's <strong>Start Date</strong> is the day you plan to start it. When that day comes, it moves into Today.</p>
+<ol>
+  <li>Open the task and click <strong>Start Date</strong>, the calendar at the lower right. With a keyboard, select it and press <kbd>Cmd</kbd> <kbd>S</kbd> (<kbd>W</kbd> in a browser tab).</li>
+  <li>Choose <strong>Today</strong>, <strong>Tomorrow</strong>, <strong>This Weekend</strong> or <strong>Next Week</strong>, a day in the calendar, or type one (below).</li>
+</ol>
+<p>Faster: <kbd>Cmd</kbd> <kbd>T</kbd> puts the selected tasks in Today, <kbd>Cmd</kbd> <kbd>R</kbd> in Unscheduled and <kbd>Cmd</kbd> <kbd>O</kbd> in Deferred (<kbd>T</kbd>, <kbd>U</kbd> and <kbd>F</kbd> in a browser tab). Press it again to take them back.</p>
+
+<h2 id="type-a-date">Type a date</h2>
+<p>In the Start Date or Deadline picker, type in the field under <strong>Type a date</strong> and press <kbd>Return</kbd>. The line under it shows the date it understood.</p>
+<ul>
+  <li><code>tom</code> or <code>tomorrow</code>; <code>fri</code> (the next Friday); <code>next fri</code> (Friday of next week; weeks run Sunday to Saturday, as the calendar does)</li>
+  <li><code>in 3 days</code>, <code>in 2 weeks</code>, <code>next month</code></li>
+  <li><code>jan 12</code>, <code>12/25</code> or <code>2027-01-12</code></li>
+</ul>
+<aside class="tip"><strong>Tip:</strong> with <a href="/guide/all/#title-words">typing details in a title</a> turned on, you can type the date in the task's title too, such as "Call the bank tomorrow".</aside>
+
+<h2 id="deferred">Set a task aside</h2>
+<p>To keep a task for some day without a date, choose <strong>Deferred</strong> at the bottom of the Start Date picker. It moves to the Deferred list. Choosing a date takes it out of Deferred again.</p>
+
+<h2 id="deadline">Add a deadline</h2>
+<ol>
+  <li>Open the task and click <strong>Deadline</strong>, or press <kbd>Shift</kbd> <kbd>Cmd</kbd> <kbd>D</kbd> (<kbd>D</kbd> in a browser tab).</li>
+  <li>Choose the day, or type it. <strong>Clear Deadline</strong> removes it.</li>
+</ol>
+<p>The task then shows how many days are left. On its deadline it turns red with a flag, and if it isn't in Today yet, its start date becomes today, so it moves there.</p>
+
+<h2 id="before-deadline">A start date can't be later than the deadline</h2>
+<p>With a deadline set, the Start Date picker greys out the days after it. If you choose a deadline earlier than a task's start date, the Deadline picker offers <strong>Move Start Date to the deadline</strong>, or <strong>Cancel</strong>.</p>
+<aside class="note"><strong>Note:</strong> a task whose start date has passed rolls into Today each day and is never marked late. Only a deadline makes a task overdue.</aside>
+<div class="related"><p class="side-title">Related</p><ul><li><a href="/guide/lists/">The lists explained ›</a></li><li><a href="/guide/priorities/">Priorities ›</a></li></ul></div>
+<nav class="prevnext" aria-label="Previous and next"><a rel="prev" href="/guide/adding-and-editing/">‹ Adding and editing tasks</a><a rel="next" href="/guide/areas-and-projects/">Areas, projects and headings ›</a></nav>
+</article>
+</div>
+</main>
+
+<!-- Shared footer: keep the same on every page (tests/website.test.ts). -->
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div><h2>Product</h2><a href="/#features">Features</a><a href="/#how">How it works</a><a href="/compare/">Compare</a><a href="/roadmap/">Roadmap</a><a href="/app/">Open the app</a></div>
+    <div><h2>Help</h2><a href="/guide/">Guide</a><a href="/book/">The book</a><a href="/methods/">Ways to organize</a><a href="/import/">Import from other apps</a><a href="/#faq">Common questions</a><a href="https://www.reddit.com/r/mytasksfyi/">Community (r/mytasksfyi)</a><a href="https://github.com/CyberAdvisor/MyTasks/issues">Report an issue</a></div>
+    <div><h2>Project</h2><a href="/about/">About</a><a href="/self-hosting/">Your own copy</a><a href="https://github.com/CyberAdvisor/MyTasks">Source on GitHub</a><a href="https://ko-fi.com/Z8O623D716">Donate</a></div>
+  </div>
+  <div class="base"><a href="/limitations/">Limitations</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><span>Open source, <a href="https://github.com/CyberAdvisor/MyTasks/blob/main/LICENSE">MIT licence</a></span></div>
+</div></footer>
+<script src="/assets/guide.js"></script>
+</body>
+</html>

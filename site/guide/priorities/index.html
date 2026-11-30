@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Priorities — My Tasks Guide</title>
+<meta name="description" content="Mark what matters most, from P1 to P5, and let My Tasks flag what's due.">
+<link rel="canonical" href="https://mytasks.fyi/guide/priorities/">
+<meta property="og:site_name" content="My Tasks">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Priorities — My Tasks Guide">
+<meta property="og:description" content="Mark what matters most, from P1 to P5, and let My Tasks flag what's due.">
+<meta property="og:url" content="https://mytasks.fyi/guide/priorities/">
+<meta property="og:image" content="https://mytasks.fyi/assets/shots/desktop-light.png">
+<meta property="og:image:alt" content="My Tasks showing Today on a Mac">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!-- Shared header: keep the same on every page (tests/website.test.ts). -->
+<header class="site"><div class="wrap">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 110 110" aria-hidden="true"><rect width="110" height="110" rx="24" fill="#0f5b52"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 51V21l15 19 15-19v30M58 21h32M74 21v30" stroke="#cfefe8" stroke-width="8.5"/><circle cx="55" cy="74" r="15" fill="#cfefe8"/><path d="M47.5 74l5.5 5.5 10-11" stroke="#0f5b52" stroke-width="5"/></g></svg>My Tasks</a>
+  <nav class="main">
+    <a href="/#features">Features</a><a href="/guide/">Guide</a><a href="/compare/">Compare</a><a href="/limitations/">Limitations</a>
+    <a class="btn" href="/app/">Open the app</a>
+  </nav>
+</div></header>
+
+<main class="guide-page wrap">
+<details class="guide-side-phone"><summary>In this section: The basics</summary>
+<p class="side-title">The basics</p>
+<ul><li><a href="/guide/lists/">The lists explained</a></li><li><a href="/guide/adding-and-editing/">Adding and editing tasks</a></li><li><a href="/guide/start-dates-and-deadlines/">Start dates and deadlines</a></li><li><a href="/guide/areas-and-projects/">Areas, projects and headings</a></li><li><a href="/guide/tags-and-contexts/">Tags and contexts</a></li><li><a href="/guide/priorities/" aria-current="page">Priorities</a></li><li><a href="/guide/finding/">Finding things and saved searches</a></li></ul>
+<p class="side-title">More</p>
+<ul><li><a href="/guide/#get-started">Get started</a></li><li><a href="/guide/#features">Features</a></li><li><a href="/guide/#your-data">Your data</a></li><li><a href="/guide/all/#troubleshooting">Troubleshooting</a></li></ul>
+</details>
+<div class="guide-layout">
+<nav class="guide-side" aria-label="Guide">
+<p class="side-title">The basics</p>
+<ul><li><a href="/guide/lists/">The lists explained</a></li><li><a href="/guide/adding-and-editing/">Adding and editing tasks</a></li><li><a href="/guide/start-dates-and-deadlines/">Start dates and deadlines</a></li><li><a href="/guide/areas-and-projects/">Areas, projects and headings</a></li><li><a href="/guide/tags-and-contexts/">Tags and contexts</a></li><li><a href="/guide/priorities/" aria-current="page">Priorities</a></li><li><a href="/guide/finding/">Finding things and saved searches</a></li></ul>
+<p class="side-title">More</p>
+<ul><li><a href="/guide/#get-started">Get started</a></li><li><a href="/guide/#features">Features</a></li><li><a href="/guide/#your-data">Your data</a></li><li><a href="/guide/all/#troubleshooting">Troubleshooting</a></li></ul>
+</nav>
+<article class="guide-article">
+<p class="crumbs"><a href="/guide/">Guide</a> › The basics</p>
+<h1>Priorities</h1>
+<p class="lede">Mark what matters most, from P1 to P5, and let My Tasks flag what's due.</p>
+<div class="toc"><strong>On this page</strong><ol><li><a href="#set">Set a priority</a></li><li><a href="#auto">Priorities My Tasks sets for you</a></li><li><a href="#labels">Rename and recolour P1 to P5</a></li><li><a href="#see">See your tasks by priority</a></li></ol></div>
+<h2 id="set">Set a priority</h2>
+<p>A task has one priority, P1 (highest) to P5, or none. It shows as a coloured chip on the task.</p>
+<div class="platforms">
+  <details class="platform mac" open>
+    <summary>Mac and PC</summary>
+    <ol>
+      <li>Open the task with a double-click.</li>
+      <li>Click the <strong>Priority</strong> button at the lower right of the card.</li>
+      <li>Choose P1 to P5, or None.</li>
+    </ol>
+    <p>Faster: select tasks and press <kbd>Opt</kbd> <kbd>1</kbd> to <kbd>Opt</kbd> <kbd>5</kbd> (<kbd>Alt</kbd> on Windows); <kbd>Opt</kbd> <kbd>0</kbd> clears it.</p>
+  </details>
+  <details class="platform iphone" open>
+    <summary>iPhone and iPad</summary>
+    <ol>
+      <li>Tap the task to open it.</li>
+      <li>Tap the <strong>Priority</strong> button.</li>
+      <li>Choose P1 to P5, or None.</li>
+    </ol>
+  </details>
+</div>
+<aside class="tip"><strong>Tip:</strong> type <code>p1</code> to <code>p5</code> in a task's title, such as "Call the bank p1", once <a href="/guide/all/#title-words">typing details in a title</a> is turned on.</aside>
+
+<h2 id="auto">Priorities My Tasks sets for you</h2>
+<p>Two rules help keep Today in order. Both are on until you turn them off.</p>
+<ul>
+  <li><strong>Due or overdue becomes P1.</strong> A task in Today whose deadline is today or earlier gets P1, unless you've set its priority yourself.</li>
+  <li><strong>New in Today becomes P2.</strong> A task that comes into Today with no priority gets P2.</li>
+</ul>
+<p>To turn a rule off:</p>
+<ol>
+  <li>Open <strong>Settings › Lists and priorities</strong>.</li>
+  <li>Under <strong>Priority Settings</strong>, in <strong>Automatic priority</strong>, turn off <strong>Set P1 automatically for due and overdue tasks in Today</strong>, <strong>Set P2 by default for tasks added to Today</strong>, or both.</li>
+</ol>
+<p>Turning a rule off keeps the priorities it has already set. The switches are the same on all your devices.</p>
+<aside class="note"><strong>Note:</strong> a priority you choose is never changed by these rules. Choosing None keeps a task in Today without a priority; once it leaves Today, or comes back with a new start date, the rules apply to it again.</aside>
+
+<h2 id="labels">Rename and recolour P1 to P5</h2>
+<ol>
+  <li>Open <strong>Settings › Lists and priorities</strong>.</li>
+  <li>Under <strong>Priority Settings</strong>, in <strong>Labels and colours</strong>, type a new label, such as "Urgent", beside any priority.</li>
+  <li>Click the colour swatch beside it and choose one of ten colours. <strong>Reset</strong> puts back its default, and <strong>Reset All Colours</strong> all of them.</li>
+</ol>
+<p>Labels and colours are the same on all your devices.</p>
+
+<h2 id="see">See your tasks by priority</h2>
+<p>In Today, click <strong>⋯</strong> after the title and choose <strong>Group By › Priorities</strong>. Drag a task into another group to give it that priority. Scheduled already lists each day's tasks by priority, and Completed lists each day's by project, then priority.</p>
+<div class="related"><p class="side-title">Related</p><ul><li><a href="/guide/lists/">The lists explained ›</a></li><li><a href="/guide/start-dates-and-deadlines/">Start dates and deadlines ›</a></li></ul></div>
+<nav class="prevnext" aria-label="Previous and next"><a rel="prev" href="/guide/tags-and-contexts/">‹ Tags and contexts</a><a rel="next" href="/guide/finding/">Finding things and saved searches ›</a></nav>
+</article>
+</div>
+</main>
+
+<!-- Shared footer: keep the same on every page (tests/website.test.ts). -->
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div><h2>Product</h2><a href="/#features">Features</a><a href="/#how">How it works</a><a href="/compare/">Compare</a><a href="/roadmap/">Roadmap</a><a href="/app/">Open the app</a></div>
+    <div><h2>Help</h2><a href="/guide/">Guide</a><a href="/book/">The book</a><a href="/methods/">Ways to organize</a><a href="/import/">Import from other apps</a><a href="/#faq">Common questions</a><a href="https://www.reddit.com/r/mytasksfyi/">Community (r/mytasksfyi)</a><a href="https://github.com/CyberAdvisor/MyTasks/issues">Report an issue</a></div>
+    <div><h2>Project</h2><a href="/about/">About</a><a href="/self-hosting/">Your own copy</a><a href="https://github.com/CyberAdvisor/MyTasks">Source on GitHub</a><a href="https://ko-fi.com/Z8O623D716">Donate</a></div>
+  </div>
+  <div class="base"><a href="/limitations/">Limitations</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><span>Open source, <a href="https://github.com/CyberAdvisor/MyTasks/blob/main/LICENSE">MIT licence</a></span></div>
+</div></footer>
+<script src="/assets/guide.js"></script>
+</body>
+</html>
