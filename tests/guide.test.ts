@@ -2,17 +2,17 @@
  * The website's Guide (design doc, Section 2), made by scripts/guide.mjs from
  * guide/: its pages in site/guide/ are up to date with their sources, every
  * article has a title and a one-line summary, the search index holds every
- * article, and every old one-page link (/guide/#token) forwards to a page and
- * section that exist. The pages' links, policy, head tags and sitemap entries
+ * article, and every old one-page link (/guide/#token, or /guide/all/#token
+ * where the one-page Guide was) forwards to an article and a section that exist. The pages' links, policy, head tags and sitemap entries
  * are checked with every other page in tests/website.test.ts.
  */
 import { describe, expect, it } from 'vitest';
 import { buildGuide } from '../scripts/guide.mjs';
 import guideJson from '../guide/guide.json';
 
-/** An article in guide/guide.json: written (with a slug) or still pending. */
-type Article = { title: string; slug?: string; summary?: string; pending?: string };
-const guide = guideJson as unknown as { sections: { articles: Article[] }[] };
+/** An article in guide/guide.json. */
+type Article = { title: string; slug: string; summary: string; replaces: Record<string, string> };
+const guide = guideJson as unknown as { sections: { articles: Article[] }[]; oldIds: string[] };
 
 const built = buildGuide();
 const files = import.meta.glob<string>('../site/guide/**/*', { query: '?raw', import: 'default', eager: true });
@@ -36,24 +36,25 @@ describe('the Guide', () => {
 
   it('gives every article a title and a one-line summary, each slug once', () => {
     const articles = guide.sections.flatMap((s) => s.articles);
-    const slugs = articles.flatMap((a) => (a.slug ? [a.slug] : []));
+    const slugs = articles.map((a) => a.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
     for (const a of articles) {
       expect(a.title, JSON.stringify(a)).toBeTruthy();
-      if (a.slug) expect(a.summary?.length ?? 0, a.slug).toBeGreaterThan(30);
+      expect(a.summary?.length ?? 0, a.slug).toBeGreaterThan(30);
     }
   });
 
-  it('puts every article in the search index, the written ones with their text', () => {
+  it('puts every article in the search index, with its text', () => {
     const index = data().articles;
     expect(index.map((a) => a.title)).toEqual(guide.sections.flatMap((s) => s.articles.map((a) => a.title)));
-    for (const a of index.filter((a) => !a.url.startsWith('/guide/all/'))) expect(a.text.length, a.url).toBeGreaterThan(200);
+    for (const a of index) expect(a.text.length, a.url).toBeGreaterThan(200);
   });
 
-  it('forwards every old one-page link to a page and section that exist', () => {
+  it('forwards every old one-page link to an article and a section that exist', () => {
     const { forward } = data();
-    const old = site('guide/all/index.html');
-    for (const [, id] of old.matchAll(/<h[23] id="([^"]+)"/g)) expect(forward, id).toHaveProperty(id);
+    expect(guide.oldIds.length).toBeGreaterThan(30);
+    for (const id of guide.oldIds) expect(forward, id).toHaveProperty(id);
+    expect(Object.values(forward).filter((url) => url.startsWith('/guide/all/'))).toEqual([]);
     expect(forward.token).toBe('/guide/token-and-passphrase/#token');
     expect(forward.install).toBe('/guide/install/');
     for (const [id, url] of Object.entries(forward)) {

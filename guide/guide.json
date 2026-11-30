@@ -1,5 +1,5 @@
 {
-  "about": "The Guide's sections and articles, in order (design doc, Section 2). Each article with a slug is written in guide/articles/<slug>.html; one with \"pending\" isn't written yet and links to that section of the full Guide (/guide/all/). \"replaces\" maps the old one-page Guide's ids to this article (an id inside it, or \"\" for its top), so old /guide/#… links arrive here. Run npm run guide after any change.",
+  "about": "The Guide's sections and articles, in order (design doc, Section 2). Each article is written in guide/articles/<slug>.html. \"replaces\" maps the old one-page Guide's ids to this article (an id inside it, or \"\" for its top), so old /guide/#… and /guide/all/#… links arrive here; \"oldIds\" lists every one of those ids, and tests/guide.test.ts checks each is replaced. A section with \"card\": false has no card on the hub. Run npm run guide after any change.",
   "sections": [
     {
       "id": "get-started",
@@ -76,7 +76,9 @@
           "slug": "adding-and-editing",
           "title": "Adding and editing tasks",
           "summary": "Add tasks, open and change them, complete or cancel them, and change several at once.",
-          "replaces": {},
+          "replaces": {
+            "everyday": ""
+          },
           "related": [
             "lists",
             "start-dates-and-deadlines",
@@ -249,30 +251,150 @@
       "summary": "Syncing, sharing and keeping it safe.",
       "articles": [
         {
+          "slug": "syncing",
           "title": "Syncing your devices",
-          "pending": "two-devices"
+          "summary": "How your devices stay in step through your gist, offline or online, and what happens when two change the same task.",
+          "replaces": {
+            "two-devices": "two-devices"
+          },
+          "related": [
+            "another-device",
+            "several-gists"
+          ]
         },
         {
+          "slug": "sharing",
           "title": "Sharing with someone you trust",
-          "pending": "sharing"
+          "summary": "Share one set of tasks with a partner or household, and stop sharing when you need to.",
+          "replaces": {
+            "sharing": "",
+            "sharing-setup": "setup",
+            "sharing-together": "together",
+            "sharing-stop": "stop"
+          },
+          "related": [
+            "syncing",
+            "several-gists"
+          ]
         },
         {
+          "slug": "several-gists",
           "title": "Several gists",
-          "pending": "several-gists"
+          "summary": "Keep separate sets of tasks, such as Work and Personal, and switch between them in one click.",
+          "replaces": {
+            "several-gists": "",
+            "gists-add": "add",
+            "gists-switch": "switch",
+            "gists-what": "kept",
+            "gists-size": "room"
+          },
+          "related": [
+            "syncing",
+            "how-many-tasks"
+          ]
         },
         {
+          "slug": "backup",
           "title": "Back up and restore",
-          "pending": "backup"
+          "summary": "Keep your own copy of your tasks, put it back when you need to, and archive what's long done.",
+          "replaces": {
+            "backup": "",
+            "archive": "archive"
+          },
+          "related": [
+            "importing",
+            "how-many-tasks"
+          ]
         },
         {
+          "slug": "importing",
           "title": "Importing your tasks",
-          "pending": "todoist"
+          "summary": "Bring tasks in from a CSV file, from Things 3, or straight from Todoist's own export.",
+          "replaces": {
+            "todoist": "todoist",
+            "todoist-steps": "todoist",
+            "todoist-what": "todoist-what",
+            "todoist-limits": "todoist-limits"
+          },
+          "related": [
+            "backup",
+            "repeating"
+          ]
         },
         {
+          "slug": "how-many-tasks",
           "title": "How many tasks",
-          "pending": "task-limit"
+          "summary": "Each gist holds up to 5,000 tasks or 5 MB: see where you are, and make room.",
+          "replaces": {
+            "task-limit": ""
+          },
+          "related": [
+            "backup",
+            "several-gists"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "name": "Troubleshooting",
+      "summary": "Sync errors, an expired token, a changed passphrase.",
+      "card": false,
+      "articles": [
+        {
+          "slug": "troubleshooting",
+          "title": "Troubleshooting",
+          "summary": "What each message means, and what to do: sync errors, an expired token, a changed passphrase.",
+          "replaces": {
+            "troubleshooting": ""
+          },
+          "related": [
+            "syncing",
+            "token-and-passphrase"
+          ]
         }
       ]
     }
+  ],
+  "oldIds": [
+    "before",
+    "install",
+    "token",
+    "passphrase",
+    "another-device",
+    "two-devices",
+    "sharing",
+    "sharing-setup",
+    "sharing-together",
+    "sharing-stop",
+    "several-gists",
+    "gists-add",
+    "gists-switch",
+    "gists-what",
+    "gists-size",
+    "everyday",
+    "daily-notes",
+    "title-words",
+    "repeating",
+    "repeat-setup",
+    "repeat-templates",
+    "repeat-when",
+    "repeat-ahead",
+    "repeat-menu",
+    "repeat-other",
+    "repeat-import",
+    "reminders",
+    "reminders-set",
+    "reminders-ring",
+    "calendar",
+    "backup",
+    "archive",
+    "todoist",
+    "todoist-steps",
+    "todoist-what",
+    "todoist-limits",
+    "task-limit",
+    "keyboard",
+    "troubleshooting"
   ]
 }

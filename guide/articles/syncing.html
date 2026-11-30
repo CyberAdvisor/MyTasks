@@ -1,0 +1,35 @@
+<h2 id="how">How syncing works</h2>
+<p>Each device keeps its own copy of your tasks and syncs it with your gist on GitHub: a couple of seconds after every change, when you open or come back to My Tasks, when the network returns, and every 15 minutes while it's on screen. Your tasks are encrypted with your passphrase before they leave the device.</p>
+<p>The bottom of the sidebar shows when this device last synced, such as <strong>Synced 7:40 AM</strong>. Click or tap it to sync now. (On iPhone it's at the bottom of your lists.)</p>
+<aside class="tip"><strong>Tip:</strong> before you switch to another device, let this one sync: the sidebar shows <strong>Synced</strong> with the time.</aside>
+
+<h2 id="offline">Working offline</h2>
+<p>You can keep working with no connection. Every change is saved on the device, and the sidebar says <strong>Offline — changes saved on this device</strong>, or how many changes are waiting, such as <strong>Offline · 3 changes not synced</strong>. They sync as soon as GitHub can be reached. Until then they're only on this device.</p>
+
+<h2 id="two-devices">Changing the same task on two devices</h2>
+<p>Changes to different tasks on different devices are all kept, and so are changes to different parts of the same task: whether it's done, its title, its notes, its dates, its priority, its context, its tags, and where it is. Projects work the same way.</p>
+<p>For example, John completes "Buy milk" at 9:00 while his phone is offline, and Jane adds a note to the same task at 10:00. When John's phone syncs again, the task is completed and has Jane's note, on both phones.</p>
+<p>When the <strong>same part</strong> of a task is changed on two devices before they've synced, the later change is kept, judged by each device's clock, and the earlier one is lost. A task deleted on one device and changed on another goes by whichever happened later. A day's daily note works the same way, the whole note at a time.</p>
+<aside class="note"><strong>Note:</strong> keep your devices' clocks set automatically, so "later" means later.</aside>
+
+<h2 id="notice">When a change is replaced</h2>
+<p>The device whose change was replaced shows a notice after it syncs, such as "1 of your changes was replaced by a later change from another device". It lists each task, project or daily note and what was replaced (completed, title, notes, dates, priority, context, tags, checklist or place), or that it was deleted on another device.</p>
+<ol>
+  <li>Click or tap a title in the notice to open it, and redo anything you need.</li>
+  <li>Click <strong>OK</strong> to close the notice.</li>
+</ol>
+<p>The replaced change isn't kept anywhere. There's no notice when both devices made the same change, such as both completing a task, or for a priority My Tasks set by itself.</p>
+<p>Undo can also refuse a step with "Can't undo: changed on another device", when another device has changed that task since.</p>
+
+<h2 id="settings">Sync settings</h2>
+<p>Open <strong>Settings › Sync and gists</strong>. Under <strong>Sync</strong> you'll find:</p>
+<ul>
+  <li><strong>Your Gists</strong>, with Add Gist… (see <a href="/guide/several-gists/">Several gists</a>);</li>
+  <li>when this device last synced and, with the calendar helper, when it last updated your gist;</li>
+  <li><strong>In your gist</strong>: how many tasks and projects are open, completed, in the Trash and deleted, and the file's size against its 5 MB;</li>
+  <li><strong>Sync Now</strong>, <strong>Change Token</strong>, <strong>Change Passphrase</strong> and <strong>Disconnect This Device</strong> (<strong>Disconnect This Gist</strong> with more than one gist connected).</li>
+</ul>
+<p>Disconnect removes this device's copy, token and key, and keeps your gist on GitHub.</p>
+
+<h2 id="away">A device that's been away</h2>
+<p>A device that hasn't synced for over 170 days, such as an old iPad in a drawer, waits instead of syncing: the sidebar says <strong>Not synced since</strong> and the date, with <strong>Fix</strong>. Settings › Sync and gists explains, and offers <strong>Save Backup</strong> and then <strong>Replace With Gist</strong>, which replaces this device's tasks and daily notes with the ones in your gist. This keeps tasks deleted long ago on your other devices from coming back.</p>

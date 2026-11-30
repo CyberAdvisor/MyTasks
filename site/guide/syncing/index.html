@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Syncing your devices — My Tasks Guide</title>
+<meta name="description" content="How your devices stay in step through your gist, offline or online, and what happens when two change the same task.">
+<link rel="canonical" href="https://mytasks.fyi/guide/syncing/">
+<meta property="og:site_name" content="My Tasks">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Syncing your devices — My Tasks Guide">
+<meta property="og:description" content="How your devices stay in step through your gist, offline or online, and what happens when two change the same task.">
+<meta property="og:url" content="https://mytasks.fyi/guide/syncing/">
+<meta property="og:image" content="https://mytasks.fyi/assets/shots/desktop-light.png">
+<meta property="og:image:alt" content="My Tasks showing Today on a Mac">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!-- Shared header: keep the same on every page (tests/website.test.ts). -->
+<header class="site"><div class="wrap">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 110 110" aria-hidden="true"><rect width="110" height="110" rx="24" fill="#0f5b52"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 51V21l15 19 15-19v30M58 21h32M74 21v30" stroke="#cfefe8" stroke-width="8.5"/><circle cx="55" cy="74" r="15" fill="#cfefe8"/><path d="M47.5 74l5.5 5.5 10-11" stroke="#0f5b52" stroke-width="5"/></g></svg>My Tasks</a>
+  <nav class="main">
+    <a href="/#features">Features</a><a href="/guide/">Guide</a><a href="/compare/">Compare</a><a href="/limitations/">Limitations</a>
+    <a class="btn" href="/app/">Open the app</a>
+  </nav>
+</div></header>
+
+<main class="guide-page wrap">
+<details class="guide-side-phone"><summary>In this section: Your data</summary>
+<p class="side-title">Your data</p>
+<ul><li><a href="/guide/syncing/" aria-current="page">Syncing your devices</a></li><li><a href="/guide/sharing/">Sharing with someone you trust</a></li><li><a href="/guide/several-gists/">Several gists</a></li><li><a href="/guide/backup/">Back up and restore</a></li><li><a href="/guide/importing/">Importing your tasks</a></li><li><a href="/guide/how-many-tasks/">How many tasks</a></li></ul>
+<p class="side-title">More</p>
+<ul><li><a href="/guide/#get-started">Get started</a></li><li><a href="/guide/#basics">The basics</a></li><li><a href="/guide/#features">Features</a></li><li><a href="/guide/troubleshooting/">Troubleshooting</a></li></ul>
+</details>
+<div class="guide-layout">
+<nav class="guide-side" aria-label="Guide">
+<p class="side-title">Your data</p>
+<ul><li><a href="/guide/syncing/" aria-current="page">Syncing your devices</a></li><li><a href="/guide/sharing/">Sharing with someone you trust</a></li><li><a href="/guide/several-gists/">Several gists</a></li><li><a href="/guide/backup/">Back up and restore</a></li><li><a href="/guide/importing/">Importing your tasks</a></li><li><a href="/guide/how-many-tasks/">How many tasks</a></li></ul>
+<p class="side-title">More</p>
+<ul><li><a href="/guide/#get-started">Get started</a></li><li><a href="/guide/#basics">The basics</a></li><li><a href="/guide/#features">Features</a></li><li><a href="/guide/troubleshooting/">Troubleshooting</a></li></ul>
+</nav>
+<article class="guide-article">
+<p class="crumbs"><a href="/guide/">Guide</a> › Your data</p>
+<h1>Syncing your devices</h1>
+<p class="lede">How your devices stay in step through your gist, offline or online, and what happens when two change the same task.</p>
+<div class="toc"><strong>On this page</strong><ol><li><a href="#how">How syncing works</a></li><li><a href="#offline">Working offline</a></li><li><a href="#two-devices">Changing the same task on two devices</a></li><li><a href="#notice">When a change is replaced</a></li><li><a href="#settings">Sync settings</a></li><li><a href="#away">A device that's been away</a></li></ol></div>
+<h2 id="how">How syncing works</h2>
+<p>Each device keeps its own copy of your tasks and syncs it with your gist on GitHub: a couple of seconds after every change, when you open or come back to My Tasks, when the network returns, and every 15 minutes while it's on screen. Your tasks are encrypted with your passphrase before they leave the device.</p>
+<p>The bottom of the sidebar shows when this device last synced, such as <strong>Synced 7:40 AM</strong>. Click or tap it to sync now. (On iPhone it's at the bottom of your lists.)</p>
+<aside class="tip"><strong>Tip:</strong> before you switch to another device, let this one sync: the sidebar shows <strong>Synced</strong> with the time.</aside>
+
+<h2 id="offline">Working offline</h2>
+<p>You can keep working with no connection. Every change is saved on the device, and the sidebar says <strong>Offline — changes saved on this device</strong>, or how many changes are waiting, such as <strong>Offline · 3 changes not synced</strong>. They sync as soon as GitHub can be reached. Until then they're only on this device.</p>
+
+<h2 id="two-devices">Changing the same task on two devices</h2>
+<p>Changes to different tasks on different devices are all kept, and so are changes to different parts of the same task: whether it's done, its title, its notes, its dates, its priority, its context, its tags, and where it is. Projects work the same way.</p>
+<p>For example, John completes "Buy milk" at 9:00 while his phone is offline, and Jane adds a note to the same task at 10:00. When John's phone syncs again, the task is completed and has Jane's note, on both phones.</p>
+<p>When the <strong>same part</strong> of a task is changed on two devices before they've synced, the later change is kept, judged by each device's clock, and the earlier one is lost. A task deleted on one device and changed on another goes by whichever happened later. A day's daily note works the same way, the whole note at a time.</p>
+<aside class="note"><strong>Note:</strong> keep your devices' clocks set automatically, so "later" means later.</aside>
+
+<h2 id="notice">When a change is replaced</h2>
+<p>The device whose change was replaced shows a notice after it syncs, such as "1 of your changes was replaced by a later change from another device". It lists each task, project or daily note and what was replaced (completed, title, notes, dates, priority, context, tags, checklist or place), or that it was deleted on another device.</p>
+<ol>
+  <li>Click or tap a title in the notice to open it, and redo anything you need.</li>
+  <li>Click <strong>OK</strong> to close the notice.</li>
+</ol>
+<p>The replaced change isn't kept anywhere. There's no notice when both devices made the same change, such as both completing a task, or for a priority My Tasks set by itself.</p>
+<p>Undo can also refuse a step with "Can't undo: changed on another device", when another device has changed that task since.</p>
+
+<h2 id="settings">Sync settings</h2>
+<p>Open <strong>Settings › Sync and gists</strong>. Under <strong>Sync</strong> you'll find:</p>
+<ul>
+  <li><strong>Your Gists</strong>, with Add Gist… (see <a href="/guide/several-gists/">Several gists</a>);</li>
+  <li>when this device last synced and, with the calendar helper, when it last updated your gist;</li>
+  <li><strong>In your gist</strong>: how many tasks and projects are open, completed, in the Trash and deleted, and the file's size against its 5 MB;</li>
+  <li><strong>Sync Now</strong>, <strong>Change Token</strong>, <strong>Change Passphrase</strong> and <strong>Disconnect This Device</strong> (<strong>Disconnect This Gist</strong> with more than one gist connected).</li>
+</ul>
+<p>Disconnect removes this device's copy, token and key, and keeps your gist on GitHub.</p>
+
+<h2 id="away">A device that's been away</h2>
+<p>A device that hasn't synced for over 170 days, such as an old iPad in a drawer, waits instead of syncing: the sidebar says <strong>Not synced since</strong> and the date, with <strong>Fix</strong>. Settings › Sync and gists explains, and offers <strong>Save Backup</strong> and then <strong>Replace With Gist</strong>, which replaces this device's tasks and daily notes with the ones in your gist. This keeps tasks deleted long ago on your other devices from coming back.</p>
+<div class="related"><p class="side-title">Related</p><ul><li><a href="/guide/another-device/">Add another device ›</a></li><li><a href="/guide/several-gists/">Several gists ›</a></li></ul></div>
+<nav class="prevnext" aria-label="Previous and next"><a rel="prev" href="/guide/appearance-and-settings/">‹ Appearance and Settings</a><a rel="next" href="/guide/sharing/">Sharing with someone you trust ›</a></nav>
+</article>
+</div>
+</main>
+
+<!-- Shared footer: keep the same on every page (tests/website.test.ts). -->
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div><h2>Product</h2><a href="/#features">Features</a><a href="/#how">How it works</a><a href="/compare/">Compare</a><a href="/roadmap/">Roadmap</a><a href="/app/">Open the app</a></div>
+    <div><h2>Help</h2><a href="/guide/">Guide</a><a href="/book/">The book</a><a href="/methods/">Ways to organize</a><a href="/import/">Import from other apps</a><a href="/#faq">Common questions</a><a href="https://www.reddit.com/r/mytasksfyi/">Community (r/mytasksfyi)</a><a href="https://github.com/CyberAdvisor/MyTasks/issues">Report an issue</a></div>
+    <div><h2>Project</h2><a href="/about/">About</a><a href="/self-hosting/">Your own copy</a><a href="https://github.com/CyberAdvisor/MyTasks">Source on GitHub</a><a href="https://ko-fi.com/Z8O623D716">Donate</a></div>
+  </div>
+  <div class="base"><a href="/limitations/">Limitations</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><span>Open source, <a href="https://github.com/CyberAdvisor/MyTasks/blob/main/LICENSE">MIT licence</a></span></div>
+</div></footer>
+<script src="/assets/guide.js"></script>
+</body>
+</html>

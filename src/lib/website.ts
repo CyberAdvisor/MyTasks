@@ -16,9 +16,10 @@ export const COMMUNITY = 'https://www.reddit.com/r/mytasksfyi/';
 export const SITE_PAGES = {
   home: '/',
   guide: '/guide/',
-  /** The Guide's articles the app links to (Settings › General and Calendar and reminders). */
+  /** The Guide's articles the app links to (Settings › General, Calendar and reminders, and the sidebar's Make room). */
   guideTitleWords: '/guide/title-words/',
   guideCalendar: '/guide/calendar-events/',
+  guideTaskLimit: '/guide/how-many-tasks/',
   limitations: '/limitations/',
   privacy: '/privacy/',
   security: '/security/',

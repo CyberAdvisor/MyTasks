@@ -1,0 +1,36 @@
+<h2 id="import">Import a file</h2>
+<p>Import… adds tasks from a file to what you have in the open gist. It never replaces anything.</p>
+<ol>
+  <li>Open <strong>Settings › Your data</strong>.</li>
+  <li>Under <strong>Import From Other Apps</strong>, click <strong>Import…</strong> and choose the file.</li>
+  <li>Check the preview: it says what the file holds, such as "120 tasks, 8 projects, 3 areas", and which of your areas and projects it adds to.</li>
+  <li>Click <strong>Import</strong>. One Undo takes it all back.</li>
+</ol>
+<p>It reads a CSV file in My Tasks' own format, made by hand or by the script for Things 3, and Todoist's own export files. A file, or several picked together, can be up to 5 MB. The format, a template, a sample and the Things 3 steps are on <a href="/import/">Import from other apps</a>.</p>
+<aside class="note"><strong>Note:</strong> areas, projects, headings, tags and contexts with the same name as ones you have are added to. Titles aren't read for dates or details when importing.</aside>
+
+<h2 id="todoist">Move a project from Todoist</h2>
+<ol>
+  <li>In Todoist on the web or the desktop app, open the project, click its <strong>⋯</strong> menu, and choose <strong>Import &amp; export › Export to CSV</strong>.</li>
+  <li>Untick <strong>Use relative dates</strong>, so dates are written as dates ("Nov 26") and not as "+1 day", then click <strong>Export</strong>. Do this for each project you want.</li>
+  <li>In My Tasks, open <strong>Settings › Your data</strong>, click <strong>Import…</strong> under <strong>Import From Other Apps</strong>, and choose the file, or several of them at once.</li>
+  <li>The preview says it read a Todoist export and names the project each file makes. Click <strong>Import</strong>.</li>
+  <li>Check the project against Todoist. If anything came across wrong, report it as an issue on GitHub.</li>
+</ol>
+
+<h2 id="todoist-what">What comes across from Todoist</h2>
+<ul>
+  <li>Each file becomes a project named after the file, with no area: drag it onto an area afterwards. Its description becomes its notes.</li>
+  <li>Sections become headings, and labels in a task's name ("@phone") become tags.</li>
+  <li>Priorities p1 to p3 become P1 to P3; p4, Todoist's "no priority", becomes none.</li>
+  <li>A task's description becomes its notes, and each comment is added to them with its date.</li>
+  <li>Dates, deadlines, reminders and repeats such as "every friday", "every other week" and "every! 3 days" (counted from completion). A repeat starts at its next date from today.</li>
+  <li>A sub-task becomes a task of its own, under the same heading, with "Sub-task of:" and its parent's name in its notes.</li>
+</ul>
+
+<h2 id="todoist-limits">Todoist limits</h2>
+<ul>
+  <li>English only: dates and repeats are read only from a file exported in English. A date My Tasks can't read is left off and kept as text in the task's notes ("Todoist date: …"); the preview says how many.</li>
+  <li>Times of day are dropped. A reminder My Tasks can't read, or one set as a time before the due date, is kept as text in the notes. A reminder rings only once <a href="/guide/reminders/">reminders</a> are set up.</li>
+  <li>Completed tasks, durations, assignees and section descriptions aren't brought in.</li>
+</ul>

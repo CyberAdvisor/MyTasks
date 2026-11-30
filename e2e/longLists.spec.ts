@@ -51,7 +51,7 @@ test('warns when the gist file nears 5 MB, before 4,500 tasks (v1.11.6)', async 
   await fillTo(page, 360, { notes: 'n'.repeat(10_000) });
   const warning = page.getByRole('link', { name: /^Your gist is 4\.\d MB of 5 MB\. Make room/ });
   await expect(warning).toBeVisible({ timeout: 30_000 });
-  await expect(warning).toHaveAttribute('href', 'https://mytasks.fyi/guide/#task-limit');
+  await expect(warning).toHaveAttribute('href', 'https://mytasks.fyi/guide/how-many-tasks/');
   await expect(page.getByText(/of 5,000 tasks/)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
@@ -72,7 +72,7 @@ test('warns near the limit and refuses a new task at it', async ({ browser }) =>
   await fillTo(page, 4500);
   const warning = page.getByRole('link', { name: /4,500 of 5,000 tasks\. Make room/ });
   await expect(warning).toBeVisible();
-  await expect(warning).toHaveAttribute('href', 'https://mytasks.fyi/guide/#task-limit');
+  await expect(warning).toHaveAttribute('href', 'https://mytasks.fyi/guide/how-many-tasks/');
 
   await fillTo(page, 5000);
   await expect(page.getByRole('link', { name: /5,000 of 5,000 tasks/ })).toBeVisible();

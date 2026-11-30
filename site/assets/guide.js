@@ -3,7 +3,8 @@
  * article. Nothing is fetched: the search index and the map of old links come
  * from /guide/guide-data.js, a script file made by scripts/guide.mjs.
  *
- * - On the hub, an old one-page link (/guide/#token) goes to its new page.
+ * - On the hub, and where the one-page Guide was (/guide/all/), an old link
+ *   (/guide/#token, /guide/all/#token) goes to its new page.
  * - The hub's search lists the articles holding every word typed, best first.
  * - On a phone, an article's Mac and PC steps start folded, its iPhone and
  *   iPad steps open.
@@ -11,12 +12,15 @@
 (() => {
   const data = window.MYTASKS_GUIDE;
 
-  // Old links: /guide/#token becomes /guide/token-and-passphrase/#token, on
-  // arrival and when only the # part changes.
+  // Old links: /guide/#token and /guide/all/#token become
+  // /guide/token-and-passphrase/#token, on arrival and when only the # part
+  // changes. /guide/all/ with no # part, or an unknown one, opens the hub.
   function forward() {
-    if (!data || location.pathname !== '/guide/' || location.hash.length < 2) return;
-    const to = data.forward[decodeURIComponent(location.hash.slice(1))];
+    const moved = location.pathname === '/guide/all/';
+    if (!data || (location.pathname !== '/guide/' && !moved)) return;
+    const to = location.hash.length > 1 && data.forward[decodeURIComponent(location.hash.slice(1))];
     if (to) location.replace(to);
+    else if (moved) location.replace('/guide/');
   }
   forward();
   addEventListener('hashchange', forward);

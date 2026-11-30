@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Back up and restore — My Tasks Guide</title>
+<meta name="description" content="Keep your own copy of your tasks, put it back when you need to, and archive what's long done.">
+<link rel="canonical" href="https://mytasks.fyi/guide/backup/">
+<meta property="og:site_name" content="My Tasks">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Back up and restore — My Tasks Guide">
+<meta property="og:description" content="Keep your own copy of your tasks, put it back when you need to, and archive what's long done.">
+<meta property="og:url" content="https://mytasks.fyi/guide/backup/">
+<meta property="og:image" content="https://mytasks.fyi/assets/shots/desktop-light.png">
+<meta property="og:image:alt" content="My Tasks showing Today on a Mac">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!-- Shared header: keep the same on every page (tests/website.test.ts). -->
+<header class="site"><div class="wrap">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 110 110" aria-hidden="true"><rect width="110" height="110" rx="24" fill="#0f5b52"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 51V21l15 19 15-19v30M58 21h32M74 21v30" stroke="#cfefe8" stroke-width="8.5"/><circle cx="55" cy="74" r="15" fill="#cfefe8"/><path d="M47.5 74l5.5 5.5 10-11" stroke="#0f5b52" stroke-width="5"/></g></svg>My Tasks</a>
+  <nav class="main">
+    <a href="/#features">Features</a><a href="/guide/">Guide</a><a href="/compare/">Compare</a><a href="/limitations/">Limitations</a>
+    <a class="btn" href="/app/">Open the app</a>
+  </nav>
+</div></header>
+
+<main class="guide-page wrap">
+<details class="guide-side-phone"><summary>In this section: Your data</summary>
+<p class="side-title">Your data</p>
+<ul><li><a href="/guide/syncing/">Syncing your devices</a></li><li><a href="/guide/sharing/">Sharing with someone you trust</a></li><li><a href="/guide/several-gists/">Several gists</a></li><li><a href="/guide/backup/" aria-current="page">Back up and restore</a></li><li><a href="/guide/importing/">Importing your tasks</a></li><li><a href="/guide/how-many-tasks/">How many tasks</a></li></ul>
+<p class="side-title">More</p>
+<ul><li><a href="/guide/#get-started">Get started</a></li><li><a href="/guide/#basics">The basics</a></li><li><a href="/guide/#features">Features</a></li><li><a href="/guide/troubleshooting/">Troubleshooting</a></li></ul>
+</details>
+<div class="guide-layout">
+<nav class="guide-side" aria-label="Guide">
+<p class="side-title">Your data</p>
+<ul><li><a href="/guide/syncing/">Syncing your devices</a></li><li><a href="/guide/sharing/">Sharing with someone you trust</a></li><li><a href="/guide/several-gists/">Several gists</a></li><li><a href="/guide/backup/" aria-current="page">Back up and restore</a></li><li><a href="/guide/importing/">Importing your tasks</a></li><li><a href="/guide/how-many-tasks/">How many tasks</a></li></ul>
+<p class="side-title">More</p>
+<ul><li><a href="/guide/#get-started">Get started</a></li><li><a href="/guide/#basics">The basics</a></li><li><a href="/guide/#features">Features</a></li><li><a href="/guide/troubleshooting/">Troubleshooting</a></li></ul>
+</nav>
+<article class="guide-article">
+<p class="crumbs"><a href="/guide/">Guide</a> › Your data</p>
+<h1>Back up and restore</h1>
+<p class="lede">Keep your own copy of your tasks, put it back when you need to, and archive what's long done.</p>
+<div class="toc"><strong>On this page</strong><ol><li><a href="#save">Save a backup</a></li><li><a href="#restore">Restore from a backup</a></li><li><a href="#archive">Archive old completed tasks</a></li><li><a href="#notes">Archive old daily notes</a></li></ol></div>
+<h2 id="save">Save a backup</h2>
+<p>Your gist is where every device's tasks are kept. A backup file is a separate copy that you keep yourself.</p>
+<div class="platforms">
+  <details class="platform mac" open>
+    <summary>Mac and PC</summary>
+    <ol>
+      <li>Open <strong>Settings › Your data</strong>.</li>
+      <li>Under <strong>Backup</strong>, click <strong>Save Backup</strong>. The file goes to your Downloads folder.</li>
+    </ol>
+  </details>
+  <details class="platform iphone" open>
+    <summary>iPhone and iPad</summary>
+    <ol>
+      <li>Open <strong>Settings › Your data</strong>.</li>
+      <li>Under <strong>Backup</strong>, tap <strong>Save Backup</strong>, then choose <strong>Save to Files</strong> in the share sheet.</li>
+    </ol>
+  </details>
+</div>
+<p>The file holds the open gist's tasks, projects, areas, tags, contexts, saved searches, synced settings and daily notes. Its name has the date, and the gist's name if it has one.</p>
+<aside class="note"><strong>Note:</strong> the backup file isn't encrypted. Keep it somewhere safe.</aside>
+
+<h2 id="restore">Restore from a backup</h2>
+<ol>
+  <li>Open <strong>Settings › Your data</strong>.</li>
+  <li>Under <strong>Backup</strong>, choose <strong>Restore from Backup…</strong> and pick the file.</li>
+  <li>Read the confirmation, which gives the backup's date and what it holds. Click <strong>Save Backup First</strong> if you want a copy of what you have now, then <strong>Restore</strong>.</li>
+</ol>
+<p>Restore replaces all the gist's tasks and daily notes with the file's: on this device, in your gist and, once they sync, on your other devices. Anything created since the backup is deleted. Your theme, token, passphrase and gist connection don't change.</p>
+<aside class="note"><strong>Note:</strong> Restore can't be undone, and it needs a working sync connection. A backup from another gist replaces this gist's tasks; it doesn't add to them.</aside>
+
+<h2 id="archive">Archive old completed tasks</h2>
+<p>Archive keeps your gist small by moving old completed tasks into a file.</p>
+<ol>
+  <li>Open <strong>Settings › Your data</strong>.</li>
+  <li>Under <strong>Archive</strong>, type a number of days in <strong>Archive items completed more than … days ago</strong> (90 unless you change it).</li>
+  <li>Click <strong>Archive…</strong>, check the counts, and confirm.</li>
+</ol>
+<p>The completed and canceled tasks and projects finished before then are saved to a new CSV file, then removed from My Tasks on every device. A completed project goes with its headings and tasks. If the file isn't saved, nothing is removed.</p>
+<aside class="tip"><strong>Tip:</strong> keep the archive file: <a href="/guide/importing/">Import…</a> can bring its items back.</aside>
+
+<h2 id="notes">Archive old daily notes</h2>
+<p>Daily notes are archived on their own, to a Markdown file, with <strong>Archive Notes…</strong> under <strong>Daily Notes</strong> in the same Settings page. See <a href="/guide/daily-notes/#archive">Daily notes</a>.</p>
+<div class="related"><p class="side-title">Related</p><ul><li><a href="/guide/importing/">Importing your tasks ›</a></li><li><a href="/guide/how-many-tasks/">How many tasks ›</a></li></ul></div>
+<nav class="prevnext" aria-label="Previous and next"><a rel="prev" href="/guide/several-gists/">‹ Several gists</a><a rel="next" href="/guide/importing/">Importing your tasks ›</a></nav>
+</article>
+</div>
+</main>
+
+<!-- Shared footer: keep the same on every page (tests/website.test.ts). -->
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div><h2>Product</h2><a href="/#features">Features</a><a href="/#how">How it works</a><a href="/compare/">Compare</a><a href="/roadmap/">Roadmap</a><a href="/app/">Open the app</a></div>
+    <div><h2>Help</h2><a href="/guide/">Guide</a><a href="/book/">The book</a><a href="/methods/">Ways to organize</a><a href="/import/">Import from other apps</a><a href="/#faq">Common questions</a><a href="https://www.reddit.com/r/mytasksfyi/">Community (r/mytasksfyi)</a><a href="https://github.com/CyberAdvisor/MyTasks/issues">Report an issue</a></div>
+    <div><h2>Project</h2><a href="/about/">About</a><a href="/self-hosting/">Your own copy</a><a href="https://github.com/CyberAdvisor/MyTasks">Source on GitHub</a><a href="https://ko-fi.com/Z8O623D716">Donate</a></div>
+  </div>
+  <div class="base"><a href="/limitations/">Limitations</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><span>Open source, <a href="https://github.com/CyberAdvisor/MyTasks/blob/main/LICENSE">MIT licence</a></span></div>
+</div></footer>
+<script src="/assets/guide.js"></script>
+</body>
+</html>

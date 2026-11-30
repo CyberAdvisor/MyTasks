@@ -275,51 +275,97 @@ window.MYTASKS_GUIDE = {
   },
   {
    "title": "Syncing your devices",
-   "url": "/guide/all/#two-devices",
+   "url": "/guide/syncing/",
    "section": "Your data",
-   "summary": "",
-   "headings": [],
-   "text": ""
+   "summary": "How your devices stay in step through your gist, offline or online, and what happens when two change the same task.",
+   "headings": [
+    "How syncing works",
+    "Working offline",
+    "Changing the same task on two devices",
+    "When a change is replaced",
+    "Sync settings",
+    "A device that's been away"
+   ],
+   "text": "How syncing works Each device keeps its own copy of your tasks and syncs it with your gist on GitHub: a couple of seconds after every change, when you open or come back to My Tasks, when the network returns, and every 15 minutes while it's on screen. Your tasks are encrypted with your passphrase before they leave the device. The bottom of the sidebar shows when this device last synced, such as Synced 7:40 AM . Click or tap it to sync now. (On iPhone it's at the bottom of your lists.) Tip: before you switch to another device, let this one sync: the sidebar shows Synced with the time. Working offline You can keep working with no connection. Every change is saved on the device, and the sidebar says Offline — changes saved on this device , or how many changes are waiting, such as Offline · 3 changes not synced . They sync as soon as GitHub can be reached. Until then they're only on this device. Changing the same task on two devices Changes to different tasks on different devices are all kept, and so are changes to different parts of the same task: whether it's done, its title, its notes, its dates, its priority, its context, its tags, and where it is. Projects work the same way. For example, John completes \"Buy milk\" at 9:00 while his phone is offline, and Jane adds a note to the same task at 10:00. When John's phone syncs again, the task is completed and has Jane's note, on both phones. When the same part of a task is changed on two devices before they've synced, the later change is kept, judged by each device's clock, and the earlier one is lost. A task deleted on one device and changed on another goes by whichever happened later. A day's daily note works the same way, the whole note at a time. Note: keep your devices' clocks set automatically, so \"later\" means later. When a change is replaced The device whose change was replaced shows a notice after it syncs, such as \"1 of your changes was replaced by a later change from another device\". It lists each task, project or daily note and what was replaced (completed, title, notes, dates, priority, context, tags, checklist or place), or that it was deleted on another device. Click or tap a title in the notice to open it, and redo anything you need. Click OK to close the notice. The replaced change isn't kept anywhere. There's no notice when both devices made the same change, such as both completing a task, or for a priority My Tasks set by itself. Undo can also refuse a step with \"Can't undo: changed on another device\", when another device has changed that task since. Sync settings Open Settings › Sync and gists . Under Sync you'll find: Your Gists , with Add Gist… (see Several gists ); when this device last synced and, with the calendar helper, when it last updated your gist; In your gist : how many tasks and projects are open, completed, in the Trash and deleted, and the file's size against its 5 MB; Sync Now , Change Token , Change Passphrase and Disconnect This Device ( Disconnect This Gist with more than one gist connected). Disconnect removes this device's copy, token and key, and keeps your gist on GitHub. A device that's been away A device that hasn't synced for over 170 days, such as an old iPad in a drawer, waits instead of syncing: the sidebar says Not synced since and the date, with Fix . Settings › Sync and gists explains, and offers Save Backup and then Replace With Gist , which replaces this device's tasks and daily notes with the ones in your gist. This keeps tasks deleted long ago on your other devices from coming back."
   },
   {
    "title": "Sharing with someone you trust",
-   "url": "/guide/all/#sharing",
+   "url": "/guide/sharing/",
    "section": "Your data",
-   "summary": "",
-   "headings": [],
-   "text": ""
+   "summary": "Share one set of tasks with a partner or household, and stop sharing when you need to.",
+   "headings": [
+    "Who it's for",
+    "Set it up",
+    "Working together",
+    "Stop sharing"
+   ],
+   "text": "Who it's for People who trust each other, such as a couple or a household, can share one set of tasks. You all use the same gist, token and passphrase, so everyone can see and change everything. Note: it isn't made for teams: there are no separate sign-ins, no permissions and no record of who changed what. The more people share a gist, the more likely changes collide, and one person's action, such as Empty Trash, surprises the others. Read Sharing with someone else before you start. Set it up Give each person an area of their own, such as \"Michael\" and \"Jane\", and a shared one for household tasks if you like. On each of their devices, install My Tasks, paste the same token you use, and enter your passphrase (see Add another device ). Each of you focuses on your own area: right-click it in the sidebar and choose Focus on this Area (on iPhone and iPad, open the area and tap ⋯ ). It only changes what you see: the others' tasks are still there. Working together Changes to different tasks, and to different parts of the same task, are all kept. When two of you change the same part before your devices sync, the later change wins, and only the person whose change was replaced sees the notice (see Syncing your devices ). Settings are shared , apart from the few each device keeps (see Appearance and Settings ). So are tags and contexts: renaming or deleting one changes everyone's tasks. Some actions affect everyone: Empty Trash, Delete Immediately, Archive, Archive Notes…, Restore from Backup…, Move Completed Items and Change Passphrase. Agree that only one of you runs them. There's one daily note per day for the gist: you both see and edit it. The 5,000-task limit counts everyone's tasks. If one of you runs the calendar helper on a Mac, its events show for all of you, and every task's reminder goes to that person's Apple Reminders. Stop sharing On GitHub, make a new token (see Your GitHub token and passphrase ). On each of your own devices, open Settings › Sync and gists and choose Change Token . It covers every gist on the device that used the old token. On GitHub, revoke the old token (Settings › Developer settings › Personal access tokens). The other person's devices stop syncing; they keep the tasks they already have until Disconnect This Device is used on them. In Settings › Sync and gists , choose Change Passphrase . Note: earlier versions in the gist's history stay encrypted with the old passphrase: anyone who has the gist's address and that passphrase can still open them."
   },
   {
    "title": "Several gists",
-   "url": "/guide/all/#several-gists",
+   "url": "/guide/several-gists/",
    "section": "Your data",
-   "summary": "",
-   "headings": [],
-   "text": ""
+   "summary": "Keep separate sets of tasks, such as Work and Personal, and switch between them in one click.",
+   "headings": [
+    "What a gist is",
+    "Add a gist",
+    "Switch, rename and remove",
+    "What's kept per gist",
+    "More than 5,000 tasks"
+   ],
+   "text": "What a gist is Your GitHub account can hold more than one My Tasks gist, each a separate set of tasks, such as Work and Personal. Each has its own tasks, projects, areas, tags, settings and daily notes, its own passphrase, and a name and colour. A device can connect to several of them and keeps its own copy of each. One is open at a time, and only the open one syncs. Add a gist Open Settings › Sync and gists and, under Your Gists , choose Add Gist… . It uses your current token; choose Use a different token only for a gist in another GitHub account. Pick one of your other My Tasks gists and enter its passphrase, or create a new gist and choose its passphrase. Use a different passphrase from your other gists. Give it a name (up to 24 characters, different from the device's other gists) and one of six colours. The app then opens it. To have the same gist on another device, choose Add Gist… there and pick it. Switch, rename and remove Mac and PC With more than one gist connected, a band under the sidebar's header shows the open gist's name in its colour. Click it to switch to another gist, add one, or choose Manage Gists… . iPhone and iPad The band is at the top of your lists on iPhone (in the sidebar on iPad), and each page shows the gist's name under its title. Tap the band to switch. In Settings › Sync and gists › Your Gists , Rename… changes the open gist's name and colour on all your devices, and Switch opens another. Disconnect This Gist removes only the open gist's copy from this device and opens another one; the gist itself stays on GitHub. Removing the last one returns to Setup. What's kept per gist Per gist: its tasks, settings and daily notes, sync, the focused area, Backup, Archive and Import (the file names include the gist's name), the 5,000-task limit, the 170-day rule, and calendar events and reminders. Per device, for all gists: Appearance, Task Titles, Daily Notes' switch, and the sidebar's width and whether it's hidden. Nothing works across gists: search, Today and the other lists show only the open gist, and tasks can't be moved from one gist to another. Note: the calendar helper writes your events to every gist, each with the calendars you chose for it. After adding a gist, run its setup again on your Mac (see Calendar events ). A gist's name is also in its description on GitHub, such as \"My Tasks · Work\", in plain text; its tasks stay encrypted. More than 5,000 tasks Each gist has its own 5,000-task limit, so splitting your tasks into separate gists gives you more room: for example, a gist for a large project or for an area of your life. Since nothing works across gists, split where you rarely need to see both at once."
   },
   {
    "title": "Back up and restore",
-   "url": "/guide/all/#backup",
+   "url": "/guide/backup/",
    "section": "Your data",
-   "summary": "",
-   "headings": [],
-   "text": ""
+   "summary": "Keep your own copy of your tasks, put it back when you need to, and archive what's long done.",
+   "headings": [
+    "Save a backup",
+    "Restore from a backup",
+    "Archive old completed tasks",
+    "Archive old daily notes"
+   ],
+   "text": "Save a backup Your gist is where every device's tasks are kept. A backup file is a separate copy that you keep yourself. Mac and PC Open Settings › Your data . Under Backup , click Save Backup . The file goes to your Downloads folder. iPhone and iPad Open Settings › Your data . Under Backup , tap Save Backup , then choose Save to Files in the share sheet. The file holds the open gist's tasks, projects, areas, tags, contexts, saved searches, synced settings and daily notes. Its name has the date, and the gist's name if it has one. Note: the backup file isn't encrypted. Keep it somewhere safe. Restore from a backup Open Settings › Your data . Under Backup , choose Restore from Backup… and pick the file. Read the confirmation, which gives the backup's date and what it holds. Click Save Backup First if you want a copy of what you have now, then Restore . Restore replaces all the gist's tasks and daily notes with the file's: on this device, in your gist and, once they sync, on your other devices. Anything created since the backup is deleted. Your theme, token, passphrase and gist connection don't change. Note: Restore can't be undone, and it needs a working sync connection. A backup from another gist replaces this gist's tasks; it doesn't add to them. Archive old completed tasks Archive keeps your gist small by moving old completed tasks into a file. Open Settings › Your data . Under Archive , type a number of days in Archive items completed more than … days ago (90 unless you change it). Click Archive… , check the counts, and confirm. The completed and canceled tasks and projects finished before then are saved to a new CSV file, then removed from My Tasks on every device. A completed project goes with its headings and tasks. If the file isn't saved, nothing is removed. Tip: keep the archive file: Import… can bring its items back. Archive old daily notes Daily notes are archived on their own, to a Markdown file, with Archive Notes… under Daily Notes in the same Settings page. See Daily notes ."
   },
   {
    "title": "Importing your tasks",
-   "url": "/guide/all/#todoist",
+   "url": "/guide/importing/",
    "section": "Your data",
-   "summary": "",
-   "headings": [],
-   "text": ""
+   "summary": "Bring tasks in from a CSV file, from Things 3, or straight from Todoist's own export.",
+   "headings": [
+    "Import a file",
+    "Move a project from Todoist",
+    "What comes across from Todoist",
+    "Todoist limits"
+   ],
+   "text": "Import a file Import… adds tasks from a file to what you have in the open gist. It never replaces anything. Open Settings › Your data . Under Import From Other Apps , click Import… and choose the file. Check the preview: it says what the file holds, such as \"120 tasks, 8 projects, 3 areas\", and which of your areas and projects it adds to. Click Import . One Undo takes it all back. It reads a CSV file in My Tasks' own format, made by hand or by the script for Things 3, and Todoist's own export files. A file, or several picked together, can be up to 5 MB. The format, a template, a sample and the Things 3 steps are on Import from other apps . Note: areas, projects, headings, tags and contexts with the same name as ones you have are added to. Titles aren't read for dates or details when importing. Move a project from Todoist In Todoist on the web or the desktop app, open the project, click its ⋯ menu, and choose Import & export › Export to CSV . Untick Use relative dates , so dates are written as dates (\"Nov 26\") and not as \"+1 day\", then click Export . Do this for each project you want. In My Tasks, open Settings › Your data , click Import… under Import From Other Apps , and choose the file, or several of them at once. The preview says it read a Todoist export and names the project each file makes. Click Import . Check the project against Todoist. If anything came across wrong, report it as an issue on GitHub. What comes across from Todoist Each file becomes a project named after the file, with no area: drag it onto an area afterwards. Its description becomes its notes. Sections become headings, and labels in a task's name (\"@phone\") become tags. Priorities p1 to p3 become P1 to P3; p4, Todoist's \"no priority\", becomes none. A task's description becomes its notes, and each comment is added to them with its date. Dates, deadlines, reminders and repeats such as \"every friday\", \"every other week\" and \"every! 3 days\" (counted from completion). A repeat starts at its next date from today. A sub-task becomes a task of its own, under the same heading, with \"Sub-task of:\" and its parent's name in its notes. Todoist limits English only: dates and repeats are read only from a file exported in English. A date My Tasks can't read is left off and kept as text in the task's notes (\"Todoist date: …\"); the preview says how many. Times of day are dropped. A reminder My Tasks can't read, or one set as a time before the due date, is kept as text in the notes. A reminder rings only once reminders are set up. Completed tasks, durations, assignees and section descriptions aren't brought in."
   },
   {
    "title": "How many tasks",
-   "url": "/guide/all/#task-limit",
+   "url": "/guide/how-many-tasks/",
    "section": "Your data",
-   "summary": "",
-   "headings": [],
-   "text": ""
+   "summary": "Each gist holds up to 5,000 tasks or 5 MB: see where you are, and make room.",
+   "headings": [
+    "The limits",
+    "When you're near the limit",
+    "Make room",
+    "Go past 5,000 tasks"
+   ],
+   "text": "The limits Each gist holds up to 5,000 tasks , counting completed tasks and the Trash, in a file of up to 5 MB , whichever comes first. Tasks with long notes or checklists can fill the 5 MB before 5,000 tasks. Daily notes have their own 5 MB beside the tasks'. To see where you are, open Settings › Sync and gists : In your gist counts your tasks and shows the file's size. The daily notes' size is in Settings › Your data , under Daily Notes . When you're near the limit From 4,500 tasks or 4.5 MB, the bottom of the sidebar says how near you are, with Make room , which opens this page. At 5,000 tasks, adding a task says there's no room, and keeps what you typed. Past 5 MB, the gist can't be updated: the sidebar says Sync error — too large , and your changes wait on the device until you make room. A repeating task still makes its next copy, and tasks from your other devices still arrive, even at the limit. Make room Archive old completed tasks: they're saved to a file, then removed (see Back up and restore ). Or empty the Trash, then delete completed tasks you no longer need: in Completed, select them ( Cmd A selects them all), press Delete , then empty the Trash. To keep a record first, save a backup. For the 5 MB, shorten very long notes too. For daily notes, use Archive Notes… (see Daily notes ). Note: deleted items still take a little room until they're cleared, 180 days after deletion. Go past 5,000 tasks The limit is per gist. To go past it, split your tasks into separate gists, for example one for a large project. See Several gists ."
+  },
+  {
+   "title": "Troubleshooting",
+   "url": "/guide/troubleshooting/",
+   "section": "Troubleshooting",
+   "summary": "What each message means, and what to do: sync errors, an expired token, a changed passphrase.",
+   "headings": [
+    "Sync problems",
+    "Other messages",
+    "Other problems",
+    "Still stuck?"
+   ],
+   "text": "Sync problems A sync problem shows at the bottom of the sidebar, with Fix , which opens Settings › Sync and gists , where the full message is. You see What to do Offline — changes saved on this device Nothing: your changes are kept and sync when GitHub can be reached again. Offline · 3 changes not synced The same. It counts the changes on this device that your other devices don't have yet; until they sync, they're only here. Sync error — token rejected Token not valid, or it is missing the gist scope. The token has expired or was revoked. Make a new one with only gist ticked, then use Change Token in Settings › Sync and gists (see Your GitHub token and passphrase ). Passphrase changed The passphrase was changed on another device. Click Enter it and type the new one. Sync error — too large Your tasks are too large to upload… Your changes are still on this device and your gist is unchanged. Make room (see How many tasks ), then use Sync Now . This token belongs to a different GitHub account…, or can't reach your My Tasks gist. Make the token in the GitHub account that owns your gist. If the gist was deleted, use Disconnect This Device and set it up again. Sync error — gist not found It may have been deleted on GitHub. Click Recreate Gist to make it again from the tasks on this device. Update needed — reload the app Your tasks were saved by a newer version of My Tasks. Reload the app, or close and reopen it, to update it. Not synced since … This device has been away over 170 days. See A device that's been away . GitHub busy — will retry Nothing: GitHub is limiting requests for a while, and My Tasks tries again by itself. Other messages You see What to do 1 of your changes was replaced by a later change from another device Open each task listed and redo what you need. See When a change is replaced . Can't undo: changed on another device Another device changed that task since. Make the change again by hand. This file isn't a My Tasks backup. Choose a file saved with Save Backup . Nothing was changed. Restore needs a working sync connection. Fix the problem shown in Settings › Sync and gists, or wait until you're online, then restore again. Nothing was changed. Storage is full This device has no room left for My Tasks. Free up space on it, then reload the app. Changes made before are kept. Couldn't save The change you just made hasn't happened. Click Reload and try again. If it keeps happening, report it on GitHub. Update available Click Restart to load the new version. What you're typing is saved first. Other problems A list looks different on iPhone and in Safari. The installed app and Safari keep separate copies. Use the installed app, or connect both to the same gist. No calendar events, or no Reminder field. The helper on your Mac may have stopped, or need its setup run again. See Check that it's working . A shortcut does nothing. In a browser tab, some keys belong to the browser. See Keyboard shortcuts . Printing does nothing on iPhone or iPad. The installed app can't print there. See Printing . Still stuck? Ask in r/mytasksfyi on Reddit, or report a bug on GitHub ."
   }
  ],
  "forward": {
@@ -328,19 +374,8 @@ window.MYTASKS_GUIDE = {
   "token": "/guide/token-and-passphrase/#token",
   "passphrase": "/guide/token-and-passphrase/#passphrase",
   "another-device": "/guide/another-device/",
-  "two-devices": "/guide/all/#two-devices",
-  "sharing": "/guide/all/#sharing",
-  "sharing-setup": "/guide/all/#sharing-setup",
-  "sharing-together": "/guide/all/#sharing-together",
-  "sharing-stop": "/guide/all/#sharing-stop",
-  "several-gists": "/guide/all/#several-gists",
-  "gists-add": "/guide/all/#gists-add",
-  "gists-switch": "/guide/all/#gists-switch",
-  "gists-what": "/guide/all/#gists-what",
-  "gists-size": "/guide/all/#gists-size",
-  "everyday": "/guide/all/#everyday",
+  "everyday": "/guide/adding-and-editing/",
   "daily-notes": "/guide/daily-notes/",
-  "title-words": "/guide/title-words/",
   "repeating": "/guide/repeating/",
   "repeat-setup": "/guide/repeating/#set",
   "repeat-templates": "/guide/repeating/#templates",
@@ -353,14 +388,25 @@ window.MYTASKS_GUIDE = {
   "reminders-set": "/guide/reminders/#set",
   "reminders-ring": "/guide/reminders/#ring",
   "calendar": "/guide/calendar-events/",
-  "backup": "/guide/all/#backup",
-  "archive": "/guide/all/#archive",
-  "todoist": "/guide/all/#todoist",
-  "todoist-steps": "/guide/all/#todoist-steps",
-  "todoist-what": "/guide/all/#todoist-what",
-  "todoist-limits": "/guide/all/#todoist-limits",
-  "task-limit": "/guide/all/#task-limit",
+  "title-words": "/guide/title-words/",
   "keyboard": "/guide/keyboard/",
-  "troubleshooting": "/guide/all/#troubleshooting"
+  "two-devices": "/guide/syncing/#two-devices",
+  "sharing": "/guide/sharing/",
+  "sharing-setup": "/guide/sharing/#setup",
+  "sharing-together": "/guide/sharing/#together",
+  "sharing-stop": "/guide/sharing/#stop",
+  "several-gists": "/guide/several-gists/",
+  "gists-add": "/guide/several-gists/#add",
+  "gists-switch": "/guide/several-gists/#switch",
+  "gists-what": "/guide/several-gists/#kept",
+  "gists-size": "/guide/several-gists/#room",
+  "backup": "/guide/backup/",
+  "archive": "/guide/backup/#archive",
+  "todoist": "/guide/importing/#todoist",
+  "todoist-steps": "/guide/importing/#todoist",
+  "todoist-what": "/guide/importing/#todoist-what",
+  "todoist-limits": "/guide/importing/#todoist-limits",
+  "task-limit": "/guide/how-many-tasks/",
+  "troubleshooting": "/guide/troubleshooting/"
  }
 };
