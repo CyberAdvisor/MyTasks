@@ -180,7 +180,7 @@
               Open <a href={NEW_TOKEN_URL} target="_blank" rel="noopener noreferrer">GitHub’s new token page</a> and sign in.
               It opens with the name “My Tasks” and the <b>gist</b> box ticked.
             </li>
-            <li>Choose when it expires. GitHub also removes tokens that go unused for a year.</li>
+            <li>Choose when it expires, such as a year. GitHub also removes tokens that go unused for a year.</li>
             <li>Leave only <b>gist</b> ticked, then click <b>Generate token</b>.</li>
             <li>Copy the token (it starts with <code>ghp_</code>) and paste it above.</li>
           </ol>
@@ -199,8 +199,9 @@
         </div>
         {@render errorLine()}
         <p class="note">
-          Your token stays on this device and is sent only to GitHub. A token with the gist scope can read and
-          change all your gists. The first time you connect, the app makes a secret gist and asks you to name it,
+          Your token stays on this device and is sent only to GitHub. A token with the gist scope can read,
+          change and delete all your gists, so keep it private. You don’t need to keep a copy of it: you can make
+          a new one at any time. The first time you connect, the app makes a secret gist and asks you to name it,
           and finds it again on your other devices.
         </p>
       </form>
@@ -213,8 +214,9 @@
         <label class="form-label" for="setup-confirm">Confirm passphrase</label>
         <input id="setup-confirm" class="form-field" type="password" bind:value={confirm} autocomplete="new-password" />
         <p class="note">
-          Use the same passphrase on your other devices. Each device asks for it once. If you forget it, the gist
-          can’t be read, but a connected device can set a new one in Settings.
+          Keep your passphrase in a password manager or write it down: you’ll need it on your other devices, and
+          it can’t be recovered. Each device asks for it once. If you forget it, the gist can’t be read, but a
+          connected device can set a new one in Settings.
         </p>
         <div class="actions">
           <button type="submit" class="btn-primary" disabled={busy}>Continue</button>
