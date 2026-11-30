@@ -11,6 +11,10 @@ import sitemap from '../site/sitemap.xml?raw';
 import robots from '../site/robots.txt?raw';
 import { COMMUNITY, LIMITATIONS_UPDATED, SITE_PAGES } from '../src/lib/website';
 import { version } from '../package.json';
+import guideJson from '../guide/guide.json';
+
+/** The Guide's sections and articles (guide/guide.json); a written article has a slug. */
+const guide = guideJson as unknown as { sections: { articles: { slug?: string }[] }[] };
 
 /** Every page's HTML, by path under site/ (e.g. "guide/index.html"). */
 const sources = import.meta.glob<string>('../site/**/*.html', { query: '?raw', import: 'default', eager: true });
@@ -39,26 +43,28 @@ function served(path: string): boolean {
 }
 
 describe('website pages', () => {
-  it('has the twelve pages, and the Guide\'s articles (scripts/guide.mjs)', () => {
-    expect(pages.map((p) => p.name).sort()).toEqual([
-      'about/index.html',
-      'book/index.html',
-      'compare/index.html',
+  it('has the twelve pages, plus the Guide\'s hub, full Guide and one page per written article', () => {
+    const guidePages = [
       'guide/all/index.html',
-      'guide/another-device/index.html',
-      'guide/first-ten-minutes/index.html',
-      'guide/index.html',
-      'guide/install/index.html',
-      'guide/token-and-passphrase/index.html',
-      'import/index.html',
-      'index.html',
-      'limitations/index.html',
-      'methods/index.html',
-      'privacy/index.html',
-      'roadmap/index.html',
-      'security/index.html',
-      'self-hosting/index.html',
-    ]);
+      ...guide.sections.flatMap((s) => s.articles.flatMap((a) => (a.slug ? [`guide/${a.slug}/index.html`] : []))),
+    ];
+    expect(pages.map((p) => p.name).sort()).toEqual(
+      [
+        'about/index.html',
+        'book/index.html',
+        'compare/index.html',
+        'guide/index.html',
+        'import/index.html',
+        'index.html',
+        'limitations/index.html',
+        'methods/index.html',
+        'privacy/index.html',
+        'roadmap/index.html',
+        'security/index.html',
+        'self-hosting/index.html',
+        ...guidePages,
+      ].sort(),
+    );
   });
 
   it('keeps the comparison on its own page, with My Tasks and four others, linked from Home', () => {
