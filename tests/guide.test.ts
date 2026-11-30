@@ -3,7 +3,9 @@
  * guide/: its pages in site/guide/ are up to date with their sources, every
  * article has a title and a one-line summary, the search index holds every
  * article, and every old one-page link (/guide/#token, or /guide/all/#token
- * where the one-page Guide was) forwards to an article and a section that exist. The pages' links, policy, head tags and sitemap entries
+ * where the one-page Guide was) forwards to an article and a section that exist.
+ * Every picture an article shows is in site/assets/guide/ with alt text and
+ * its size, and every picture there is shown. The pages' links, policy, head tags and sitemap entries
  * are checked with every other page in tests/website.test.ts.
  */
 import { describe, expect, it } from 'vitest';
@@ -17,6 +19,9 @@ const guide = guideJson as unknown as { sections: { articles: Article[] }[]; old
 const built = buildGuide();
 const files = import.meta.glob<string>('../site/guide/**/*', { query: '?raw', import: 'default', eager: true });
 const site = (path: string) => files[`../site/${path}`];
+/** The articles' bodies (guide/articles/<slug>.html), and the Guide's pictures (site/assets/guide/). */
+const bodies = import.meta.glob<string>('../guide/articles/*.html', { query: '?raw', import: 'default', eager: true });
+const pictures = Object.keys(import.meta.glob('../site/assets/guide/*.png')).map((p) => p.slice('../site'.length));
 
 /** The data file's object, as the page sees it. */
 function data(): { articles: { title: string; url: string; text: string }[]; forward: Record<string, string> } {
@@ -62,5 +67,19 @@ describe('the Guide', () => {
       const hash = url.split('#')[1];
       if (hash) expect(page, `${id} → ${url}`).toContain(`id="${hash}"`);
     }
+  });
+
+  it('shows only pictures that exist, each with alt text and its size, and leaves none unused', () => {
+    const shown = new Set<string>();
+    for (const [file, body] of Object.entries(bodies)) {
+      for (const [img] of body.matchAll(/<img\b[^>]*>/g)) {
+        const src = img.match(/src="([^"]+)"/)?.[1] ?? '';
+        expect(pictures, `${file}: ${src}`).toContain(src);
+        expect(img, file).toMatch(/alt="[^"]{10,}"/);
+        expect(img, file).toMatch(/width="\d+" height="\d+"/);
+        shown.add(src);
+      }
+    }
+    expect([...shown].sort()).toEqual([...pictures].sort());
   });
 });
