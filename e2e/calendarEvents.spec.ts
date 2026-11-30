@@ -132,7 +132,7 @@ test('Today and Scheduled show the events; an event opens its details; Settings 
   // Settings: when the helper wrote them; hiding them hides them in Today.
   await openSettings(page, 'calendar');
   await expect(page.getByText(/Last updated Today at .+ · 6\s+events from 2\s+calendars/)).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Set up the calendar helper' })).toHaveAttribute('href', 'https://mytasks.fyi/guide/#calendar');
+  await expect(page.getByRole('link', { name: 'Set up the calendar helper' })).toHaveAttribute('href', 'https://mytasks.fyi/guide/calendar-events/#setup');
   await page.getByRole('switch', { name: 'Show calendar events in Today and Scheduled' }).uncheck();
   await showToday(page);
   await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
@@ -168,7 +168,7 @@ test('Settings shows how to set up the helper until it writes this gist, then th
   // No calendar file: only the pointer to the helper's setup.
   await openSettings(page, 'calendar');
   await expect(page.getByText('Calendar events and reminders need the My Tasks helper on a Mac.')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'How to set it up' })).toHaveAttribute('href', 'https://mytasks.fyi/guide/#calendar');
+  await expect(page.getByRole('link', { name: 'How to set it up' })).toHaveAttribute('href', 'https://mytasks.fyi/guide/calendar-events/#setup');
   await expect(show).toHaveCount(0);
   await openSettings(page, 'sync');
   await expect(lastWrite).toHaveCount(0);

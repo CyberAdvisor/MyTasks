@@ -4,6 +4,14 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.16.7"></a>
+
+## 1.16.7 — 2026-11-30
+
+### Changed
+
+- Settings' links into the Guide open its new articles: How it reads titles (Settings › General › Task Titles) opens Typing details in a title, and the calendar helper's links (Settings › Calendar and reminders) open the setup steps in Calendar events.
+
 <a id="v1.16.6"></a>
 
 ## 1.16.6 — 2026-11-30

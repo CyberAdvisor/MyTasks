@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendar events — My Tasks Guide</title>
+<meta name="description" content="See your Mac's calendar events beside your tasks, on all your devices, with a small helper on your Mac.">
+<link rel="canonical" href="https://mytasks.fyi/guide/calendar-events/">
+<meta property="og:site_name" content="My Tasks">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Calendar events — My Tasks Guide">
+<meta property="og:description" content="See your Mac's calendar events beside your tasks, on all your devices, with a small helper on your Mac.">
+<meta property="og:url" content="https://mytasks.fyi/guide/calendar-events/">
+<meta property="og:image" content="https://mytasks.fyi/assets/shots/desktop-light.png">
+<meta property="og:image:alt" content="My Tasks showing Today on a Mac">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!-- Shared header: keep the same on every page (tests/website.test.ts). -->
+<header class="site"><div class="wrap">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 110 110" aria-hidden="true"><rect width="110" height="110" rx="24" fill="#0f5b52"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 51V21l15 19 15-19v30M58 21h32M74 21v30" stroke="#cfefe8" stroke-width="8.5"/><circle cx="55" cy="74" r="15" fill="#cfefe8"/><path d="M47.5 74l5.5 5.5 10-11" stroke="#0f5b52" stroke-width="5"/></g></svg>My Tasks</a>
+  <nav class="main">
+    <a href="/#features">Features</a><a href="/guide/">Guide</a><a href="/compare/">Compare</a><a href="/limitations/">Limitations</a>
+    <a class="btn" href="/app/">Open the app</a>
+  </nav>
+</div></header>
+
+<main class="guide-page wrap">
+<details class="guide-side-phone"><summary>In this section: Features</summary>
+<p class="side-title">Features</p>
+<ul><li><a href="/guide/daily-notes/">Daily notes</a></li><li><a href="/guide/repeating/">Repeating tasks and projects</a></li><li><a href="/guide/reminders/">Reminders</a></li><li><a href="/guide/calendar-events/" aria-current="page">Calendar events</a></li><li><a href="/guide/title-words/">Typing details in a title</a></li><li><a href="/guide/keyboard/">Keyboard shortcuts</a></li><li><a href="/guide/printing/">Printing</a></li><li><a href="/guide/appearance-and-settings/">Appearance and Settings</a></li></ul>
+<p class="side-title">More</p>
+<ul><li><a href="/guide/#get-started">Get started</a></li><li><a href="/guide/#basics">The basics</a></li><li><a href="/guide/#your-data">Your data</a></li><li><a href="/guide/all/#troubleshooting">Troubleshooting</a></li></ul>
+</details>
+<div class="guide-layout">
+<nav class="guide-side" aria-label="Guide">
+<p class="side-title">Features</p>
+<ul><li><a href="/guide/daily-notes/">Daily notes</a></li><li><a href="/guide/repeating/">Repeating tasks and projects</a></li><li><a href="/guide/reminders/">Reminders</a></li><li><a href="/guide/calendar-events/" aria-current="page">Calendar events</a></li><li><a href="/guide/title-words/">Typing details in a title</a></li><li><a href="/guide/keyboard/">Keyboard shortcuts</a></li><li><a href="/guide/printing/">Printing</a></li><li><a href="/guide/appearance-and-settings/">Appearance and Settings</a></li></ul>
+<p class="side-title">More</p>
+<ul><li><a href="/guide/#get-started">Get started</a></li><li><a href="/guide/#basics">The basics</a></li><li><a href="/guide/#your-data">Your data</a></li><li><a href="/guide/all/#troubleshooting">Troubleshooting</a></li></ul>
+</nav>
+<article class="guide-article">
+<p class="crumbs"><a href="/guide/">Guide</a> › Features</p>
+<h1>Calendar events</h1>
+<p class="lede">See your Mac's calendar events beside your tasks, on all your devices, with a small helper on your Mac.</p>
+<div class="toc"><strong>On this page</strong><ol><li><a href="#what">What you'll see</a></li><li><a href="#setup">Set up the helper</a></li><li><a href="#check">Check that it's working</a></li><li><a href="#show">Show or hide events</a></li><li><a href="#again">When to run setup again</a></li></ol></div>
+<h2 id="what">What you'll see</h2>
+<p>My Tasks can show the events from your Mac's calendars beside your tasks, on all your devices. A small helper on your Mac reads the calendars you choose and puts the events in your gist, encrypted with your passphrase like your tasks.</p>
+<ul>
+  <li><strong>In Today,</strong> under the title: each of today's events on one line, with its time or a bar in its calendar's colour.</li>
+  <li><strong>In Scheduled,</strong> above each of the next seven days' tasks, then by day for the rest of this month and each month after it. A repeating event is listed once, with how many times it occurs.</li>
+  <li><strong>In a later day's view,</strong> opened from the sidebar's calendar when <a href="/guide/daily-notes/">daily notes</a> are on.</li>
+</ul>
+<p>Events are read-only. Click or tap one to see its time, place, link, attendees and notes.</p>
+<aside class="note"><strong>Note:</strong> the helper runs only on a Mac, and without it no events show. Google and Outlook calendars you've added to the Mac's Calendar app come through like any other. The same helper adds your tasks' <a href="/guide/reminders/">reminders</a> to Apple Reminders.</aside>
+
+<h2 id="setup">Set up the helper</h2>
+<p>You need your Mac, the GitHub token and passphrase you use for My Tasks, and about ten minutes.</p>
+<ol>
+  <li>Open <strong>Terminal</strong> (in Applications › Utilities).</li>
+  <li>Paste these three lines and press <kbd>Return</kbd>. They make a folder for the helper in your home folder, download its two files there (read <a href="https://github.com/CyberAdvisor/MyTasks/blob/main/helper/calendar_sync.py">calendar_sync.py</a> and <a href="https://github.com/CyberAdvisor/MyTasks/blob/main/helper/reminders.py">reminders.py</a> on GitHub), and install the one package it needs for the encryption, for your user only (no admin rights needed).
+    <pre><code>mkdir -p ~/MyTasksHelper &amp;&amp; cd ~/MyTasksHelper
+curl -fsSLO https://raw.githubusercontent.com/CyberAdvisor/MyTasks/main/helper/calendar_sync.py -O https://raw.githubusercontent.com/CyberAdvisor/MyTasks/main/helper/reminders.py
+python3 -m pip install --user cryptography</code></pre>
+    If your Mac offers to install the command line developer tools, install them (they include Python) and paste the lines again.</li>
+  <li>Run the setup:
+    <pre><code>python3 calendar_sync.py setup</code></pre>
+    Answer its questions, in this order:
+    <ul>
+      <li>your token;</li>
+      <li>the passphrase of each of your gists, asked for by the gist's name (<kbd>Return</kbd> skips one; a passphrase you've already typed is tried on the next gists first);</li>
+      <li>the calendars to show in each gist (<kbd>Return</kbd> for all, or 0 for none);</li>
+      <li>how many months ahead besides this one, for all gists (1 to 6; <kbd>Return</kbd> for 4);</li>
+      <li>the Reminders list for your tasks' reminders: a number for one of your lists, <kbd>Return</kbd> for a list named My Tasks (made if you don't have one), or 0 to leave reminders off.</li>
+    </ul>
+    If macOS asks whether Terminal may access your calendars or your reminders, click <strong>Allow</strong>. Your token and passphrases are kept in your Mac's Keychain. At the end, setup prints a start line: copy it.</li>
+  <li>Open <strong>Shortcuts</strong>, create a new shortcut named <strong>My Tasks Calendar</strong>, add the <strong>Run Shell Script</strong> action, and paste the start line into it. The line ends in <code>--every 15</code>: the helper reads your calendars every 15 minutes (5 to 60) and writes only when something changed.</li>
+  <li>Run the shortcut. The first time, macOS asks whether Shortcuts may access your calendars and, with a Reminders list chosen, your reminders: click <strong>Allow</strong> each time. The helper then keeps running in the background.</li>
+</ol>
+<aside class="tip"><strong>Tip:</strong> so the helper starts again after your Mac restarts, add an automation in Shortcuts: <strong>Automation › Time of Day</strong>, daily, running My Tasks Calendar. Running it while the helper is already running just replaces it. The same three lines also update a helper you already have.</aside>
+
+<h2 id="check">Check that it's working</h2>
+<p>Within a few minutes the events appear: allow up to the helper's interval after setup, plus the app's next sync.</p>
+<ul>
+  <li><strong>Settings › Calendar and reminders</strong>, under <strong>Calendar Events</strong>, says when the helper last wrote the events. Until it first writes to a gist, it says only "Calendar events and reminders need the My Tasks helper on a Mac."</li>
+  <li><strong>Settings › Sync and gists</strong> shows <strong>Calendar helper last updated</strong> beside the last sync. The helper writes only when something changed, so on a quiet calendar that time can be days old while it's running.</li>
+  <li>On the Mac, in Terminal, <code>cd ~/MyTasksHelper &amp;&amp; python3 calendar_sync.py status</code> says whether it's running and when it last wrote. <code>python3 calendar_sync.py stop</code> stops it.</li>
+</ul>
+
+<h2 id="show">Show or hide events</h2>
+<ol>
+  <li>Open <strong>Settings › Calendar and reminders</strong>.</li>
+  <li>Under <strong>Calendar Events</strong>, turn <strong>Show calendar events in Today and Scheduled</strong> off or on.</li>
+</ol>
+<p>The switch is for the open gist, and the same on all your devices. To change which calendars a gist shows, run the helper's setup again.</p>
+
+<h2 id="again">When to run setup again</h2>
+<p>Run <code>python3 calendar_sync.py setup</code> again, in the helper's folder, if you change a gist's passphrase in My Tasks, add a gist, or want different calendars or a different Reminders list. Until you do, the helper doesn't write to a gist whose passphrase changed, and that gist's Settings › Calendar and reminders says so; your other gists keep getting events.</p>
+<div class="related"><p class="side-title">Related</p><ul><li><a href="/guide/reminders/">Reminders ›</a></li><li><a href="/guide/daily-notes/">Daily notes ›</a></li></ul></div>
+<nav class="prevnext" aria-label="Previous and next"><a rel="prev" href="/guide/reminders/">‹ Reminders</a><a rel="next" href="/guide/title-words/">Typing details in a title ›</a></nav>
+</article>
+</div>
+</main>
+
+<!-- Shared footer: keep the same on every page (tests/website.test.ts). -->
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div><h2>Product</h2><a href="/#features">Features</a><a href="/#how">How it works</a><a href="/compare/">Compare</a><a href="/roadmap/">Roadmap</a><a href="/app/">Open the app</a></div>
+    <div><h2>Help</h2><a href="/guide/">Guide</a><a href="/book/">The book</a><a href="/methods/">Ways to organize</a><a href="/import/">Import from other apps</a><a href="/#faq">Common questions</a><a href="https://www.reddit.com/r/mytasksfyi/">Community (r/mytasksfyi)</a><a href="https://github.com/CyberAdvisor/MyTasks/issues">Report an issue</a></div>
+    <div><h2>Project</h2><a href="/about/">About</a><a href="/self-hosting/">Your own copy</a><a href="https://github.com/CyberAdvisor/MyTasks">Source on GitHub</a><a href="https://ko-fi.com/Z8O623D716">Donate</a></div>
+  </div>
+  <div class="base"><a href="/limitations/">Limitations</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><span>Open source, <a href="https://github.com/CyberAdvisor/MyTasks/blob/main/LICENSE">MIT licence</a></span></div>
+</div></footer>
+<script src="/assets/guide.js"></script>
+</body>
+</html>

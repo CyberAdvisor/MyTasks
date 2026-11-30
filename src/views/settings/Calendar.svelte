@@ -22,7 +22,7 @@
   {#if helper === 'none'}
     <p class="help">
       Calendar events and reminders need the My Tasks helper on a Mac.
-      <SiteLink page="guide" hash="calendar">How to set it up</SiteLink>
+      <SiteLink page="guideCalendar" hash="setup">How to set it up</SiteLink>
     </p>
   {:else if helper === 'setup'}
     <p class="sync-problem" role="alert">
@@ -65,7 +65,7 @@
     {/if}
     <p class="help">
       Events come from the calendars on your Mac, through the calendar helper, encrypted in your gist like your tasks.
-      They are read-only here. <SiteLink page="guide" hash="calendar">Set up the calendar helper</SiteLink>
+      They are read-only here. <SiteLink page="guideCalendar" hash="setup">Set up the calendar helper</SiteLink>
     </p>
   {/if}
 </section>

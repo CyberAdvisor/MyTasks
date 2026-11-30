@@ -19,6 +19,8 @@ async function readTitlesSwitch(page: Page, on: boolean): Promise<void> {
   await page.getByRole('link', { name: 'Settings' }).click();
   const toggle = page.getByRole('switch', { name: 'Read dates and details from task titles' });
   await expect(toggle).toBeChecked({ checked: !on });
+  // Its help links to the Guide's own article on it.
+  await expect(page.getByRole('link', { name: 'How it reads titles' })).toHaveAttribute('href', 'https://mytasks.fyi/guide/title-words/');
   await toggle.setChecked(on);
 }
 
