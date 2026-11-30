@@ -22,7 +22,8 @@
     "perf": "playwright test -c perf/perf.config.ts",
     "screenshots": "playwright test -c playwright.screenshots.config.ts e2e/screenshots.shoot.ts",
     "screenshots:book": "playwright test -c playwright.screenshots.config.ts e2e/book.shoot.ts",
-    "book:pdf": "node scripts/book-pdf.mjs"
+    "book:pdf": "node scripts/book-pdf.mjs",
+    "guide": "node scripts/guide.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.7",

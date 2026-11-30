@@ -66,7 +66,9 @@ src/
                 component per Settings category, FR-25.1)
 site/           The website at the root of mytasks.fyi (plain HTML and CSS), copied
                 around the app by the build; site/sw.js retires the old root service worker
-scripts/        serve.mjs, the server behind npm run preview
+guide/          The Guide's sources: guide.json (sections and articles, in order) and
+                articles/<slug>.html (each article's body); npm run guide builds them
+scripts/        serve.mjs, the server behind npm run preview; guide.mjs, the Guide's builder
 helper/         Scripts for the user's Mac, standard Python 3: things_export.py (Things 3 to
                 the import CSV) and calendar_sync.py (calendar events to calendar.json in
                 each gist; needs the cryptography package), with reminders.py beside it
@@ -169,6 +171,8 @@ My Tasks is served as static files from Cloudflare (since 2026-11-16; before tha
 The domain is where each device keeps its data (the browser's storage belongs to the site's address, not its path), so it must never change. The app moved from the root to `/app/` in 0.5.0 on the same domain, so every device kept its data. Two files keep earlier installs working:
 
 - `site/sitemap.xml` lists every website page and `site/robots.txt` names it, keeping search engines out of `/app/`. Every page has a canonical link to its mytasks.fyi address and share tags (Open Graph and a Twitter card, with the Home page's Mac screenshot). A new page goes into the sitemap and gets the same tags; `tests/website.test.ts` checks both.
+- **The Guide** (`/guide/`) is made from its sources in `guide/` by `scripts/guide.mjs` (`npm run guide`), which writes plain HTML into `site/guide/`: the hub (search, the Get started band, a card per section), one page per article (`/guide/<slug>/`, with the shared header and footer taken from `site/index.html`, a side list of the section's articles, On this page, Related, and Previous and Next), and `guide-data.js`, the search index and the map forwarding old one-page links (`/guide/#token`) to their new pages, read by `site/assets/guide.js` (a script file: the website's policy allows no connections). The pages are committed and deployed as they are; `tests/guide.test.ts` fails when they're out of date with their sources, and checks every article's summary, the search index and every old link's forwarding. An article not written yet is listed with `"pending"` and links to its section of the one-page Guide, kept at `/guide/all/` until every article is written. An article's body uses `<h2 id>` for its sections (On this page is made from them), `<details class="platform mac" open>` and `<details class="platform iphone" open>` for steps that differ by device (on a phone, iPhone first and the Mac steps folded), and `<aside class="tip">` and `<aside class="note">` for Tip and Note boxes. A new article goes into `site/sitemap.xml`.
+- **The Guide matches the app, on every change:** every pull request that changes what a user sees or does (a feature, a setting, a label, a menu item, a key, a message, a limit, a default) is checked against the Guide, and the Guide is updated in the same pull request. Search the Guide for every word the change touches (the feature's name, its Settings path and switch label, its keys, its messages), check each step, Settings path and switch label against the code, and fix whatever the change has made wrong anywhere in the Guide. The pull request's description has a Guide line naming the pages changed, or saying "no change" and why.
 - `site/sw.js` replaces the old root service worker: it deletes that worker's caches (not the app's), unregisters it and reloads open pages.
 - `site/assets/site.js`, on the home page, forwards old links (`mytasks.fyi/#/today`) to the app, and sends an app installed before the move, which still starts at the root, straight to `/app/`.
 
