@@ -49,7 +49,7 @@
 <div class="sync" role="status">
   {#if room}
     <a
-      href={notesFix ? hrefFor({ kind: 'settings', section: 'notes' }) : `${siteUrl('guide')}#task-limit`}
+      href={notesFix ? hrefFor({ kind: 'settings', section: 'notes' }) : siteUrl('guideTaskLimit')}
       target={notesFix ? undefined : '_blank'}
       rel={notesFix ? undefined : 'noopener'}
       class="message limit"

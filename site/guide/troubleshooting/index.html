@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting — My Tasks Guide</title>
+<meta name="description" content="What each message means, and what to do: sync errors, an expired token, a changed passphrase.">
+<link rel="canonical" href="https://mytasks.fyi/guide/troubleshooting/">
+<meta property="og:site_name" content="My Tasks">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Troubleshooting — My Tasks Guide">
+<meta property="og:description" content="What each message means, and what to do: sync errors, an expired token, a changed passphrase.">
+<meta property="og:url" content="https://mytasks.fyi/guide/troubleshooting/">
+<meta property="og:image" content="https://mytasks.fyi/assets/shots/desktop-light.png">
+<meta property="og:image:alt" content="My Tasks showing Today on a Mac">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!-- Shared header: keep the same on every page (tests/website.test.ts). -->
+<header class="site"><div class="wrap">
+  <a class="brand" href="/"><svg width="30" height="30" viewBox="0 0 110 110" aria-hidden="true"><rect width="110" height="110" rx="24" fill="#0f5b52"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M20 51V21l15 19 15-19v30M58 21h32M74 21v30" stroke="#cfefe8" stroke-width="8.5"/><circle cx="55" cy="74" r="15" fill="#cfefe8"/><path d="M47.5 74l5.5 5.5 10-11" stroke="#0f5b52" stroke-width="5"/></g></svg>My Tasks</a>
+  <nav class="main">
+    <a href="/#features">Features</a><a href="/guide/">Guide</a><a href="/compare/">Compare</a><a href="/limitations/">Limitations</a>
+    <a class="btn" href="/app/">Open the app</a>
+  </nav>
+</div></header>
+
+<main class="guide-page wrap">
+<details class="guide-side-phone"><summary>In this section: Troubleshooting</summary>
+<p class="side-title">Troubleshooting</p>
+<ul><li><a href="/guide/troubleshooting/" aria-current="page">Troubleshooting</a></li></ul>
+<p class="side-title">More</p>
+<ul><li><a href="/guide/#get-started">Get started</a></li><li><a href="/guide/#basics">The basics</a></li><li><a href="/guide/#features">Features</a></li><li><a href="/guide/#your-data">Your data</a></li></ul>
+</details>
+<div class="guide-layout">
+<nav class="guide-side" aria-label="Guide">
+<p class="side-title">Troubleshooting</p>
+<ul><li><a href="/guide/troubleshooting/" aria-current="page">Troubleshooting</a></li></ul>
+<p class="side-title">More</p>
+<ul><li><a href="/guide/#get-started">Get started</a></li><li><a href="/guide/#basics">The basics</a></li><li><a href="/guide/#features">Features</a></li><li><a href="/guide/#your-data">Your data</a></li></ul>
+</nav>
+<article class="guide-article">
+<p class="crumbs"><a href="/guide/">Guide</a> › Troubleshooting</p>
+<h1>Troubleshooting</h1>
+<p class="lede">What each message means, and what to do: sync errors, an expired token, a changed passphrase.</p>
+<div class="toc"><strong>On this page</strong><ol><li><a href="#sync">Sync problems</a></li><li><a href="#app">Other messages</a></li><li><a href="#other">Other problems</a></li><li><a href="#help">Still stuck?</a></li></ol></div>
+<h2 id="sync">Sync problems</h2>
+<p>A sync problem shows at the bottom of the sidebar, with <strong>Fix</strong>, which opens <strong>Settings › Sync and gists</strong>, where the full message is.</p>
+<div class="table-scroll"><table>
+  <thead><tr><th>You see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>Offline — changes saved on this device</td><td>Nothing: your changes are kept and sync when GitHub can be reached again.</td></tr>
+    <tr><td>Offline · 3 changes not synced</td><td>The same. It counts the changes on this device that your other devices don't have yet; until they sync, they're only here.</td></tr>
+    <tr><td>Sync error — token rejected<br>Token not valid, or it is missing the gist scope.</td><td>The token has expired or was revoked. Make a new one with only <strong>gist</strong> ticked, then use <strong>Change Token</strong> in Settings › Sync and gists (see <a href="/guide/token-and-passphrase/#token">Your GitHub token and passphrase</a>).</td></tr>
+    <tr><td>Passphrase changed</td><td>The passphrase was changed on another device. Click <strong>Enter it</strong> and type the new one.</td></tr>
+    <tr><td>Sync error — too large<br>Your tasks are too large to upload…</td><td>Your changes are still on this device and your gist is unchanged. Make room (see <a href="/guide/how-many-tasks/#room">How many tasks</a>), then use <strong>Sync Now</strong>.</td></tr>
+    <tr><td>This token belongs to a different GitHub account…, or can't reach your My Tasks gist.</td><td>Make the token in the GitHub account that owns your gist. If the gist was deleted, use <strong>Disconnect This Device</strong> and set it up again.</td></tr>
+    <tr><td>Sync error — gist not found</td><td>It may have been deleted on GitHub. Click <strong>Recreate Gist</strong> to make it again from the tasks on this device.</td></tr>
+    <tr><td>Update needed — reload the app<br>Your tasks were saved by a newer version of My Tasks.</td><td>Reload the app, or close and reopen it, to update it.</td></tr>
+    <tr><td>Not synced since …</td><td>This device has been away over 170 days. See <a href="/guide/syncing/#away">A device that's been away</a>.</td></tr>
+    <tr><td>GitHub busy — will retry</td><td>Nothing: GitHub is limiting requests for a while, and My Tasks tries again by itself.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="app">Other messages</h2>
+<div class="table-scroll"><table>
+  <thead><tr><th>You see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>1 of your changes was replaced by a later change from another device</td><td>Open each task listed and redo what you need. See <a href="/guide/syncing/#notice">When a change is replaced</a>.</td></tr>
+    <tr><td>Can't undo: changed on another device</td><td>Another device changed that task since. Make the change again by hand.</td></tr>
+    <tr><td>This file isn't a My Tasks backup.</td><td>Choose a file saved with <strong>Save Backup</strong>. Nothing was changed.</td></tr>
+    <tr><td>Restore needs a working sync connection.</td><td>Fix the problem shown in Settings › Sync and gists, or wait until you're online, then restore again. Nothing was changed.</td></tr>
+    <tr><td>Storage is full</td><td>This device has no room left for My Tasks. Free up space on it, then reload the app. Changes made before are kept.</td></tr>
+    <tr><td>Couldn't save</td><td>The change you just made hasn't happened. Click <strong>Reload</strong> and try again. If it keeps happening, report it on GitHub.</td></tr>
+    <tr><td>Update available</td><td>Click <strong>Restart</strong> to load the new version. What you're typing is saved first.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="other">Other problems</h2>
+<ul>
+  <li><strong>A list looks different on iPhone and in Safari.</strong> The installed app and Safari keep separate copies. Use the installed app, or connect both to the same gist.</li>
+  <li><strong>No calendar events, or no Reminder field.</strong> The helper on your Mac may have stopped, or need its setup run again. See <a href="/guide/calendar-events/#check">Check that it's working</a>.</li>
+  <li><strong>A shortcut does nothing.</strong> In a browser tab, some keys belong to the browser. See <a href="/guide/keyboard/">Keyboard shortcuts</a>.</li>
+  <li><strong>Printing does nothing on iPhone or iPad.</strong> The installed app can't print there. See <a href="/guide/printing/#iphone">Printing</a>.</li>
+</ul>
+
+<h2 id="help">Still stuck?</h2>
+<p>Ask in <a href="https://www.reddit.com/r/mytasksfyi/">r/mytasksfyi</a> on Reddit, or <a href="https://github.com/CyberAdvisor/MyTasks/issues">report a bug on GitHub</a>.</p>
+<div class="related"><p class="side-title">Related</p><ul><li><a href="/guide/syncing/">Syncing your devices ›</a></li><li><a href="/guide/token-and-passphrase/">Your GitHub token and passphrase ›</a></li></ul></div>
+<nav class="prevnext" aria-label="Previous and next"><a rel="prev" href="/guide/how-many-tasks/">‹ How many tasks</a></nav>
+</article>
+</div>
+</main>
+
+<!-- Shared footer: keep the same on every page (tests/website.test.ts). -->
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div><h2>Product</h2><a href="/#features">Features</a><a href="/#how">How it works</a><a href="/compare/">Compare</a><a href="/roadmap/">Roadmap</a><a href="/app/">Open the app</a></div>
+    <div><h2>Help</h2><a href="/guide/">Guide</a><a href="/book/">The book</a><a href="/methods/">Ways to organize</a><a href="/import/">Import from other apps</a><a href="/#faq">Common questions</a><a href="https://www.reddit.com/r/mytasksfyi/">Community (r/mytasksfyi)</a><a href="https://github.com/CyberAdvisor/MyTasks/issues">Report an issue</a></div>
+    <div><h2>Project</h2><a href="/about/">About</a><a href="/self-hosting/">Your own copy</a><a href="https://github.com/CyberAdvisor/MyTasks">Source on GitHub</a><a href="https://ko-fi.com/Z8O623D716">Donate</a></div>
+  </div>
+  <div class="base"><a href="/limitations/">Limitations</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><span>Open source, <a href="https://github.com/CyberAdvisor/MyTasks/blob/main/LICENSE">MIT licence</a></span></div>
+</div></footer>
+<script src="/assets/guide.js"></script>
+</body>
+</html>

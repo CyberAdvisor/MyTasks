@@ -13,8 +13,8 @@ import { COMMUNITY, LIMITATIONS_UPDATED, SITE_PAGES } from '../src/lib/website';
 import { version } from '../package.json';
 import guideJson from '../guide/guide.json';
 
-/** The Guide's sections and articles (guide/guide.json); a written article has a slug. */
-const guide = guideJson as unknown as { sections: { articles: { slug?: string }[] }[] };
+/** The Guide's sections and articles (guide/guide.json), each article with its slug. */
+const guide = guideJson as unknown as { sections: { articles: { slug: string }[] }[] };
 
 /** Every page's HTML, by path under site/ (e.g. "guide/index.html"). */
 const sources = import.meta.glob<string>('../site/**/*.html', { query: '?raw', import: 'default', eager: true });
@@ -43,10 +43,10 @@ function served(path: string): boolean {
 }
 
 describe('website pages', () => {
-  it('has the twelve pages, plus the Guide\'s hub, full Guide and one page per written article', () => {
+  it('has the twelve pages, plus the Guide\'s hub, one page per article, and where the full Guide was', () => {
     const guidePages = [
       'guide/all/index.html',
-      ...guide.sections.flatMap((s) => s.articles.flatMap((a) => (a.slug ? [`guide/${a.slug}/index.html`] : []))),
+      ...guide.sections.flatMap((s) => s.articles.map((a) => `guide/${a.slug}/index.html`)),
     ];
     expect(pages.map((p) => p.name).sort()).toEqual(
       [
@@ -79,7 +79,7 @@ describe('website pages', () => {
     const page = (name: string) => sources[`../site/${name}`];
     expect(block(page('index.html'), 'id="help"', '</section>')).toContain(`href="${COMMUNITY}"`);
     expect(block(page('index.html'), '<footer class="site">', '</footer>')).toContain(`href="${COMMUNITY}"`);
-    expect(block(page('guide/all/index.html'), 'id="troubleshooting"', '</main>')).toContain(`href="${COMMUNITY}"`);
+    expect(block(page('guide/troubleshooting/index.html'), 'id="help"', '</main>')).toContain(`href="${COMMUNITY}"`);
     expect(block(page('limitations/index.html'), 'id="no-warranty"', '</div>')).toContain(`href="${COMMUNITY}"`);
   });
 

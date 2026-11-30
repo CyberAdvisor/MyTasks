@@ -5,14 +5,16 @@
  * site/guide/, which is committed and deployed as it is:
  *
  * - site/guide/index.html, the hub: search, the Get started band, a card per
- *   section, and the links to the full Guide, Ways to organize and the book;
+ *   section, and the links to Troubleshooting, Ways to organize and the book;
  * - site/guide/<slug>/index.html, one page per article, with the shared
  *   header and footer (taken from site/index.html), a side list of the
  *   section's articles, On this page, Related, and Previous and Next;
  * - site/guide/guide-data.js, the search index and the map that forwards old
  *   one-page links (/guide/#token) to their new pages, read by
  *   site/assets/guide.js. A script file, not a fetch: the website's policy
- *   allows no connections.
+ *   allows no connections;
+ * - site/guide/all/index.html, where the one-page Guide was: a short page
+ *   whose old links (/guide/all/#sharing) guide.js forwards the same way.
  *
  * Run `npm run guide` after changing a source. tests/guide.test.ts fails when
  * site/guide/ is out of date with them (`buildGuide()` is the same function).
@@ -58,11 +60,9 @@ function load(root) {
   const read = (path) => readFileSync(join(root, path), 'utf8');
   const guide = JSON.parse(read('guide/guide.json'));
   const home = read('site/index.html');
-  const old = read('site/guide/all/index.html');
   const sections = guide.sections.map((section) => ({
     ...section,
     articles: section.articles.map((a) => {
-      if (a.pending) return { ...a, url: `/guide/all/#${a.pending}` };
       const body = read(`guide/articles/${a.slug}.html`).trim();
       return { ...a, url: `/guide/${a.slug}/`, body, headings: headings(body) };
     }),
@@ -72,7 +72,7 @@ function load(root) {
     csp: home.match(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/)[0],
     header: block(home, '<!-- Shared header', '</header>'),
     footer: block(home, '<!-- Shared footer', '</footer>'),
-    oldIds: [...old.matchAll(/<h[23] id="([^"]+)"/g)].map((m) => m[1]),
+    oldIds: guide.oldIds,
   };
 }
 
@@ -121,16 +121,22 @@ function item(a, current) {
     : `<li><a href="${a.url}">${esc(a.title)}</a></li>`;
 }
 
+/** The Troubleshooting article, linked from the hub and every side list. */
+function troubleshooting(site) {
+  return site.sections.find((s) => s.id === 'troubleshooting').articles[0];
+}
+
 /** The side list: the section's articles, then the other sections on the hub. */
 function sideList(site, section, article) {
   const others = site.sections
-    .filter((s) => s !== section)
+    .filter((s) => s !== section && s.card !== false)
     .map((s) => `<li><a href="/guide/#${s.id}">${esc(s.name)}</a></li>`)
     .join('');
+  const trouble = section.id === 'troubleshooting' ? '' : `<li><a href="${troubleshooting(site).url}">Troubleshooting</a></li>`;
   return `<p class="side-title">${esc(section.name)}</p>
 <ul>${section.articles.map((a) => item(a, article)).join('')}</ul>
 <p class="side-title">More</p>
-<ul>${others}<li><a href="/guide/all/#troubleshooting">Troubleshooting</a></li></ul>`;
+<ul>${others}${trouble}</ul>`;
 }
 
 /** One article's page. */
@@ -171,6 +177,7 @@ function hubPage(site) {
   const [start, ...rest] = site.sections;
   const steps = start.articles.map((a) => `<li><a href="${a.url}">${esc(a.title)}</a></li>`).join('');
   const cards = rest
+    .filter((s) => s.card !== false)
     .map(
       (s) => `<section class="card" id="${s.id}">
 <h2>${esc(s.name)}</h2>
@@ -202,8 +209,7 @@ function hubPage(site) {
 ${cards}
 </div>
 <div class="cards more">
-<section class="card plain"><h2>The full Guide</h2><p>Everything on one page, while it moves into short articles.</p><a href="/guide/all/">Open the full Guide ›</a></section>
-<section class="card plain"><h2>Troubleshooting</h2><p>Sync errors, an expired token, a forgotten passphrase.</p><a href="/guide/all/#troubleshooting">Fix a problem ›</a></section>
+<section class="card plain"><h2>Troubleshooting</h2><p>${esc(troubleshooting(site).summary)}</p><a href="${troubleshooting(site).url}">Fix a problem ›</a></section>
 <section class="card plain"><h2>Ways to organize</h2><p>GTD, PARA and the Eisenhower matrix in My Tasks.</p><a href="/methods/">Read the ideas ›</a></section>
 <section class="card plain"><h2>The book</h2><p>My Tasks, Your Way: a friendly tour, free.</p><a href="/book/">Read the book ›</a></section>
 </div>
@@ -221,11 +227,10 @@ function dataScript(site) {
       section: s.name,
       summary: a.summary ?? '',
       headings: (a.headings ?? []).map((h) => h.text),
-      text: a.body ? plain(a.body) : '',
+      text: plain(a.body),
     })),
   );
   const forward = {};
-  for (const id of site.oldIds) forward[id] = `/guide/all/#${id}`;
   for (const a of site.sections.flatMap((s) => s.articles)) {
     for (const [old, id] of Object.entries(a.replaces ?? {})) forward[old] = a.url + (id ? `#${id}` : '');
   }
@@ -234,11 +239,30 @@ window.MYTASKS_GUIDE = ${JSON.stringify({ articles, forward }, null, 1)};
 `;
 }
 
+/** Where the one-page Guide was, /guide/all/: its old links go to the articles. */
+function movedPage(site) {
+  return `${head(site, {
+    title: 'The full Guide has moved — My Tasks',
+    description: 'The one-page Guide is now a set of short articles. Old links to its sections open the article that replaced them.',
+    path: '/guide/all/',
+  })}
+<main class="guide-hub wrap">
+<h1>The full Guide has moved</h1>
+<p class="lede">The one-page Guide is now a set of short articles, one for each task. A link to one of its sections opens the article that replaced it.</p>
+<p><a href="/guide/">Open the Guide ›</a></p>
+</main>
+${foot(site, ['/guide/guide-data.js', '/assets/guide.js'])}`;
+}
+
 /** Every file the Guide's sources make, by path under site/. */
 export function buildGuide(root = ROOT) {
   const site = load(root);
-  const files = new Map([['guide/index.html', hubPage(site)], ['guide/guide-data.js', dataScript(site)]]);
-  const written = site.sections.flatMap((s) => s.articles.filter((a) => a.slug).map((a) => ({ section: s, article: a })));
+  const files = new Map([
+    ['guide/index.html', hubPage(site)],
+    ['guide/guide-data.js', dataScript(site)],
+    ['guide/all/index.html', movedPage(site)],
+  ]);
+  const written = site.sections.flatMap((s) => s.articles.map((a) => ({ section: s, article: a })));
   written.forEach(({ section, article }, i) => {
     const prev = written[i - 1]?.article;
     const next = written[i + 1]?.article;
