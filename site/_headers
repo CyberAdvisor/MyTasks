@@ -15,6 +15,11 @@
 # Always check for a newer copy, so a deploy shows at once.
 /assets/site.css
   Cache-Control: no-cache
+# The Guide's search index and script change with every new article.
+/assets/guide.js
+  Cache-Control: no-cache
+/guide/guide-data.js
+  Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache
 /app/sw.js
