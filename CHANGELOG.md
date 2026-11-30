@@ -4,6 +4,15 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.16.6"></a>
+
+## 1.16.6 — 2026-11-30
+
+### Changed
+
+- Opening a task with a double-click or Return puts the cursor at the end of its title, ready to edit, with a mouse or trackpad. On iPhone and iPad nothing is focused, so the keyboard doesn't appear every time a task opens.
+- Setup says what to keep: your passphrase, in a password manager or written down, since it can't be recovered and every new device needs it. You don't need to keep a copy of the token, which can read, change and delete all your gists: you can make a new one at any time. Its suggested expiry is now a year.
+
 <a id="v1.16.5"></a>
 
 ## 1.16.5 — 2026-11-29

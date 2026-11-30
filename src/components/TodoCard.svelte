@@ -178,12 +178,18 @@
     void applyTaskTitle(task.id, r).then(() => ui.noteTitleRead(task.id, messageFor(r)));
   }
 
-  // Focus the title of a new (empty) to-do so the user can type at once, and
-  // put in any keys typed since New To-Do (FR-1.1). Once, when the card
-  // opens: a later save (a start date chosen before the title is saved)
-  // mustn't pull focus back to the title.
+  // Focus the title once, when the card opens: a later save (a start date
+  // chosen before the title is saved) mustn't pull focus back to it.
+  // A new (empty) to-do takes any keys typed since New To-Do (FR-1.1). An
+  // existing one gets the cursor at the end of its title, with a mouse only:
+  // on a touch screen focusing it would raise the keyboard on every open.
   $effect(() => {
-    if (untrack(() => todo.title)) return;
+    if (untrack(() => todo.title)) {
+      if (matchMedia(TOUCH_QUERY).matches) return;
+      titleInput.focus();
+      titleInput.setSelectionRange(titleInput.value.length, titleInput.value.length);
+      return;
+    }
     titleInput.focus();
     const typed = ui.takeTypeAhead();
     if (!typed) return;
