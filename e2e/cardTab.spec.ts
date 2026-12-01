@@ -2,7 +2,9 @@
  * Task entry: in an open card, Tab goes title, notes, then the field buttons
  * in the bar's fixed order (Start Date, Deadline, Priority, Tags, Checklist,
  * Context; Reminder too while reminders are on), and back to the title, in
- * WebKit (Safari) too. Tab only moves: Space or Down opens a field's picker.
+ * WebKit (Safari) too. Tab opens each field's picker as it reaches it, as in
+ * Things, and Tab inside a picker moves on to the next; Space or Down opens
+ * one too.
  * After a choice made with Return, focus is back on that field's button at
  * once, the card stays open and the task stays where it was until the card
  * closes. New Task and the + buttons open the same card; one closed with
@@ -38,16 +40,16 @@ async function tabs(page: Page, n: number, key = 'Tab'): Promise<string[]> {
 /** The stops from the title: the bar's slots, in their fixed order. */
 const CARD_STOPS = [
   'Notes',
-  'Start Date: Start Date',
-  'Deadline: Deadline',
-  'Priority: Priority',
-  'Tags: Tags',
+  'Start Date: Type a date',
+  'Deadline: Type a date',
+  'Priority: None',
+  'Tags: Find or create a tag',
   'Add checklist',
-  'Context: Context',
+  'Context: Manage Contexts…', // no contexts yet, so no None
   'Title',
 ];
 
-test('Tab moves through the fixed slots without opening them; a choice puts focus straight back', async ({ context, page }) => {
+test('Tab opens each field in the fixed slot order; a choice puts focus straight back', async ({ context, page }) => {
   await fakeGitHub(context);
   const errors = watchErrors(page);
   await connect(page);
@@ -57,21 +59,26 @@ test('Tab moves through the fixed slots without opening them; a choice puts focu
   const card = page.getByRole('group', { name: 'Edit task' });
   const panels = page.locator('[data-popover-panel]');
 
-  // The stops, none opening, then round; Shift+Tab goes back.
+  // The stops, each picker opening as Tab reaches it and closing as Tab
+  // leaves it, then round; Shift+Tab goes back the same way.
   await page.getByText('Book flights', { exact: true }).dblclick();
   await page.getByLabel('Title', { exact: true }).focus();
   expect(await tabs(page, 8)).toEqual(CARD_STOPS);
   await expect(panels).toHaveCount(0);
-  expect(await tabs(page, 1, 'Shift+Tab')).toEqual(['Context: Context']);
-  // Space opens a picker, and so does Down.
+  expect(await tabs(page, 1, 'Shift+Tab')).toEqual(['Context: Manage Contexts…']);
+  await expect(panels).toHaveCount(1);
   expect(await tabs(page, 1, 'Shift+Tab')).toEqual(['Add checklist']);
-  expect(await tabs(page, 1, 'Shift+Tab')).toEqual(['Tags: Tags']);
-  await page.keyboard.press('Space');
-  await expect.poll(() => focused(page)).toBe('Tags: Find or create a tag');
+  await expect(panels).toHaveCount(0);
+  expect(await tabs(page, 1, 'Shift+Tab')).toEqual(['Tags: Find or create a tag']);
+  // Escape closes the picker with focus back on its field; Space opens it
+  // again, and so does Down.
   await page.keyboard.press('Escape');
   await expect(panels).toHaveCount(0);
   await expect.poll(() => focused(page)).toBe('Tags: Tags');
-  expect(await tabs(page, 1, 'Shift+Tab')).toEqual(['Priority: Priority']);
+  await page.keyboard.press('Space');
+  await expect.poll(() => focused(page)).toBe('Tags: Find or create a tag');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => focused(page)).toBe('Tags: Tags');
   await page.keyboard.press('ArrowDown');
   await expect(panels).toHaveCount(1);
   await page.keyboard.press('Escape');
@@ -100,9 +107,7 @@ test('Tab moves through the fixed slots without opening them; a choice puts focu
   await page.keyboard.type('Pack bags');
   // The new card's title has focus before Tab (slower machines take a moment).
   await expect(card.getByLabel('Title', { exact: true })).toBeFocused();
-  expect(await tabs(page, 2)).toEqual(['Notes', 'Start Date: Start Date']);
-  await page.keyboard.press('Space');
-  await expect.poll(() => focused(page)).toBe('Start Date: Type a date');
+  expect(await tabs(page, 2)).toEqual(['Notes', 'Start Date: Type a date']);
   await page.keyboard.type('tom');
   await page.keyboard.press('Enter');
   // Focus is back on the Start Date slot at once, never on the page, and the
@@ -110,7 +115,10 @@ test('Tab moves through the fixed slots without opening them; a choice puts focu
   expect(await focused(page)).toMatch(/^Start Date: (Start Date|Tomorrow)$/);
   await expect.poll(() => focused(page)).toBe('Start Date: Tomorrow');
   await expect(card).toBeVisible();
-  expect(await tabs(page, 1)).toEqual(['Deadline: Deadline']);
+  expect(await tabs(page, 1)).toEqual(['Deadline: Type a date']);
+  // Escape closes the picker first, then the card.
+  await page.keyboard.press('Escape');
+  await expect.poll(() => focused(page)).toBe('Deadline: Deadline');
   await page.keyboard.press('Escape');
   await expect(card).toHaveCount(0);
   // Closed in the Inbox, it stays there under the bar.
