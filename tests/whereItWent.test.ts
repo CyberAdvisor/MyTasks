@@ -9,7 +9,7 @@ import { db } from '../src/lib/db/database';
 import * as repo from '../src/lib/db/repo';
 import { clearUndo, onTodosChanged, tx, undo } from '../src/lib/db/history';
 import { addDays, today } from '../src/lib/model/dates';
-import { addedTo, combineWhere, shownIn, whereItWent } from '../src/lib/model/whereItWent';
+import { combineWhere, shownIn, whereItWent } from '../src/lib/model/whereItWent';
 import * as bulk from '../src/lib/bulk';
 import { projectIndex } from '../src/lib/model/lists';
 import type { Route } from '../src/lib/state/route';
@@ -58,32 +58,26 @@ describe('whereItWent', () => {
   });
 });
 
-describe('addedTo and shownIn', () => {
-  it('names where a new task went, and whether the view on screen lists it', async () => {
+describe('shownIn', () => {
+  it('says whether the view on screen lists a task', async () => {
     const ref = today();
     const projectId = await repo.createProject({ title: 'Vacation' });
     const shown = async (id: string, r: Route) => shownIn(await get(id), r, ref, projectIndex(await db.projects.toArray()));
     const inbox: Route = { kind: 'list', list: 'inbox' };
 
     const plain = await repo.createTodo({ title: 'a' });
-    expect(await shown(plain, inbox)).toBe(true); // no message
+    expect(await shown(plain, inbox)).toBe(true);
     expect(await shown(plain, { kind: 'list', list: 'today' })).toBe(false);
-    expect(addedTo(await get(plain), ref).message).toBe('Added to Inbox');
 
     const todayOne = await repo.createTodo({ title: 'b', startDate: ref, start: 'unscheduled' });
     expect(await shown(todayOne, inbox)).toBe(false);
-    expect(addedTo(await get(todayOne), ref)).toEqual({ message: 'Added to Today', where: { kind: 'list', list: 'today' } });
 
-    // A project and a date: the date's list (choice A).
+    // A project and a date: shown in the date's list and on the project's page.
     const both = await repo.createTodo({ title: 'c', projectId, startDate: ref });
-    expect(addedTo(await get(both), ref, 'Vacation').message).toBe('Added to Today');
+    expect(await shown(both, { kind: 'list', list: 'today' })).toBe(true);
     const inProject = await repo.createTodo({ title: 'd', projectId });
-    expect(addedTo(await get(inProject), ref, 'Vacation')).toEqual({
-      message: 'Added to Vacation',
-      where: { kind: 'project', id: projectId },
-    });
     expect(await shown(inProject, { kind: 'project', id: projectId })).toBe(true);
-    // Search and filters always get the message (choice B).
+    // Search and filters don't list it.
     expect(await shown(plain, { kind: 'search', query: 'a', tagIds: [] })).toBe(false);
   });
 });

@@ -60,16 +60,6 @@ export function combineWhere(went: WhereItWent[]): { message: string; where?: Ro
 }
 
 /**
- * The message for a task just added from the new-task box, naming where it
- * went; `title` is its project's or area's name, if any. The caller shows it
- * only when the view on screen doesn't list the task (`shownIn`).
- */
-export function addedTo(todo: Todo, ref: LocalDate, title = ''): WhereItWent {
-  const d = destination(todo, ref, title);
-  return { message: `Added to ${d.name}`, where: d.where };
-}
-
-/**
  * Does the view on screen list this task? Each built-in list by its own
  * rule; a project's or area's page by the task's project or area. Search,
  * saved searches, filters, Home and Settings count as not listing it, since

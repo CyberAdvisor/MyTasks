@@ -27,12 +27,6 @@ export function keyAtEnd(keys: readonly string[]): string {
   return generateKeyBetween(last, null);
 }
 
-/** Key that places a new item before every existing key. */
-export function keyAtStart(keys: readonly string[]): string {
-  const first = keys.length ? [...keys].sort(compareKeys)[0] : null;
-  return generateKeyBetween(null, first);
-}
-
 /** Key between two neighbours; either may be null for the ends. */
 export function keyBetween(before: string | null, after: string | null): string {
   return generateKeyBetween(before, after);

@@ -65,9 +65,9 @@ export function templateReminder(r: string | null): ReminderTime | null {
 }
 
 /**
- * The reminder a new task keeps (FR-3.8, FR-8.1): in a repeating project's
- * template, the time only; elsewhere a date and time, so a time only (from a
- * draft first placed in a template) is dropped, having no day to ring on.
+ * The reminder a new task keeps (FR-3.8): in a repeating project's
+ * template, the time only; elsewhere a date and time, so a time only is
+ * dropped, having no day to ring on.
  */
 export function newTaskReminder(r: string | null, inTemplate: boolean): string | null {
   if (inTemplate) return templateReminder(r);
