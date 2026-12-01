@@ -11,7 +11,7 @@ import { clearUndo, forgetRecord, tx } from './history';
 import { bury } from './bury';
 import { nowIso, uuidv7 } from '../model/ids';
 import { localDay, today } from '../model/dates';
-import { copyReminderOf, newTaskReminder, templateReminder } from '../model/reminder';
+import { copyReminderOf, templateReminder } from '../model/reminder';
 import { bySortKey, keyAtEnd, keyBetween, placementKeys } from '../model/order';
 import { datedOutOfDeferred, deadlineWhen, inToday } from '../model/lists';
 import { nextToRelease, othersToReset, projectOrder, releaseChanges, returnChanges, sequentialRule } from '../model/sequential';
@@ -868,15 +868,6 @@ export interface NewTodo extends TodoPlacement {
   start?: TodoStart;
   startDate?: LocalDate | null;
   deferred?: boolean;
-  /** Other fields set as the task is created, in the same transaction (the tests set up tasks this way). */
-  notes?: string;
-  deadline?: LocalDate | null;
-  reminder?: string | null;
-  tagIds?: ID[];
-  /** A priority the user chose; `null` means they chose None. Omit for no choice. */
-  priority?: Priority | null;
-  contextId?: ID | null;
-  checklist?: { title: string; completed: boolean }[];
 }
 
 /** How many tasks this device holds toward the limit: every one not deleted (model/limits.ts). */
@@ -908,7 +899,7 @@ export async function createTodo(opts: NewTodo = {}): Promise<ID> {
     const todo: Todo = {
       ...base(keyAtEnd(keys)),
       title: opts.title ?? '',
-      notes: opts.notes ?? '',
+      notes: '',
       status: 'open',
       start: normalizeStart({
         start: opts.deferred ? 'deferred' : (opts.start ?? 'inbox'),
@@ -918,13 +909,13 @@ export async function createTodo(opts: NewTodo = {}): Promise<ID> {
       }),
       startDate,
       todaySortKey: null,
-      deadline: opts.deadline ?? null,
-      reminder: newTaskReminder(opts.reminder ?? null, !!project?.repeat),
-      priority: opts.priority ?? null,
-      prioritySource: opts.priority === undefined ? null : 'user',
+      deadline: null,
+      reminder: null,
+      priority: null,
+      prioritySource: null,
       priorityBeforeAuto: null,
-      tagIds: opts.tagIds ?? [],
-      contextId: opts.contextId ?? null,
+      tagIds: [],
+      contextId: null,
       areaId,
       projectId: project ? projectId : null,
       headingId,
@@ -937,12 +928,6 @@ export async function createTodo(opts: NewTodo = {}): Promise<ID> {
       repeatOf: null,
     };
     await db.todos.add(todo);
-    let key: string | null = null;
-    for (const c of opts.checklist ?? []) {
-      key = keyBetween(key, null);
-      const item: ChecklistItem = { ...base(key), todoId: todo.id, title: c.title, completed: c.completed };
-      await db.checklistItems.add(item);
-    }
     await applyAutoRules(todo.id);
     return todo.id;
   });

@@ -6,6 +6,7 @@ import { clearUndo, undo } from '../src/lib/db/history';
 import { formatTimestamp, today } from '../src/lib/model/dates';
 import { completeChoices, completeChoicesFor, repeatSubmenuItems, selectModeMenuItems, severalMenuItems, todoMenuItems, type TodoMenuItem } from '../src/lib/model/todoMenu';
 import type { Todo } from '../src/lib/model/types';
+import { makeTodo } from './helpers';
 
 beforeEach(async () => {
   await db.delete();
@@ -107,7 +108,7 @@ describe('menu actions', () => {
   });
 
   it('Delete Immediately removes the task and its checklist, and is not an undo step', async () => {
-    const id = await repo.createTodo({ title: 'x', checklist: [{ title: 'a', completed: false }] });
+    const id = await makeTodo({ title: 'x', checklist: [{ title: 'a', completed: false }] });
     await repo.setTodoTrashed(id, true);
     await repo.deleteTodoForever(id);
     expect((await db.todos.get(id))?.deletedAt).not.toBeNull();

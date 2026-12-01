@@ -6,7 +6,7 @@ import { db } from '../src/lib/db/database';
 import * as repo from '../src/lib/db/repo';
 import { activeTag, effectiveTagIds, filterByTag, nextTagFilter, splitLines, tagPills, tagTree, tagsInUse } from '../src/lib/model/tags';
 import { tagShortcut } from '../src/lib/shortcuts';
-import { project, snap, snapshotOf, todo } from './helpers';
+import { project, snap, snapshotOf, todo, makeTodo } from './helpers';
 
 describe('tag and checklist helpers', () => {
   it('inherits tags from project and area for filtering', () => {
@@ -122,7 +122,7 @@ describe('tag operations', () => {
     await repo.setTagShortcut(errand, null);
     expect((await db.tags.get(errand))!.shortcut).toBeNull();
 
-    const t = await repo.createTodo({ title: 'x', tagIds: [hardware, other] });
+    const t = await makeTodo({ title: 'x', tagIds: [hardware, other] });
     await repo.deleteTag(errand);
     expect((await snap()).tags.map((x) => x.id)).toEqual([other]);
     expect((await db.todos.get(t))!.tagIds).toEqual([other]);

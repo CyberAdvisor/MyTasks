@@ -1,6 +1,6 @@
 <!--
-  Checklist editor (FR-7.1, FR-7.2), used by the task card; `ops` writes
-  the items to the stored checklist.
+  Checklist editor (FR-7.1, FR-7.2), used by the task card; changes are
+  written straight to the stored checklist of task `todoId`.
   Keys in an item: Enter adds the next item; Backspace in an empty item
   deletes it (erasing an item's text is the way to delete it: there is no
   delete button, so a stray tap can't); Cmd/Ctrl+Up/Down or Alt+Up/Down
@@ -21,7 +21,8 @@
   import { splitLines } from '../lib/model/tags';
   import { sinkDone } from '../lib/model/lists';
   import { settings } from '../lib/state/live';
-  import { droppedOrder, type ChecklistOps, type ChecklistRow } from '../lib/state/checklist.svelte';
+  import { droppedOrder, type ChecklistRow } from '../lib/state/checklist.svelte';
+  import * as repo from '../lib/db/repo';
   import { dragItem, dropZone, type DropZone } from '../lib/drag/drag';
   import type { ID } from '../lib/model/types';
   import { hasLink, parseLinks } from '../lib/model/markdown';
@@ -29,13 +30,13 @@
 
   let {
     items,
-    ops,
+    todoId,
     focusId = $bindable(null),
   }: {
     /** The checklist in order. */
     items: ChecklistRow[];
-    /** Where changes are written. */
-    ops: ChecklistOps;
+    /** The task whose checklist this is; changes are written to it. */
+    todoId: ID;
     /** Item to focus once it renders. */
     focusId?: ID | null;
   } = $props();
@@ -56,7 +57,7 @@
       save(id);
       const done = new Map(items.map((c) => [c.id, c.completed]));
       const together = $settings.sinkChecked ? (x: ID) => done.get(x) === done.get(id) : undefined;
-      return ops.place(id, droppedOrder([...done.keys()], order, id, together));
+      return repo.placeChecklistItem(id, droppedOrder([...done.keys()], order, id, together));
     },
   };
   /**
@@ -121,7 +122,7 @@
     const item = items.find((c) => c.id === id);
     if (title === undefined || !item) return;
     if (title === item.title) delete drafts[id];
-    else void ops.update(id, { title });
+    else void repo.updateChecklistItem(id, { title });
   }
 
   function onInput(id: ID, value: string) {
@@ -137,11 +138,11 @@
     if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) {
       e.preventDefault();
       save(item.id);
-      [focusId] = await ops.add([''], item.id);
+      [focusId] = await repo.addChecklistItems(todoId, [''], item.id);
     } else if (e.key === 'Backspace' && titleOf(item) === '') {
       e.preventDefault();
       const prev = shown[index - 1];
-      await ops.remove(item.id);
+      await repo.deleteChecklistItem(item.id);
       if (prev) focusId = prev.id;
     } else if ((e.altKey || e.metaKey || e.ctrlKey) && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
       e.preventDefault();
@@ -149,7 +150,7 @@
       e.stopPropagation();
       save(item.id);
       moved = item.id;
-      await ops.move(item.id, e.key === 'ArrowUp' ? 'up' : 'down');
+      await repo.moveChecklistItem(item.id, e.key === 'ArrowUp' ? 'up' : 'down');
     }
   }
 
@@ -164,14 +165,14 @@
       save(item.id);
       rest = lines.slice(1);
     }
-    const ids = await ops.add(rest, item.id);
+    const ids = await repo.addChecklistItems(todoId, rest, item.id);
     focusId = ids[ids.length - 1];
   }
 
   // Save anything still typed, and drop empty items, when the editor closes.
   onDestroy(() => {
     for (const id of timers.keys()) save(id);
-    for (const item of items) if (!titleOf(item).trim()) void ops.remove(item.id);
+    for (const item of items) if (!titleOf(item).trim()) void repo.deleteChecklistItem(item.id);
   });
   // Leaving the app saves typed items at once (review C7).
   $effect(() =>
@@ -191,7 +192,7 @@
           role="checkbox"
           aria-checked={item.completed}
           aria-label={`Check ${titleOf(item) || 'item'}`}
-          onclick={() => ops.update(item.id, { completed: !item.completed })}
+          onclick={() => repo.updateChecklistItem(item.id, { completed: !item.completed })}
         >
           {#if item.completed}<Icon name="check" size={10} color="#fff" />{/if}
         </button>

@@ -20,6 +20,7 @@ import { PASSPHRASE_TIP } from '../src/lib/sync/messages';
 import { SYNCED_SETTINGS, SYNCED_TABLES, isPayload, type Payload } from '../src/lib/sync/payload';
 import { isValidRecord, isValidSetting } from '../src/lib/sync/validate';
 import { FakeGitHub } from './fakeGitHub';
+import { makeTodo } from './helpers';
 
 let gh: FakeGitHub;
 
@@ -43,14 +44,14 @@ async function fullList(): Promise<Payload> {
   const context = await repo.createContext('Phone');
   const project = await repo.createProject({ title: 'Move', notes: 'n', areaId: area, deadline: '2026-12-01', tagIds: [tag] });
   const heading = await repo.createHeading(project, 'Packing');
-  const t = await repo.createTodo({ title: 'Boxes', projectId: project, headingId: heading, notes: 'big ones', tagIds: [tag] });
+  const t = await makeTodo({ title: 'Boxes', projectId: project, headingId: heading, notes: 'big ones', tagIds: [tag] });
   await repo.setWhen(t, { kind: 'today' });
   await repo.setDeadline(t, '2026-11-20');
   await repo.setPriority(t, 3);
   await repo.setContext(t, context);
   await repo.addChecklistItems(t, ['tape', 'marker']);
   // A repeating task (FR-4.1): its template with every rule field set, and the copy it makes.
-  const r = await repo.createTodo({ title: 'Water plants', projectId: project, priority: 2 });
+  const r = await makeTodo({ title: 'Water plants', projectId: project, priority: 2 });
   await repo.addChecklistItems(r, ['fern']);
   await repo.setRepeat(
     r,

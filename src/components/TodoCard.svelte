@@ -36,7 +36,6 @@
   import { formatRelative } from '../lib/model/dates';
   import { remindersOn } from '../lib/calendar/calendar';
   import { checklistFor } from '../lib/model/tags';
-  import { storedChecklist } from '../lib/state/checklist.svelte';
   import * as repo from '../lib/db/repo';
   import TitleHighlights from './TitleHighlights.svelte';
   import TitleHint from './TitleHint.svelte';
@@ -152,7 +151,6 @@
   let noun = $derived(link?.kind === 'area' ? 'Area' : 'Project');
   let linkOpen = $state(false);
   let checklistItems = $derived(checklistFor(todo.id, $snapshot));
-  let checklistOps = $derived(storedChecklist(todo.id));
 
   /** Persist pending text edits now. */
   function flush() {
@@ -303,7 +301,7 @@
   }
 
   async function addChecklist() {
-    [checklistFocus] = await checklistOps.add([''], null);
+    [checklistFocus] = await repo.addChecklistItems(todo.id, ['']);
   }
 
   /**
@@ -388,7 +386,7 @@
     />
   </div>
 
-  <Checklist items={checklistItems} ops={checklistOps} bind:focusId={checklistFocus} />
+  <Checklist items={checklistItems} todoId={todo.id} bind:focusId={checklistFocus} />
 
   <FieldBar
     fields={{

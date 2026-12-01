@@ -1,10 +1,8 @@
 /**
- * Checklist storage behind the Checklist component (FR-7.1, FR-7.2).
- *
- * The Checklist component edits a stored task's checklist in its card,
- * through `ChecklistOps`.
+ * Checklist helpers for the Checklist component (FR-7.1, FR-7.2): the row
+ * it shows and the stored order after a drag. The component writes changes
+ * to the stored checklist through the repo.
  */
-import * as repo from '../db/repo';
 import type { ID } from '../model/types';
 
 /** The fields of a checklist item the component shows. */
@@ -12,17 +10,6 @@ export interface ChecklistRow {
   id: ID;
   title: string;
   completed: boolean;
-}
-
-/** What the Checklist component can do to a checklist. */
-export interface ChecklistOps {
-  /** Add items after `afterId` (or at the end when null); returns the new ids. */
-  add(titles: string[], afterId: ID | null): Promise<ID[]>;
-  update(id: ID, changes: Partial<Pick<ChecklistRow, 'title' | 'completed'>>): Promise<void>;
-  remove(id: ID): Promise<void>;
-  move(id: ID, direction: 'up' | 'down'): Promise<void>;
-  /** Put item `id` where `order` (every item's id, in stored order) says. */
-  place(id: ID, order: ID[]): Promise<void>;
 }
 
 /**
@@ -48,15 +35,4 @@ export function droppedOrder(
   else if (after !== undefined) rest.splice(rest.indexOf(after), 0, id);
   else return [...stored];
   return rest;
-}
-
-/** Operations on a stored to-do's checklist, written straight to the database. */
-export function storedChecklist(todoId: ID): ChecklistOps {
-  return {
-    add: (titles, afterId) => repo.addChecklistItems(todoId, titles, afterId),
-    update: (id, changes) => repo.updateChecklistItem(id, changes),
-    remove: (id) => repo.deleteChecklistItem(id),
-    move: (id, direction) => repo.moveChecklistItem(id, direction),
-    place: (id, order) => repo.placeChecklistItem(id, order),
-  };
 }

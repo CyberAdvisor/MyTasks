@@ -23,7 +23,7 @@ import {
 } from '../src/lib/model/lists';
 import { readSettings } from '../src/lib/model/settings';
 import { quickFind } from '../src/lib/model/search';
-import { snap, todo } from './helpers';
+import { snap, todo, makeTodo } from './helpers';
 
 beforeEach(async () => {
   await db.delete();
@@ -105,7 +105,7 @@ describe('settings', () => {
 
 describe('completed items wait in their list (FR-12.2)', () => {
   it('Daily: a completed task stays in Today, struck through, and out of the counts', async () => {
-    const id = await repo.createTodo({ title: 'x', startDate: today(), deadline: today() });
+    const id = await makeTodo({ title: 'x', startDate: today(), deadline: today() });
     await repo.createTodo({ title: 'y', startDate: today() });
     await repo.setTodoStatus(id, 'completed');
     const s = await snap();
