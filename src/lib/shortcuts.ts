@@ -302,7 +302,7 @@ export function formatKeys(keys: string, mac: boolean): string {
  * resolver above.
  */
 export const EDITING_KEYS: { label: string; keys: string[] }[] = [
-  { label: 'Next or previous field (Tab only moves)', keys: ['Tab', 'Shift+Tab'] },
+  { label: 'Next or previous field (opens its picker)', keys: ['Tab', 'Shift+Tab'] },
   { label: "Open a field's picker", keys: ['Space', 'Down'] },
   { label: 'Choose in a picker', keys: ['Enter'] },
   { label: 'Close a picker', keys: ['Escape'] },

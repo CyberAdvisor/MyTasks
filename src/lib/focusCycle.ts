@@ -4,11 +4,12 @@
  * Priority, Tags, Reminder when shown, Checklist, Context), and back to the
  * title. Shift+Tab goes backwards.
  *
- * Tab only moves: a field's picker opens with Space, Down or a click
- * (FieldBar), and Return on a closed field button closes the card. Inside an
- * open picker, Tab or Shift+Tab moves on from its button, and the picker
- * closes as focus leaves it. Move, ⋯, the complete checkbox and the project
- * link aren't stops. The card moves focus itself because Safari on the Mac
+ * Reaching a field opens its picker, focused on its typing field, filter or
+ * current choice (Popover.svelte), as in Things; Space, Down or a click also
+ * opens it (FieldBar). Inside an open picker, Tab or Shift+Tab closes it and
+ * opens the next field's; a choice puts focus back on the field's button,
+ * where Return closes the card. Move, ⋯, the complete checkbox and the
+ * project link aren't stops. The card moves focus itself because Safari on the Mac
  * sends Tab only to text fields.
  */
 
@@ -53,4 +54,7 @@ export function cycleTab(e: KeyboardEvent, container: HTMLElement): void {
   const by = e.shiftKey ? -1 : 1;
   const next = stops[i === -1 ? (by > 0 ? 0 : stops.length - 1) : (i + by + stops.length) % stops.length];
   next.focus();
+  // A field's picker opens as soon as Tab reaches it.
+  const nextWrap = next.closest<HTMLElement>('[data-popover]');
+  if (nextWrap && !nextWrap.querySelector('[data-popover-panel]')) next.click();
 }

@@ -4,6 +4,14 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.17.1"></a>
+
+## 1.17.1 — 2026-12-01
+
+### Changed
+
+- Tab opens each of a task's details as it reaches it again: from the title, Tab goes to the notes, then opens Start Date, Deadline, Priority, Tags, Reminder (once reminders are on), Checklist and Context in turn, and Tab inside one moves on to the next. Space or Down still opens a detail, and after a choice focus is straight back on it, so Return saves and closes.
+
 <a id="v1.17.0"></a>
 
 ## 1.17.0 — 2026-12-01

@@ -91,14 +91,12 @@ test('a new task\'s card has the Reminder slot once the helper writes reminders'
   await synced(page);
 
   // Tab reaches its Reminder slot after Tags (Notes, Start Date, Deadline, Priority, Tags, Reminder)
-  // and Space opens the picker; the choice shows in the slot, saved with the task.
+  // and opens the picker; the choice shows in the slot, saved with the task.
   await newTask.click();
   await page.keyboard.type('Water the plants');
   // The new card's title has focus before Tab (slower machines take a moment).
   await expect(quick.getByLabel('Title', { exact: true })).toBeFocused();
   for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
-  await expect(quick.getByRole('button', { name: 'Reminder', exact: true })).toBeFocused();
-  await page.keyboard.press('Space');
   await expect(page.getByLabel('Type a date and time')).toBeFocused();
   await page.getByLabel('Type a date and time').fill('tomorrow 9am');
   // The field's heading stays above it once something is typed.

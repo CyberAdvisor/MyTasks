@@ -17,7 +17,8 @@
   - `between`: drawn above the bar (the card's repeat line).
   - `trailing`: drawn at the bar's right end (the card's Move and ⋯).
   - `onfinish`: Return on a closed field button finishes (the card closes);
-    Space, Down or a click opens its picker. Tab only moves (focusCycle.ts).
+    Space, Down or a click opens its picker, as does Tab reaching it
+    (focusCycle.ts).
   The open states are bindable, so a keyboard command can open a picker.
 -->
 <script lang="ts">
