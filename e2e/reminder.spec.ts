@@ -4,7 +4,7 @@
  * (FR-21.10); then a reminder is set from the
  * task menu by typing, shows on the row and as the card's chip, is cleared
  * from the chip, and is set again with the keyboard command and a preset.
- * Quick Entry has the field too, saved with the new task (FR-8.1).
+ * A new task's card has the field too (FR-1.1).
  * A reminder ticked in Reminders completes its task, with Undo (FR-21.11).
  */
 import { expect, test, type Page } from '@playwright/test';
@@ -69,19 +69,20 @@ test('A reminder is set, shown, cleared and set again once the helper writes rem
   expect(errors).toEqual([]);
 });
 
-test('Quick Entry sets a reminder once the helper writes reminders, saved with the new task', async ({ context, page }) => {
+test('a new task\'s card has the Reminder slot once the helper writes reminders', async ({ context, page }) => {
   const gh = await fakeGitHub(context);
   const errors = watchErrors(page);
   await connect(page);
   await openList(page, 'Unscheduled');
-  const quick = page.getByRole('dialog', { name: 'Quick Entry' });
+  const quick = page.getByRole('group', { name: 'Edit task' });
   const newTask = page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'New Task' });
 
-  // Without the helper's mark, Quick Entry has no Reminder field.
+  // Without the helper's mark, the card has no Reminder slot.
   await newTask.click();
   await expect(quick.getByRole('button', { name: 'Deadline' })).toBeVisible();
   await expect(quick.getByRole('button', { name: 'Reminder' })).toHaveCount(0);
-  await quick.getByRole('button', { name: 'Cancel' }).click();
+  await page.keyboard.press('Escape');
+  await expect(quick).toHaveCount(0);
 
   await synced(page);
   const today = toLocalDate(new Date());
@@ -89,21 +90,23 @@ test('Quick Entry sets a reminder once the helper writes reminders, saved with t
   await page.reload();
   await synced(page);
 
-  // Tab reaches its Reminder after Deadline (Notes, Start Date, Tags, Checklist, Deadline, Reminder)
-  // and opens the picker; the choice is a chip, then saved with the task.
+  // Tab reaches its Reminder slot after Tags (Notes, Start Date, Deadline, Priority, Tags, Reminder)
+  // and Space opens the picker; the choice shows in the slot, saved with the task.
   await newTask.click();
   await page.keyboard.type('Water the plants');
-  for (let i = 0; i < 6; i++) {
-    await page.keyboard.press('Tab');
-    await page.waitForTimeout(50); // a picker focuses its field on the next frame
-  }
+  // The new card's title has focus before Tab (slower machines take a moment).
+  await expect(quick.getByLabel('Title', { exact: true })).toBeFocused();
+  for (let i = 0; i < 6; i++) await page.keyboard.press('Tab');
+  await expect(quick.getByRole('button', { name: 'Reminder', exact: true })).toBeFocused();
+  await page.keyboard.press('Space');
   await expect(page.getByLabel('Type a date and time')).toBeFocused();
   await page.getByLabel('Type a date and time').fill('tomorrow 9am');
   // The field's heading stays above it once something is typed.
   await expect(page.getByText('Type a date and time', { exact: true })).toBeVisible();
   await page.getByLabel('Type a date and time').press('Enter');
   await expect(quick.getByRole('button', { name: 'Tomorrow, 9:00 AM' })).toBeVisible();
-  await quick.getByRole('button', { name: 'Save' }).click();
+  await page.keyboard.press('Escape');
+  await expect(quick).toHaveCount(0);
   await expect(page.locator('li.row', { hasText: 'Water the plants' }).getByLabel('Reminder: Tomorrow, 9:00 AM')).toBeVisible();
   expect(errors).toEqual([]);
 });

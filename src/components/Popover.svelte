@@ -11,9 +11,8 @@
 
   On phones (under 768 px) the panel is a sheet along the bottom of the
   screen, full width, titled with `label`, over a dimmed backdrop that closes
-  it when tapped (Section 6, Popovers; since v1.1.13). Pinned under its
-  button, a panel could run off the screen: in the new-task dialog the empty
-  fields' buttons sit on the left.
+  it when tapped (Section 6, Popovers). Pinned under its button, a panel could
+  run off the screen.
 
   With `titled` (a task's field pickers, FieldBar), the panel is titled with
   `label` on every device, and elsewhere has a small arrow pointing at the
@@ -100,9 +99,10 @@
       document.removeEventListener('keydown', onKey, true);
       document.removeEventListener('pointerdown', onDown, true);
       if (!byKey) return;
-      // The saved choice reaches the card a moment later and may swap the
-      // trigger then, so keep putting focus back for about half a second,
-      // or until the next key or click, when the user has moved on.
+      // Focus goes back as soon as the panel has gone (a field's button stays
+      // the same element as its value changes, FieldBar). A trigger can still
+      // be swapped when the saved choice arrives, so keep putting focus back
+      // for about half a second, or until the next key or click.
       let frames = 30;
       const stop = () => (frames = 0);
       document.addEventListener('keydown', stop, { capture: true, once: true });
@@ -121,7 +121,7 @@
           document.removeEventListener('pointerdown', stop, true);
         }
       };
-      requestAnimationFrame(refocus);
+      void tick().then(refocus);
     };
   });
 

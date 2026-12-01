@@ -1,23 +1,23 @@
 <!--
-  The fields of a task being edited, shared by the expanded card (FR-1.2)
-  and Quick Entry (FR-8.1): the tag pills (when it has tags), then the
-  bottom bar, with set fields as chips on the left (Start Date, Deadline,
-  Reminder, Priority, Context) and buttons for the empty ones on the right
-  (Start Date, Tags, Checklist, Deadline, Reminder, Priority, Context). Each
-  opens its picker, titled with the field's name and pointing at its button,
-  which is highlighted while it's open; the owner saves the choice.
+  The fields of a task being edited, in its card (FR-1.2): one bar of fixed
+  slots, in the same order on every task and in the order Tab visits them:
+  Start Date, Deadline, Priority, Tags, Reminder (while reminders are on, or
+  one is set), Checklist and Context. An empty field shows its icon; a set
+  one shows its value as a chip in the same slot, so the bar never
+  rearranges. Each opens its picker, titled with the field's name and
+  pointing at its button, which is highlighted while it's open; the owner
+  saves the choice.
 
   - `fields`: the values shown.
   - `template`: a repeating task's template, which has no start date or
-    deadline of its own, so their buttons are left out (FR-4.1).
+    deadline of its own, so their slots are left out (FR-4.1).
   - `reminderByTime`: the Reminder picker asks for a time only (FR-3.8).
-  - `reminderField`: whether the Reminder button shows (while reminders are
-    on); a set reminder's chip always shows.
-  - `leading`: drawn first among the chips (Quick Entry's Where).
-  - `between`: drawn between the tag pills and the bar (the card's repeat line).
-  - `trailing`: drawn after the buttons (the card's Move and ⋯).
-  - `onfinish`: Return on a closed picker's button finishes (Quick Entry
-    saves, the card closes); Space or a click still opens the picker.
+  - `reminderField`: whether the Reminder slot shows (while reminders are
+    on); a set reminder always shows.
+  - `between`: drawn above the bar (the card's repeat line).
+  - `trailing`: drawn at the bar's right end (the card's Move and ⋯).
+  - `onfinish`: Return on a closed field button finishes (the card closes);
+    Space, Down or a click opens its picker. Tab only moves (focusCycle.ts).
   The open states are bindable, so a keyboard command can open a picker.
 -->
 <script lang="ts">
@@ -48,8 +48,6 @@
     priority: Priority | null;
     contextId: ID | null;
     tagIds: ID[];
-    /** Whether the task has checklist items (then no Checklist button). */
-    hasChecklist: boolean;
   }
 
   let {
@@ -66,7 +64,6 @@
     ontoggletag,
     onchecklist,
     onfinish,
-    leading,
     between,
     trailing,
     whenOpen = $bindable(false),
@@ -87,7 +84,6 @@
     ontoggletag: (tagId: ID, on: boolean) => void;
     onchecklist: () => void;
     onfinish?: () => void;
-    leading?: Snippet;
     between?: Snippet;
     trailing?: Snippet;
     whenOpen?: boolean;
@@ -107,18 +103,24 @@
   let contextName = $derived(contextTitle(fields.contextId, $snapshot));
 
   /**
-   * Return on a closed picker's button finishes, as in Things: the owner
-   * saves or closes. Return inside an open picker, or on its open button, keeps
-   * its own meaning, as does Space.
+   * On a closed field button, Return finishes (the owner closes the card) and
+   * Down opens its picker, as Space does. Return inside an open picker, or on
+   * its open button, keeps its own meaning.
    */
-  function finishKey(e: KeyboardEvent) {
-    if (!onfinish || e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.isComposing) return;
+  function barKey(e: KeyboardEvent) {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || e.isComposing) return;
+    if (e.key !== 'Enter' && e.key !== 'ArrowDown') return;
     const target = e.target;
     if (!(target instanceof HTMLButtonElement) || target.getAttribute('aria-expanded') !== 'false') return;
-    // Only a picker's own button: not Checklist, Move or ⋯, nor a control inside an open picker.
+    // Only a field's own button: not Checklist, Move or ⋯, nor a control inside an open picker.
     if (!target.closest('[data-popover]') || target.closest('[data-popover-panel]')) return;
-    e.preventDefault();
-    onfinish();
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      target.click();
+    } else if (onfinish) {
+      e.preventDefault();
+      onfinish();
+    }
   }
 
   // Each choice closes its picker, then goes to the owner.
@@ -163,160 +165,130 @@
   <ContextMenu contextId={fields.contextId} onchoose={chooseContext} />
 {/snippet}
 
-{#if tagNames.length}
-  <!-- svelte-ignore a11y_no_static_element_interactions -->
-  <div class="tags" onkeydown={finishKey}>
+{@render between?.()}
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div class="bar" onkeydown={barKey}>
+  <div class="slots">
+    {#if !template}
+      <Popover titled bind:open={whenOpen} label="Start Date" align="left">
+        {#snippet trigger(toggle, open)}
+          <button type="button" class={hasWhen ? 'chip' : 'icon-btn'} aria-label={hasWhen ? undefined : 'Start Date'} title="Start Date" aria-expanded={open} onclick={toggle}>
+            {#if hasWhen}
+              <Icon name={fields.deferred ? 'archive' : fields.startDate && fields.startDate <= ref ? 'star' : 'calendar'} size={12} />{whenLabel}
+            {:else}
+              <Icon name="calendar" size={16} />
+            {/if}
+          </button>
+        {/snippet}
+        {@render whenPanel()}
+      </Popover>
+      <Popover titled bind:open={deadlineOpen} label="Deadline" align="left">
+        {#snippet trigger(toggle, open)}
+          <button
+            type="button"
+            class={fields.deadline ? 'chip' : 'icon-btn'}
+            class:due={!!fields.deadline && fields.deadline <= ref}
+            aria-label={fields.deadline ? undefined : 'Deadline'}
+            title="Deadline"
+            aria-expanded={open}
+            onclick={toggle}
+          >
+            {#if fields.deadline}
+              <Icon name="flag" size={12} />Deadline: {deadlineLabel(fields.deadline, ref)}
+            {:else}
+              <Icon name="flag" size={16} />
+            {/if}
+          </button>
+        {/snippet}
+        {@render deadlinePanel()}
+      </Popover>
+    {/if}
+    <Popover titled bind:open={prioOpen} label="Priority" align="left">
+      {#snippet trigger(toggle, open)}
+        <button
+          type="button"
+          class={fields.priority ? 'chip' : 'icon-btn'}
+          aria-label={fields.priority ? `Priority: ${priorityLabel(fields.priority, $settings)}` : 'Priority'}
+          title="Priority"
+          aria-expanded={open}
+          onclick={toggle}
+        >
+          {#if fields.priority}
+            <span class="prio prio-{fields.priority}">{priorityLabel(fields.priority, $settings)}</span>
+          {:else}
+            <Icon name="priority" size={16} />
+          {/if}
+        </button>
+      {/snippet}
+      {@render prioPanel()}
+    </Popover>
     <Popover titled bind:open={tagsOpen} label="Tags" align="left">
       {#snippet trigger(toggle, open)}
-        <button type="button" class="tag-list" aria-label="Edit tags" aria-expanded={open} onclick={toggle}>
-          {#each tagNames as name, i (i)}<span class="tag-pill">{name}</span>{/each}
+        <button
+          type="button"
+          class={tagNames.length ? 'chip tag-list' : 'icon-btn'}
+          aria-label={tagNames.length ? 'Edit tags' : 'Tags'}
+          title="Tags"
+          aria-expanded={open}
+          onclick={toggle}
+        >
+          {#if tagNames.length}
+            {#each tagNames as name, i (i)}<span class="tag-pill">{name}</span>{/each}
+          {:else}
+            <Icon name="tag" size={16} />
+          {/if}
         </button>
       {/snippet}
       {@render tagsPanel()}
     </Popover>
-  </div>
-{/if}
-
-{@render between?.()}
-
-<!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="bar" onkeydown={finishKey}>
-  <div class="left">
-    {@render leading?.()}
-    {#if hasWhen}
-      <Popover titled bind:open={whenOpen} label="Start Date" align="left">
-        {#snippet trigger(toggle, open)}
-          <button type="button" class="chip" aria-expanded={open} onclick={toggle}>
-            <Icon name={fields.deferred ? 'archive' : fields.startDate && fields.startDate <= ref ? 'star' : 'calendar'} size={12} />{whenLabel}
-          </button>
-        {/snippet}
-        {@render whenPanel()}
-      </Popover>
-    {/if}
-    {#if fields.deadline}
-      <Popover titled bind:open={deadlineOpen} label="Deadline" align="left">
-        {#snippet trigger(toggle, open)}
-          <button type="button" class="chip" aria-expanded={open} class:due={fields.deadline! <= ref} onclick={toggle}>
-            <Icon name="flag" size={12} />Deadline: {deadlineLabel(fields.deadline!, ref)}
-          </button>
-        {/snippet}
-        {@render deadlinePanel()}
-      </Popover>
-    {/if}
-    {#if fields.reminder}
+    {#if reminderField || fields.reminder}
       <Popover titled bind:open={reminderOpen} label="Reminder" align="left">
         {#snippet trigger(toggle, open)}
-          <button type="button" class="chip reminder" aria-expanded={open} onclick={toggle}>
-            <Icon name="bell" size={12} />{reminderLabel(fields.reminder!, ref)}
+          <button
+            type="button"
+            class={fields.reminder ? 'chip reminder' : 'icon-btn'}
+            aria-label={fields.reminder ? undefined : 'Reminder'}
+            title="Reminder"
+            aria-expanded={open}
+            onclick={toggle}
+          >
+            {#if fields.reminder}
+              <Icon name="bell" size={12} />{reminderLabel(fields.reminder, ref)}
+            {:else}
+              <Icon name="bell" size={16} />
+            {/if}
           </button>
         {/snippet}
         {@render reminderPanel()}
       </Popover>
     {/if}
-    {#if fields.priority}
-      <Popover titled bind:open={prioOpen} label="Priority" align="left">
-        {#snippet trigger(toggle, open)}
-          <button type="button" class="chip" aria-expanded={open} aria-label="Priority: {priorityLabel(fields.priority!, $settings)}" onclick={toggle}>
-            <span class="prio prio-{fields.priority}">{priorityLabel(fields.priority!, $settings)}</span>
-          </button>
-        {/snippet}
-        {@render prioPanel()}
-      </Popover>
-    {/if}
-    {#if contextName}
-      <Popover titled bind:open={contextOpen} label="Context" align="left">
-        {#snippet trigger(toggle, open)}
-          <button type="button" class="chip" aria-expanded={open} aria-label="Context: {contextName}" onclick={toggle}>
+    <button type="button" class="icon-btn" aria-label="Add checklist" title="Checklist" onclick={onchecklist}>
+      <Icon name="checklist" size={16} />
+    </button>
+    <Popover titled bind:open={contextOpen} label="Context" align="left">
+      {#snippet trigger(toggle, open)}
+        <button
+          type="button"
+          class={contextName ? 'chip' : 'icon-btn'}
+          aria-label={contextName ? `Context: ${contextName}` : 'Context'}
+          title="Context"
+          aria-expanded={open}
+          onclick={toggle}
+        >
+          {#if contextName}
             <Icon name="context" size={12} />{contextName}
-          </button>
-        {/snippet}
-        {@render contextPanel()}
-      </Popover>
-    {/if}
-  </div>
-
-  <div class="right">
-    {#if !hasWhen && !template}
-      <Popover titled bind:open={whenOpen} label="Start Date">
-        {#snippet trigger(toggle, open)}
-          <button type="button" class="icon-btn" aria-label="Start Date" title="Start Date" aria-expanded={open} onclick={toggle}>
-            <Icon name="calendar" size={16} />
-          </button>
-        {/snippet}
-        {@render whenPanel()}
-      </Popover>
-    {/if}
-    {#if !tagNames.length}
-      <Popover titled bind:open={tagsOpen} label="Tags">
-        {#snippet trigger(toggle, open)}
-          <button type="button" class="icon-btn" aria-label="Tags" title="Tags" aria-expanded={open} onclick={toggle}>
-            <Icon name="tag" size={16} />
-          </button>
-        {/snippet}
-        {@render tagsPanel()}
-      </Popover>
-    {/if}
-    {#if !fields.hasChecklist}
-      <button type="button" class="icon-btn" aria-label="Add checklist" title="Checklist" onclick={onchecklist}>
-        <Icon name="checklist" size={16} />
-      </button>
-    {/if}
-    {#if !fields.deadline && !template}
-      <Popover titled bind:open={deadlineOpen} label="Deadline">
-        {#snippet trigger(toggle, open)}
-          <button type="button" class="icon-btn" aria-label="Deadline" title="Deadline" aria-expanded={open} onclick={toggle}>
-            <Icon name="flag" size={16} />
-          </button>
-        {/snippet}
-        {@render deadlinePanel()}
-      </Popover>
-    {/if}
-    {#if !fields.reminder && reminderField}
-      <Popover titled bind:open={reminderOpen} label="Reminder">
-        {#snippet trigger(toggle, open)}
-          <button type="button" class="icon-btn" aria-label="Reminder" title="Reminder" aria-expanded={open} onclick={toggle}>
-            <Icon name="bell" size={16} />
-          </button>
-        {/snippet}
-        {@render reminderPanel()}
-      </Popover>
-    {/if}
-    {#if !fields.priority}
-      <Popover titled bind:open={prioOpen} label="Priority">
-        {#snippet trigger(toggle, open)}
-          <button type="button" class="icon-btn" aria-label="Priority" title="Priority" aria-expanded={open} onclick={toggle}>
-            <Icon name="priority" size={16} />
-          </button>
-        {/snippet}
-        {@render prioPanel()}
-      </Popover>
-    {/if}
-    {#if !contextName}
-      <Popover titled bind:open={contextOpen} label="Context">
-        {#snippet trigger(toggle, open)}
-          <button type="button" class="icon-btn" aria-label="Context" title="Context" aria-expanded={open} onclick={toggle}>
+          {:else}
             <Icon name="context" size={16} />
-          </button>
-        {/snippet}
-        {@render contextPanel()}
-      </Popover>
-    {/if}
-    {@render trailing?.()}
+          {/if}
+        </button>
+      {/snippet}
+      {@render contextPanel()}
+    </Popover>
   </div>
+  {#if trailing}<div class="trailing">{@render trailing()}</div>{/if}
 </div>
 
 <style>
-  .tags {
-    margin-left: 28px;
-  }
-  .tag-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    border: 0;
-    background: transparent;
-    padding: 0;
-  }
   .bar {
     display: flex;
     flex-wrap: wrap;
@@ -327,8 +299,8 @@
     padding-top: 6px;
     border-top: 1px solid var(--rule);
   }
-  .left,
-  .right {
+  .slots,
+  .trailing {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -340,6 +312,9 @@
   }
   .chip.reminder {
     color: var(--accent-text);
+  }
+  .tag-list {
+    gap: 4px;
   }
   .icon-btn {
     border: 0;
@@ -354,13 +329,9 @@
   }
   /* The button whose picker is open, so it's clear which field is being set. */
   .icon-btn[aria-expanded='true'],
-  .chip[aria-expanded='true'],
-  .tag-list[aria-expanded='true'] {
+  .chip[aria-expanded='true'] {
     background: color-mix(in srgb, var(--accent) 16%, transparent);
     color: var(--accent-text);
     box-shadow: inset 0 0 0 1.5px var(--accent);
-  }
-  .tag-list {
-    border-radius: var(--radius);
   }
 </style>

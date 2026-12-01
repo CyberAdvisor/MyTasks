@@ -76,15 +76,13 @@ test('warns near the limit and refuses a new task at it', async ({ browser }) =>
 
   await fillTo(page, 5000);
   await expect(page.getByRole('link', { name: /5,000 of 5,000 tasks/ })).toBeVisible();
+  // New Task stores the task before its card opens: at the limit it is refused, and no card opens.
   await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'New Task' }).click();
-  const field = page.getByRole('dialog', { name: 'Quick Entry' }).getByPlaceholder('New Task');
-  await field.fill('One too many');
-  await field.press('Enter');
   const refusal = page.getByRole('dialog', { name: 'No room for more tasks' });
   // The reload above syncs all 5,000 new tasks first, which holds the database for a few seconds.
   await expect(refusal).toContainText('Another task would take you past 5,000', { timeout: 30_000 });
   await refusal.getByRole('button', { name: 'OK' }).click();
-  await expect(field).toHaveValue('One too many');
+  await expect(page.getByRole('group', { name: 'Edit task' })).toHaveCount(0);
 
   expect(errors).toEqual([]);
   await context.close();

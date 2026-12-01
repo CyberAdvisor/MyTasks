@@ -1,18 +1,19 @@
 /**
- * Tab through an open task card or Quick Entry: the title, the
- * notes and any checklist items, then Start Date, Tags, Checklist, Deadline,
- * Reminder (when shown), Priority and Context (the last two are additions), whether each shows as a
- * chip or a button, and back to the title. Shift+Tab goes backwards.
+ * Tab through an open task card: the title, the notes and any checklist
+ * items, then the field buttons in the bar's own order (Start Date, Deadline,
+ * Priority, Tags, Reminder when shown, Checklist, Context), and back to the
+ * title. Shift+Tab goes backwards.
  *
- * Reaching a picker opens it, focused on its typing field or current choice
- * (Popover.svelte); Tab or Shift+Tab inside an open picker moves on from its
- * button, and the picker closes as focus leaves it. Move, ⋯, the complete
- * checkbox and the project link aren't stops. The card moves
- * focus itself because Safari on the Mac sends Tab only to text fields.
+ * Tab only moves: a field's picker opens with Space, Down or a click
+ * (FieldBar), and Return on a closed field button closes the card. Inside an
+ * open picker, Tab or Shift+Tab moves on from its button, and the picker
+ * closes as focus leaves it. Move, ⋯, the complete checkbox and the project
+ * link aren't stops. The card moves focus itself because Safari on the Mac
+ * sends Tab only to text fields.
  */
 
 /** The pickers in order, by their Popover label (or the checklist button). */
-const PICKERS = ['Start Date', 'Tags', 'Checklist', 'Deadline', 'Reminder', 'Priority', 'Context'];
+const PICKERS = ['Start Date', 'Deadline', 'Priority', 'Tags', 'Reminder', 'Checklist', 'Context'];
 
 /** Text fields first: title, notes (the box, or the styled note that becomes it), checklist items, in page order. */
 const FIELDS = 'input.title, textarea.title, textarea.notes, .notes-view, input[data-item], [data-item-view]';
@@ -52,7 +53,4 @@ export function cycleTab(e: KeyboardEvent, container: HTMLElement): void {
   const by = e.shiftKey ? -1 : 1;
   const next = stops[i === -1 ? (by > 0 ? 0 : stops.length - 1) : (i + by + stops.length) % stops.length];
   next.focus();
-  // A picker opens as soon as Tab reaches it.
-  const nextWrap = next.closest<HTMLElement>('[data-popover]');
-  if (nextWrap && !nextWrap.querySelector('[data-popover-panel]')) next.click();
 }

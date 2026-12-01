@@ -25,12 +25,9 @@ function storedTitles(): Promise<string[]> {
   });
 }
 
-/** Try to add a task through Quick Entry, which stays open when the save fails. */
-async function tryAdd(page: Page, title: string): Promise<void> {
+/** Try to add a task with New Task, which stores it before its card opens. */
+async function tryAdd(page: Page): Promise<void> {
   await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'New Task' }).click();
-  const field = page.getByRole('dialog', { name: 'Quick Entry' }).getByPlaceholder('New Task');
-  await field.fill(title);
-  await field.press('Enter');
 }
 
 test('a failed save says so, once, and changes nothing', async ({ context }) => {
@@ -49,23 +46,22 @@ test('a failed save says so, once, and changes nothing', async ({ context }) => 
   const errors = watchErrors(page);
   await connect(page);
   await addTask(page, 'Saved before');
-  // Quick Entry closes before its save ends: wait for the task to be stored before writes start failing.
+  // The card closes before its save ends: wait for the task to be stored before writes start failing.
   await expect.poll(() => page.evaluate(storedTitles)).toEqual(['Saved before']);
 
-  // Storage full: its own message, and the typed task is kept in Quick Entry.
+  // Storage full: its own message, and no card opens for a task that wasn't stored.
   await failWrites(page, 'QuotaExceededError');
-  await tryAdd(page, 'Too big to fit');
+  await tryAdd(page);
   const full = page.getByRole('dialog', { name: 'Storage is full' });
   await expect(full).toBeVisible();
   await expect(full).toContainText('Free up space on this device');
   await full.getByRole('button', { name: 'OK' }).click();
   await expect(full).toBeHidden();
-  await expect(page.getByRole('dialog', { name: 'Quick Entry' }).getByPlaceholder('New Task')).toHaveValue('Too big to fit');
-  await page.keyboard.press('Escape');
+  await expect(page.getByRole('group', { name: 'Edit task' })).toHaveCount(0);
 
   // Another failure: "Couldn't save"; a second failure while it shows doesn't stack a second message.
   await failWrites(page, 'UnknownError');
-  await tryAdd(page, 'Lost one');
+  await tryAdd(page);
   const failed = page.getByRole('dialog', { name: "Couldn't save" });
   await expect(failed).toBeVisible();
   await page.evaluate(() => {
@@ -84,8 +80,7 @@ test('a failed save says so, once, and changes nothing', async ({ context }) => 
   await failWrites(page, null);
   await page.getByRole('dialog', { name: "Couldn't save" }).getByRole('button', { name: 'Reload' }).click();
   await expect(page.getByText('Saved before')).toBeVisible();
-  await expect(page.getByText('Too big to fit')).toHaveCount(0);
-  await expect(page.getByText('Lost one')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(storedTitles)).toEqual(['Saved before']);
 
   // The failures are logged, nothing else.
   expect(errors.filter((e) => !e.startsWith('console: Save failed'))).toEqual([]);

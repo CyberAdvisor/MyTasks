@@ -2,7 +2,7 @@
   App shell: sidebar plus the current view (design doc, Section 6, Layout).
   Desktop has a bottom toolbar; under 768 px it becomes a single pane (the
   Home screen of lists, or one view) with a round + button instead.
-  Also hosts Quick Find, Quick Entry, Keyboard Help, the Undo toast and the
+  Also hosts Quick Find, Keyboard Help, the Undo toast and the
   app-wide keyboard handler (Section 7).
   Until this device is connected to a GitHub Gist, only Setup shows (FR-19.1).
 -->
@@ -21,7 +21,6 @@
   import Toolbar from './components/Toolbar.svelte';
   import SelectBar from './components/SelectBar.svelte';
   import QuickFind from './components/QuickFind.svelte';
-  import QuickEntry from './components/QuickEntry.svelte';
   import KeyboardHelp from './components/KeyboardHelp.svelte';
   import AddGistDialog from './components/AddGistDialog.svelte';
   import UndoToast from './components/UndoToast.svelte';
@@ -49,7 +48,7 @@
   import { applyPriorityColors } from './lib/model/priorityColors';
   import { theme } from './lib/state/theme';
   import { ui } from './lib/state/ui.svelte';
-  import { canAddHere, draftStartFor, openQuickEntry, trashProject } from './lib/actions';
+  import { canAddHere, newTodoInline, trashProject } from './lib/actions';
   import { COPY_NOW_DIALOG, DELETE_TEMPLATE_DIALOG, stopProjectDialog } from './lib/dialogs';
   import * as repo from './lib/db/repo';
   import { rowIds, runCommand, runTagShortcut } from './lib/commands';
@@ -115,7 +114,7 @@
   });
 
   // App-wide keys. Keys a component already handled (defaultPrevented) and
-  // keys pressed while a dialog, Quick Find or Quick Entry is open are left alone.
+  // keys pressed while a dialog or Quick Find is open are left alone.
   // Right after New To-Do, until its title has focus, every key is held for
   // the title instead (FR-1.1); this listener runs first, in the capture phase.
   $effect(() => {
@@ -129,7 +128,7 @@
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.isComposing || !sync.config) return;
-      if (ui.findOpen || ui.draft !== null || document.querySelector('dialog[open]')) return;
+      if (ui.findOpen || document.querySelector('dialog[open]')) return;
       const ctx = { focus: focusKind(document.activeElement), standalone: install.standalone, mac, now: Date.now() };
       const result = resolver.resolve(e, ctx);
       if (!result) {
@@ -200,7 +199,7 @@
           <SelectBar />
         {:else if isPhone}
           {#if canAddHere($route)}
-            <button type="button" class="plus" aria-label="New Task" onclick={() => openQuickEntry(draftStartFor($route, $todayDate))}>
+            <button type="button" class="plus" aria-label="New Task" onclick={() => void newTodoInline($route, $todayDate)}>
               <Icon name="plus" size={22} color="#fff" />
             </button>
           {/if}
@@ -258,9 +257,6 @@
     <QuickFind />
   {/if}
 
-  {#if ui.draft}
-    {#key ui.draft}<QuickEntry draft={ui.draft} />{/key}
-  {/if}
 
   {#if ui.addingGist}
     <AddGistDialog onclose={() => (ui.addingGist = false)} />

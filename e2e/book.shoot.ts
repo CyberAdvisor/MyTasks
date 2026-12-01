@@ -24,7 +24,7 @@ test('Mac', async ({ browser }) => {
   await go(page, '#/inbox', 'Sign Leo');
   await shot(page, 'ch02-inbox');
 
-  // Chapter 2: Quick Entry reading a title's dates and details (Settings › Task
+  // Chapter 2: a new task's card reading a title's dates and details (Settings › Task
   // Titles on), the words highlighted and the line under the title.
   await page.evaluate(() => localStorage.setItem('mytasks.readTitles', '1'));
   await page.reload();
@@ -34,6 +34,9 @@ test('Mac', async ({ browser }) => {
   await expect(page.getByText('set on Return')).toBeVisible();
   await settle(page);
   await shot(page, 'ch02-quick-entry-title');
+  // Cleared, the new task is taken back when its card closes: the sample stays as it was.
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('Backspace');
   await page.keyboard.press('Escape');
 
   // Chapter 3: his areas in the sidebar, and a project with headings and a checklist.

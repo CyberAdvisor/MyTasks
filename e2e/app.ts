@@ -57,13 +57,15 @@ export async function openList(page: Page, name: string): Promise<void> {
   await page.getByRole('navigation', { name: 'Lists' }).getByRole('link', { name, exact: false }).first().click();
 }
 
-/** Add a task to the current list with the toolbar's New Task (Quick Entry). */
+/** Add a task to the current list with the toolbar's New Task, which opens its card (FR-1.1). */
 export async function addTask(page: Page, title: string): Promise<void> {
   await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'New Task' }).click();
-  const field = page.getByRole('dialog', { name: 'Quick Entry' }).getByPlaceholder('New Task');
+  const card = page.getByRole('group', { name: 'Edit task' });
+  const field = card.getByPlaceholder('New Task');
+  await expect(field).toBeFocused();
   await field.fill(title);
   await field.press('Enter');
-  await expect(page.getByRole('dialog', { name: 'Quick Entry' })).toBeHidden();
+  await expect(card).toBeHidden();
 }
 
 /**

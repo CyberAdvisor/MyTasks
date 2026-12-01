@@ -187,14 +187,17 @@ test('Mac', async ({ browser }) => {
   await shot(page, 'importing', [preview], { pad: 0 });
   await preview.getByRole('button', { name: 'Cancel' }).click();
 
-  // Typing details in a title: Quick Entry's highlights (Settings › Task Titles on).
+  // Typing details in a title: a new task's highlights (Settings › Task Titles on).
   await page.evaluate(() => localStorage.setItem('mytasks.readTitles', '1'));
   await page.reload();
   await go(page, '#/inbox', 'Sign Leo');
   await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'New Task' }).click();
   await page.keyboard.type('Call Nimbus about the ad read tomorrow 9am p1 #Sponsor');
   await expect(page.getByText('set on Return')).toBeVisible();
-  await shot(page, 'title-words', [page.getByRole('dialog', { name: 'Quick Entry' })], { pad: 0 });
+  await shot(page, 'title-words', [page.getByRole('group', { name: 'Edit task' })], { pad: 0 });
+  // Cleared, the new task is taken back when its card closes: the sample stays as it was.
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('Backspace');
   await page.keyboard.press('Escape');
 
   // Daily notes: Today's note and the sidebar's calendar (Settings › Daily Notes on).

@@ -17,7 +17,6 @@ import { priorityLabel, type AppSettings } from './model/settings';
 import { readTitle, typedPart, hasFields, type TitleContext, type TitleFields, type TitleReading, type TitleSpan } from './model/titleWords';
 import { isOpen, type Snapshot } from './model/lists';
 import type { ID, LocalDate, Tag, Todo } from './model/types';
-import type { TodoDraft } from './state/draft.svelte';
 
 const KEY = 'mytasks.readTitles';
 const store = writable(readFlag(KEY));
@@ -133,35 +132,6 @@ export async function applyTaskTitle(id: ID, r: TitleReading): Promise<void> {
       for (const tagId of f.tagIds ?? []) await repo.toggleTag('todos', id, tagId, true);
     }),
   );
-}
-
-/** What a Quick Entry draft's whole title says now, less the words kept as text; null when the setting is off. */
-export function previewDraftTitle(draft: TodoDraft): TitleReading | null {
-  if (!get(store) || !draft.title.trim()) return null;
-  const ctx = titleContext({ ...draft.placement, startDate: draft.startDate, deadline: draft.deadline }, get(fullSnapshot));
-  return readTitle(draft.title, ctx, { kept: draft.kept });
-}
-
-/**
- * Read a Quick Entry draft's whole title and put what it says into the
- * draft's fields (a repeat is returned, to be set once the task exists).
- * Returns the reading, or null when the setting is off or nothing was read.
- */
-export function readDraftTitle(draft: TodoDraft): TitleReading | null {
-  const reading = previewDraftTitle(draft);
-  const f = reading?.fields;
-  if (!reading || !f || !hasFields(f)) return null;
-  draft.title = reading.title;
-  draft.kept = [];
-  const ref = today();
-  if (f.projectId) draft.placement = { projectId: f.projectId };
-  if (f.startDate) draft.setWhen(f.startDate <= ref ? { kind: 'today' } : { kind: 'date', date: f.startDate }, ref);
-  if (f.deadline) draft.deadline = f.deadline;
-  if (f.reminder) draft.reminder = f.reminder;
-  if (f.priority) draft.priority = f.priority;
-  if (f.contextId) draft.contextId = f.contextId;
-  for (const tagId of f.tagIds ?? []) draft.toggleTag(tagId, true);
-  return reading;
 }
 
 /**

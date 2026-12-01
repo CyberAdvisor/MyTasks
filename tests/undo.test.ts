@@ -36,6 +36,18 @@ describe('undo (FR-1.6)', () => {
     expect(await undo()).toBe('none');
   });
 
+  it('takes back an untouched new task with no undo step left for it (FR-1.1)', async () => {
+    const kept = await repo.createTodo({ title: 'kept' });
+    const t = await undoGroup(() => repo.createTodo({}));
+    await repo.discardNewTodo(t);
+    expect((await db.todos.get(t))?.deletedAt).not.toBeNull();
+    // Undo skips the empty task: the step before it, the first task's creation, is next.
+    expect(await undo()).toBe('done');
+    expect((await db.todos.get(kept))?.deletedAt).not.toBeNull();
+    expect(await undo()).toBe('none');
+    expect((await db.todos.get(t))?.deletedAt).not.toBeNull();
+  });
+
   it('cannot undo Empty Trash, nor the move to Trash before it (FR-12.3)', async () => {
     const t = await repo.createTodo({ title: 'a' });
     await repo.setTodoTrashed(t, true);

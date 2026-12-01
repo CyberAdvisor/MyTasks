@@ -11,24 +11,31 @@ import { zoneOf } from './drag/drag';
 import { orderWith } from './drag/plan';
 import { addDays, today } from './model/dates';
 import { inInbox, inScheduled, inToday, isClosed, isLogged, isOpen, projectIndex, type BuiltInList, type WaitingItems } from './model/lists';
-import { addedTo, shownIn } from './model/whereItWent';
+import { shownIn } from './model/whereItWent';
 import { outsideFocus, todoInFocus } from './model/focus';
 import { setFocus } from './state/focus';
-import type { ID, LocalDate, Todo } from './model/types';
+import type { ID, LocalDate, Todo, TodoStart } from './model/types';
 import type { ProjectRepeatAction } from './model/sidebarMenu';
-import { TodoDraft, type DraftStart } from './state/draft.svelte';
 import { focusedArea, fullSnapshot, snapshot } from './state/live';
 import { go, hrefFor, route, type Route } from './state/route';
 import { ui } from './state/ui.svelte';
-import { messageFor, readDraftTitle } from './titleEntry';
+
+/** Where and when a new task starts, from the view it was added in. */
+export interface NewTaskStart {
+  placement?: repo.TodoPlacement;
+  /** For a task with no container and no date: Inbox or Unscheduled. */
+  start?: TodoStart;
+  startDate?: LocalDate | null;
+  deferred?: boolean;
+}
 
 /**
- * Where a new to-do starts when Quick Entry is opened from a view (FR-10.5):
- * in that project, area or list. Other views start in the Inbox. While an area
+ * Where a new task starts when it is added in a view (FR-1.1, FR-10.5): in
+ * that project, area or list. Other views start in the Inbox. While an area
  * is focused (FR-22.1), one made in Today, Scheduled, Unscheduled or Deferred
  * goes in that area, so it stays on screen; the Inbox stays the Inbox.
  */
-export function draftStartFor(r: Route, ref: LocalDate, focus: ID | null = get(focusedArea)): DraftStart {
+export function newTaskStart(r: Route, ref: LocalDate, focus: ID | null = get(focusedArea)): NewTaskStart {
   if (r.kind === 'project') return { placement: { projectId: r.id } };
   if (r.kind === 'area') return { placement: { areaId: r.id } };
   const inFocus = focus ? { placement: { areaId: focus } } : {};
@@ -43,12 +50,12 @@ export function draftStartFor(r: Route, ref: LocalDate, focus: ID | null = get(f
 }
 
 /**
- * Fields for a to-do created inline in view `r` (FR-1.1): the view's own
- * start, as for Quick Entry, but in the same container (and, in Scheduled,
- * on the same day) as the selected to-do.
+ * Fields for a task added in view `r` (FR-1.1): the view's own start, but
+ * in the same container (and, in Scheduled, on the same day) as the selected
+ * task.
  */
 export function inlineStart(r: Route, ref: LocalDate, selected?: Todo): repo.NewTodo {
-  const { placement, ...when } = draftStartFor(r, ref);
+  const { placement, ...when } = newTaskStart(r, ref);
   const opts: repo.NewTodo = { ...placement, ...when };
   if (!selected) return opts;
   opts.projectId = selected.projectId;
@@ -59,26 +66,38 @@ export function inlineStart(r: Route, ref: LocalDate, selected?: Todo): repo.New
 }
 
 /**
- * New To-Do from the keyboard (FR-1.1): add a to-do below the selected row,
- * or at the end of Today, and open it with the title focused. Views without
- * a list of their own (search results) open Quick Entry instead.
+ * Add a task and open its card with the title focused (FR-1.1): New Task
+ * (N, Space, Cmd+N, Ctrl+Space) and every + button. In a list, project or
+ * area it goes below the selected row, or at the end of Today. A view with no
+ * list of its own (search results, the phone's Home screen) adds it where
+ * that view starts a task, usually the Inbox, and goes there to open it; a
+ * later day's view keeps it on screen, scheduled on that day.
  *
- * Creating the to-do takes a moment, so keys typed meanwhile are collected
- * (`ui.typeAhead`) and the card puts them in the title.
+ * Creating the task takes a moment, so keys typed meanwhile are collected
+ * (`ui.typeAhead`) and the card puts them in the title. The card takes the
+ * task back if it closes with nothing typed (`ui.newTaskId`, TodoCard).
  */
 export async function newTodoInline(r: Route, ref: LocalDate): Promise<void> {
   if (!canAddHere(r)) return;
-  if (r.kind !== 'list' && r.kind !== 'project' && r.kind !== 'area') {
-    openQuickEntry(draftStartFor(r, ref));
-    return;
-  }
+  const inList = r.kind === 'list' || r.kind === 'project' || r.kind === 'area';
   ui.typeAhead = '';
   try {
-    ui.open(await createInline(r, ref));
+    const id = inList ? await createInline(r, ref) : await repo.createTodo(inlineStart(r, ref));
+    ui.newTaskId = id;
+    const todo = await db.todos.get(id);
+    if (inList || (todo && shownHere(todo, r, ref))) ui.open(id);
+    else if (todo) revealTodo(todo, r, ref);
   } catch (err) {
     ui.typeAhead = null;
     throw err;
   }
+}
+
+/** Whether the view on screen lists `todo`, within any focus (FR-22.1). */
+function shownHere(todo: Todo, r: Route, ref: LocalDate): boolean {
+  const projects = projectIndex(get(fullSnapshot).projects);
+  const focus = get(focusedArea);
+  return (!focus || todoInFocus(todo, focus, projects)) && shownIn(todo, r, ref, projects);
 }
 
 /** Create the keyboard's new to-do and place it below the selected row (or at the end of Today). */
@@ -127,53 +146,6 @@ export function toggleAreaFocus(areaId: ID): void {
   const s = get(fullSnapshot);
   if (outsideFocus(s, areaId, get(route))) go({ kind: 'area', id: areaId });
   setFocus(areaId);
-}
-
-/** Open Quick Entry with a fresh draft (FR-8.1). */
-export function openQuickEntry(start: DraftStart = {}): void {
-  ui.draft = new TodoDraft(start);
-}
-
-/** Store the Quick Entry draft, close the panel and select the new to-do. */
-export async function saveDraft(): Promise<void> {
-  const draft = ui.draft;
-  if (!draft) return;
-  ui.draft = null;
-  // Dates and details typed in the title become fields (FR-1.12), when this device reads titles.
-  const reading = readDraftTitle(draft);
-  const repeat = reading?.fields.repeat;
-  let id: ID;
-  try {
-    id = await undoGroup(async () => {
-      const made = await repo.createTodo(draft.toNewTodo());
-      if (repeat) await repo.setRepeat(made, repeat.rule, repeat.first);
-      return made;
-    });
-  } catch (e) {
-    ui.draft = draft; // keep what was typed; the refusal or failure (main.ts) shows over it
-    throw e;
-  }
-  ui.selectedId = id;
-  if (reading) ui.noteTitleRead(id, messageFor(reading));
-  else await sayWhereAdded(id);
-}
-
-/**
- * A new task the view on screen can't list would vanish without a word: say
- * where it went, with Show (FR-1.10).
- */
-async function sayWhereAdded(id: ID): Promise<void> {
-  const todo = await db.todos.get(id);
-  if (!todo) return;
-  const ref = today();
-  const s = get(fullSnapshot);
-  const projects = projectIndex(s.projects);
-  const focus = get(focusedArea);
-  // A task outside the focus (FR-22.1) can't show, whatever the list.
-  if ((!focus || todoInFocus(todo, focus, projects)) && shownIn(todo, get(route), ref, projects)) return;
-  const container = todo.projectId ? await db.projects.get(todo.projectId) : todo.areaId ? await db.areas.get(todo.areaId) : undefined;
-  const added = addedTo(todo, ref, container?.title);
-  ui.showWhere(added.message, added.where);
 }
 
 /** The view a to-do lives in: its project or area, else the list it shows in. */
