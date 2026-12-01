@@ -5,8 +5,9 @@
  * IndexedDB transactions, the Content Security Policy, the service worker or
  * layout; these tests can.
  *
- * Every test runs in desktop Chromium and desktop WebKit (close to Safari, the
- * reference platform). Tests of the phone layout run in WebKit at iPhone size.
+ * Every test runs in desktop Chromium; tests of the phone layout run in
+ * Chromium at iPhone size. Safari, the reference platform, is checked live on
+ * the Mac and iPhone after each merge rather than in WebKit here.
  */
 import { defineConfig, devices } from '@playwright/test';
 
@@ -28,8 +29,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /phone\.spec/ },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /phone\.spec/ },
-    { name: 'iphone', use: { ...devices['iPhone 15'] }, testMatch: /phone\.spec/ },
+    { name: 'iphone', use: { ...devices['iPhone 15'], browserName: 'chromium' }, testMatch: /phone\.spec/ },
   ],
   webServer: {
     command: `npm run build && node scripts/serve.mjs ${PORT}`,

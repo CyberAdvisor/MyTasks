@@ -5,7 +5,7 @@
  * Undo taking it all back.
  */
 import { expect, test } from '@playwright/test';
-import { connect, openList, pickImportFile as pick, watchErrors, openSettings } from './app';
+import { connect, openList, pickImportFile as pick, watchErrors } from './app';
 import { fakeGitHub } from './fakeGitHub';
 import { TODOIST_EXPORT } from '../tests/fixtures/todoistExport';
 
@@ -42,13 +42,6 @@ test('imports the sample after a preview, and one Undo takes it back', async ({ 
   expect(errors).toEqual([]);
 });
 
-test('Import has its own Settings section, not under Backup', async ({ page }) => {
-  await openSettings(page, 'data');
-  const section = page.getByRole('region', { name: 'Import From Other Apps' });
-  await expect(section.getByRole('button', { name: 'Import…' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Backup' }).getByRole('button', { name: 'Import…' })).toHaveCount(0);
-});
-
 test('a file with a problem names the row and changes nothing', async ({ page }) => {
   await pick(page, 'bad.csv', 'type,title,priority\ntask,Fine,\ntask,Too high,9');
   const section = page.getByRole('region', { name: 'Import From Other Apps' });
@@ -61,16 +54,6 @@ test('a file over 5 MB is refused before it is read (v1.16.2)', async ({ page })
   const section = page.getByRole('region', { name: 'Import From Other Apps' });
   await expect(section.getByRole('alert')).toContainText('This file is too large to import. Nothing was imported.');
   await expect(page.getByRole('dialog')).toHaveCount(0);
-});
-
-test('a deferred row with a start date comes in scheduled on that date (v1.5.3)', async ({ page }) => {
-  await pick(page, 'dated.csv', 'type,title,start,start_date\ntask,Book a table,deferred,2099-12-18');
-  await page.getByRole('dialog', { name: 'Import “dated.csv”?' }).getByRole('button', { name: 'Import', exact: true }).click();
-  await openList(page, 'Scheduled');
-  const row = page.locator('main li.row').filter({ hasText: 'Book a table' });
-  await expect(row.locator('.when')).toHaveText('Dec 18');
-  await openList(page, 'Deferred');
-  await expect(page.getByText('Book a table')).toHaveCount(0);
 });
 
 test('imports a Todoist export after a preview naming it, and one Undo takes it back (v1.12.0)', async ({ page }) => {

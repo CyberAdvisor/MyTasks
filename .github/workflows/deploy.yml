@@ -80,8 +80,8 @@ jobs:
           gh api --paginate "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files" --jq '.[].filename' > changed.txt
           echo "website_only=$(node scripts/websiteOnly.mjs < changed.txt)" >> "$GITHUB_OUTPUT"
 
-  # The interface tests (npm run test:ui): real Chromium and WebKit against a
-  # production build, with GitHub faked. Playwright's report is kept for 7
+  # The interface tests (npm run test:ui): Chromium, at desktop and iPhone
+  # size, against a production build, with GitHub faked. Playwright's report is kept for 7
   # days when a test fails.
   # Pull requests that can reach the app only; they stop after 15 minutes
   # rather than hang (a normal run takes 4 to 5).
@@ -97,7 +97,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright install --with-deps chromium
       - run: npm run test:ui
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
