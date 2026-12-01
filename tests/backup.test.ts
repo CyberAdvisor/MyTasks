@@ -166,7 +166,7 @@ describe('the backup file (FR-12.8)', () => {
     const reading = readLocal();
     await tx(async () => {
       await db.areas.put({ id: 'area-1', createdAt: '2026-11-13T12:00:00.000Z', modifiedAt: '2026-11-13T12:00:00.000Z', deletedAt: null, sortKey: 'a0', title: 'A', tagIds: [], collapsed: false });
-      await db.savedSearches.put({ id: 'search-1', createdAt: '2026-11-13T12:00:00.000Z', modifiedAt: '2026-11-13T12:00:00.000Z', deletedAt: null, sortKey: 'a0', title: 'S', query: 'x', tagIds: [], contextId: null });
+      await db.savedSearches.put({ id: 'search-1', createdAt: '2026-11-13T12:00:00.000Z', modifiedAt: '2026-11-13T12:00:00.000Z', deletedAt: null, sortKey: 'a0', title: 'S', query: 'x', tagIds: [], contextId: null, priorities: [] });
     });
     const list = await reading;
     expect(list.tables.areas.length).toBe(list.tables.savedSearches.length);

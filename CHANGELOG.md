@@ -4,6 +4,20 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.18.0"></a>
+
+## 1.18.0 — 2026-12-01
+
+### Added
+
+- Saved searches by priority. A saved search can keep only tasks with one or more priorities, P1 to P5 or No priority, chosen under **Only tasks with priority** in Save Search and Edit Saved Search, alone or with words, tags and a context. A task counts by the priority it shows, whether you set it or My Tasks did.
+- Quick Find offers a priority when you type p1 to p5, its name or "no priority": **Priority: P1** shows how many open tasks have it, opens them, and Save Search keeps them in the sidebar.
+- The Guide's Finding things and saved searches has a new section, Find tasks by priority.
+
+### Note
+
+- Saved searches now store their priorities, so the data in your gist moves to a new version. Your other devices show "Update needed" until they reload the app.
+
 <a id="v1.17.4"></a>
 
 ## 1.17.4 — 2026-12-01

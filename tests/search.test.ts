@@ -5,7 +5,18 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '../src/lib/db/database';
 import * as repo from '../src/lib/db/repo';
 import { type BuiltInList } from '../src/lib/model/lists';
-import { deadlineTodos, defaultSearchName, fold, openMatchCount, quickFind, searchResults, searchTodos } from '../src/lib/model/search';
+import {
+  deadlineTodos,
+  defaultSearchName,
+  fold,
+  isEmptyFilter,
+  openMatchCount,
+  quickFind,
+  searchResults,
+  searchTodos,
+} from '../src/lib/model/search';
+import { upgradeList } from '../src/lib/db/migrations';
+import { isValidRecord } from '../src/lib/sync/validate';
 import { project, snap, snapshotOf, todo } from './helpers';
 
 const LIST_TITLES: Record<BuiltInList, string> = {
@@ -82,6 +93,61 @@ describe('search matching', () => {
     const soon = todo({ deadline: '2026-11-10' });
     const s = snapshotOf({ todos: [late, todo(), soon, todo({ deadline: '2026-11-01', status: 'completed' })] });
     expect(deadlineTodos(s)).toEqual([soon, late]);
+  });
+});
+
+describe('the priority filter (FR-15.1)', () => {
+  const p1 = todo({ title: 'a', priority: 1, prioritySource: 'user' });
+  const autoP1 = todo({ title: 'b', priority: 1, prioritySource: 'auto' });
+  const p2 = todo({ title: 'c', priority: 2, prioritySource: 'user', tagIds: ['work'] });
+  const none = todo({ title: 'd', tagIds: ['work'] });
+  const doneP1 = todo({ title: 'e', priority: 1, status: 'completed', completedAt: '2026-11-08T10:00:00Z' });
+  const s = snapshotOf({ todos: [p1, autoP1, p2, none, doneP1] });
+
+  it('matches any of the chosen priorities, the shown one whoever set it, and 0 for none', () => {
+    expect(searchTodos(s, { query: '', tagIds: [], priorities: [1] })).toEqual({ open: [p1, autoP1], logged: [doneP1] });
+    expect(searchTodos(s, { query: '', tagIds: [], priorities: [2, 0] }).open).toEqual([p2, none]);
+    expect(openMatchCount(s, { query: '', tagIds: [], priorities: [0] })).toBe(1);
+  });
+
+  it('combines with the tags and the text', () => {
+    expect(searchTodos(s, { query: '', tagIds: ['work'], priorities: [2] }).open).toEqual([p2]);
+    expect(searchTodos(s, { query: 'a', tagIds: [], priorities: [1, 2] }).open).toEqual([p1]);
+  });
+
+  it('is a search of its own with no text, named after its priorities', () => {
+    expect(isEmptyFilter({ query: '', tagIds: [], priorities: [] })).toBe(true);
+    expect(isEmptyFilter({ query: '', tagIds: [], priorities: [0] })).toBe(false);
+    const labels = ['Do Today', 'This Week', 'P3', 'P4', 'P5'];
+    expect(defaultSearchName({ query: '', tagIds: [], priorities: [0, 1] }, s, labels)).toBe('Do Today, No priority');
+  });
+
+  it('offers a priority in Quick Find by its label or P number, with its open tasks counted', () => {
+    const labels = ['Do Today', 'P2', 'P3', 'P4', 'P5'];
+    const first = quickFind(s, 'p1', LIST_TITLES, undefined, [], labels)[0];
+    expect(first).toEqual({ kind: 'priority', priority: 1, title: 'Priority: Do Today', count: 2 });
+    expect(quickFind(s, 'do today', LIST_TITLES, undefined, [], labels).some((r) => r.kind === 'priority' && r.priority === 1)).toBe(true);
+    expect(quickFind(s, 'no priority', LIST_TITLES, undefined, [], labels)[0]).toMatchObject({ kind: 'priority', priority: 0, count: 1 });
+    expect(quickFind(s, 'milk', LIST_TITLES, undefined, [], labels).some((r) => r.kind === 'priority')).toBe(false);
+  });
+
+  it('is stored, checked and upgraded with the saved search (schema 17)', async () => {
+    await reset();
+    const id = await repo.createSavedSearch({ title: 'Top', query: '', tagIds: [], priorities: new Proxy([0, 2, 1], {}) as never });
+    expect((await db.savedSearches.get(id))!.priorities).toEqual([1, 2, 0]);
+    await repo.updateSavedSearch(id, { priorities: [5] });
+    const saved = (await db.savedSearches.get(id))!;
+    expect(saved.priorities).toEqual([5]);
+    expect(isValidRecord('savedSearches', saved)).toBe(true);
+    expect(isValidRecord('savedSearches', { ...saved, priorities: [6] })).toBe(false);
+    expect(isValidRecord('savedSearches', { ...saved, priorities: [1, 1] })).toBe(false);
+    const { priorities: _, ...old } = saved;
+    expect(isValidRecord('savedSearches', old)).toBe(false);
+    const tables = { areas: [], projects: [], headings: [], todos: [], checklistItems: [], tags: [], contexts: [], savedSearches: [old] };
+    const list = upgradeList({ app: 'mytasks', schema: 16, tables, settings: [] }, 17) as unknown as {
+      tables: { savedSearches: { priorities: unknown }[] };
+    };
+    expect(list.tables.savedSearches[0].priorities).toEqual([]);
   });
 });
 
@@ -168,6 +234,10 @@ describe('search and day routes', () => {
     const { hrefFor, parseHash } = await import('../src/lib/state/route');
     const search = { kind: 'search' as const, query: 'milk & eggs', tagIds: ['t1', 't2'] };
     expect(parseHash(hrefFor(search))).toEqual(search);
+    // Priorities (FR-15.1): 0 is none; anything else is left out.
+    const byPriority = { kind: 'search' as const, query: '', tagIds: [], priorities: [1, 0] as (0 | 1)[] };
+    expect(parseHash(hrefFor(byPriority))).toEqual(byPriority);
+    expect(parseHash('#/search?q=&p=9&p=x&p=2&p=2')).toEqual({ kind: 'search', query: '', tagIds: [], priorities: [2] });
     expect(parseHash('#/saved/abc')).toEqual({ kind: 'saved', id: 'abc' });
     expect(parseHash('#/filter/deadlines')).toEqual({ kind: 'filter', filter: 'deadlines' });
     expect(parseHash('#/filter/toString')).toEqual({ kind: 'home' });

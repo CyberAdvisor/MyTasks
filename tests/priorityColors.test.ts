@@ -4,7 +4,7 @@
  * and the defaults in tokens.css are checked in theme.test.ts.
  */
 import { describe, expect, it } from 'vitest';
-import { db, SCHEMA_VERSION } from '../src/lib/db/database';
+import { db } from '../src/lib/db/database';
 import { upgradeList } from '../src/lib/db/migrations';
 import * as repo from '../src/lib/db/repo';
 import { DEFAULT_SETTINGS, readSettings } from '../src/lib/model/settings';
@@ -45,10 +45,9 @@ describe('priority colours', () => {
   });
 
   it('come with schema 16: a schema-15 list is upgraded and keeps its settings', () => {
-    expect(SCHEMA_VERSION).toBe(16);
     const tables = { areas: [], projects: [], headings: [], todos: [], checklistItems: [], tags: [], contexts: [], savedSearches: [] };
     const settings = [{ key: 'priorityLabels', value: ['Now', 'Soon', 'Later', 'Maybe', 'Someday'] }];
-    const list = upgradeList({ app: 'mytasks', schema: 15, tables, settings }, SCHEMA_VERSION) as { schema: number; settings: unknown[] };
+    const list = upgradeList({ app: 'mytasks', schema: 15, tables, settings }, 16) as { schema: number; settings: unknown[] };
     expect(list.schema).toBe(16);
     expect(list.settings).toEqual(settings);
     expect(readSettings(list.settings as never).priorityColors).toEqual(DEFAULT_SETTINGS.priorityColors);

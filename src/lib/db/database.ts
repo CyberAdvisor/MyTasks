@@ -8,7 +8,7 @@
  */
 import Dexie, { type Table } from 'dexie';
 import { FIRST_DB, activeDbName } from '../gists/active';
-import { addCollapsed, addContext, addFieldTimes, addGivenContext, addReleased, addReminder, addRepeat, addSortByDate, markMoved, stripDeleted } from './migrations';
+import { addCollapsed, addContext, addFieldTimes, addGivenContext, addPriorities, addReleased, addReminder, addRepeat, addSortByDate, markMoved, stripDeleted } from './migrations';
 import type {
   Area,
   ChangeLogEntry,
@@ -23,7 +23,7 @@ import type {
 } from '../model/types';
 
 /** The current schema version; synced lists record it (FR-19.4). */
-export const SCHEMA_VERSION = 16;
+export const SCHEMA_VERSION = 17;
 
 export class MyTasksDB extends Dexie {
   areas!: Table<Area, string>;
@@ -120,6 +120,10 @@ export class MyTasksDB extends Dexie {
     });
     // Version 16: the synced setting priorityColors, P1 to P5's chip colours (FR-14.16); no record changes.
     this.version(16).stores({});
+    // Version 17: a saved search can require priorities (FR-15.1). Existing ones require none.
+    this.version(17).stores({}).upgrade(async (tx) => {
+      await tx.table('savedSearches').toCollection().modify(addPriorities);
+    });
   }
 }
 

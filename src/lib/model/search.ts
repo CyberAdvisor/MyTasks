@@ -7,7 +7,8 @@
  *
  * Matching rule (FR-9.2): case and accents are ignored, and every word of the
  * query must appear in the to-do's title, notes, checklist text or context
- * name (FR-18.6). To-dos in the Trash never match.
+ * name (FR-18.6). A search may also require tags, a context and priorities
+ * (FR-15.1). To-dos in the Trash never match.
  */
 import {
   groupByContainer,
@@ -22,14 +23,32 @@ import {
 import { bySortKey } from './order';
 import { contextTitle } from './contexts';
 import { carriesTag } from './tags';
-import type { ID, LocalDate, SavedSearch, Todo } from './types';
+import type { ID, LocalDate, PriorityChoice, SavedSearch, Todo } from './types';
+import { DEFAULT_PRIORITY_LABELS } from './settings';
 import { formatWeekdayDate } from './dates';
 
-/** What to search for: words, tags a to-do must all carry, and an optional context. */
+/**
+ * What to search for: words, tags a to-do must all carry, an optional context,
+ * and priorities a to-do must have one of (0 for none; empty for any).
+ */
 export interface SearchFilter {
   query: string;
   tagIds: ID[];
   contextId?: ID | null;
+  priorities?: PriorityChoice[];
+}
+
+/** The priorities a search can require, in the order they're offered: P1 to P5, then None (FR-15.1). */
+export const PRIORITY_CHOICES: PriorityChoice[] = [1, 2, 3, 4, 5, 0];
+
+/** A priority choice's name: the user's label, or "No priority" for 0. */
+export function priorityChoiceLabel(p: PriorityChoice, labels: string[]): string {
+  return p === 0 ? 'No priority' : (labels[p - 1] ?? `P${p}`);
+}
+
+/** The names of a filter's priorities, in the order they're offered. */
+export function priorityNames(f: SearchFilter, labels: string[]): string[] {
+  return PRIORITY_CHOICES.filter((p) => f.priorities?.includes(p)).map((p) => priorityChoiceLabel(p, labels));
 }
 
 /** Built-in searches offered by Quick Find (FR-9.3). */
@@ -75,9 +94,9 @@ function searchText(todos: Todo[], s: Snapshot): Map<ID, string> {
   );
 }
 
-/** Is the filter empty (no words, tags or context)? An empty filter matches nothing. */
+/** Is the filter empty (no words, tags, context or priorities)? An empty filter matches nothing. */
 export function isEmptyFilter(f: SearchFilter): boolean {
-  return !queryWords(f.query).length && !f.tagIds.length && !f.contextId;
+  return !queryWords(f.query).length && !f.tagIds.length && !f.contextId && !f.priorities?.length;
 }
 
 /**
@@ -93,7 +112,9 @@ export function searchTodos(s: Snapshot, f: SearchFilter): { open: Todo[]; logge
     (t) =>
       hasAll(text.get(t.id)!, words) &&
       (!f.tagIds.length || f.tagIds.every((id) => carriesTag(t, id, s))) &&
-      (!f.contextId || t.contextId === f.contextId),
+      (!f.contextId || t.contextId === f.contextId) &&
+      // The priority the task shows, the user's or an automatic one (FR-15.1).
+      (!f.priorities?.length || f.priorities.includes(t.priority ?? 0)),
   );
   return {
     open: bySortKey(matches.filter(isOpen)),
@@ -119,13 +140,17 @@ export function savedSearchesInOrder(s: Snapshot): SavedSearch[] {
   return bySortKey(s.savedSearches);
 }
 
-/** Default name for a new saved search: the search text, else the tag and context names (FR-15.1). */
-export function defaultSearchName(f: SearchFilter, s: Snapshot): string {
+/**
+ * Default name for a new saved search: the search text, else the tag,
+ * context and priority names (FR-15.1).
+ */
+export function defaultSearchName(f: SearchFilter, s: Snapshot, labels: string[] = DEFAULT_PRIORITY_LABELS): string {
   const text = f.query.trim();
   if (text) return text;
   const names = bySortKey(s.tags.filter((t) => f.tagIds.includes(t.id))).map((t) => t.title || 'Untitled');
   const context = contextTitle(f.contextId ?? null, s);
   if (context) names.push(context);
+  names.push(...priorityNames(f, labels));
   return names.join(', ') || 'Search';
 }
 
@@ -152,6 +177,7 @@ export type FindResult =
   | { kind: 'area'; id: ID; title: string }
   | { kind: 'project'; id: ID; title: string; logged: boolean }
   | { kind: 'tag'; id: ID; title: string }
+  | { kind: 'priority'; priority: PriorityChoice; title: string; count: number }
   | { kind: 'todo'; todo: Todo; logged: boolean }
   | { kind: 'move-completed'; title: string; waiting: WaitingItems }
   | { kind: 'note'; date: LocalDate; title: string; line: string }
@@ -172,6 +198,21 @@ export interface FindNote {
   text: string;
 }
 
+/**
+ * The priorities whose name holds every word (FR-15.1): "priority" with the
+ * user's label or P1 to P5, and "no priority" or "priority none" for none.
+ * Each opens a search for its open tasks, counted.
+ */
+function findPriorities(s: Snapshot, words: string[], labels: string[]): FindResult[] {
+  return PRIORITY_CHOICES.flatMap((p) => {
+    const label = priorityChoiceLabel(p, labels);
+    const names = p === 0 ? ['no priority', 'priority none'] : [`priority ${label}`, `priority p${p}`];
+    if (!names.some((n) => hasAll(fold(n), words))) return [];
+    const count = openMatchCount(s, { query: '', tagIds: [], priorities: [p] });
+    return [{ kind: 'priority' as const, priority: p, title: `Priority: ${label}`, count }];
+  });
+}
+
 /** The daily notes holding every word, newest first, each with its first matching line. */
 function findNotes(notes: Iterable<FindNote>, words: string[]): FindResult[] {
   return [...notes]
@@ -189,7 +230,8 @@ function findNotes(notes: Iterable<FindNote>, words: string[]): FindResult[] {
  * Quick Find results for `query`: the Move Completed Items command (when
  * `waiting`, the current view's waiting items, is not empty), lists, built-in
  * filters, saved searches,
- * areas, projects and tags whose name matches, then matching to-dos (open
+ * areas, projects and tags whose name matches, the priorities named (with
+ * `priorityLabels`, FR-15.1), then matching to-dos (open
  * first, logged last), then the daily notes holding every word (`notes`,
  * FR-24.5), then a row that opens the full results page.
  * `listTitles` gives the built-in lists' display names.
@@ -200,6 +242,7 @@ export function quickFind(
   listTitles: Record<BuiltInList, string>,
   waiting: WaitingItems = { todos: [], projects: [] },
   notes: Iterable<FindNote> = [],
+  priorityLabels: string[] = DEFAULT_PRIORITY_LABELS,
 ): FindResult[] {
   const words = queryWords(query);
   if (!words.length) return [];
@@ -225,6 +268,7 @@ export function quickFind(
     results.push({ kind: 'project', id: p.id, title: p.title, logged: isClosed(p) });
   }
   for (const t of bySortKey(s.tags)) if (named(t.title)) results.push({ kind: 'tag', id: t.id, title: t.title });
+  results.push(...findPriorities(s, words, priorityLabels));
 
   const { open, logged } = searchTodos(s, { query, tagIds: [] });
   const todos = [

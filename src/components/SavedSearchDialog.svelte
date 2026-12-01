@@ -1,14 +1,15 @@
 <!--
   Name a new saved search, or edit one (FR-15.1, FR-15.5, FR-18.6): its name,
-  search text, the tags a to-do must carry and an optional context.
+  search text, the tags a to-do must carry, an optional context and the
+  priorities it may have (any of those chosen, FR-15.1).
 -->
 <script lang="ts">
-  import { snapshot } from '../lib/state/live';
+  import { settings, snapshot } from '../lib/state/live';
   import { bySortKey } from '../lib/model/order';
   import { contextsInOrder } from '../lib/model/contexts';
-  import { isEmptyFilter } from '../lib/model/search';
+  import { isEmptyFilter, PRIORITY_CHOICES, priorityChoiceLabel } from '../lib/model/search';
   import type { SavedSearchFields } from '../lib/db/repo';
-  import type { ID } from '../lib/model/types';
+  import type { ID, PriorityChoice } from '../lib/model/types';
 
   let {
     title,
@@ -32,10 +33,12 @@
   let tagIds = $state<ID[]>([...initial.tagIds]);
   // svelte-ignore state_referenced_locally
   let contextId = $state<ID | null>(initial.contextId ?? null);
+  // svelte-ignore state_referenced_locally
+  let priorities = $state<PriorityChoice[]>([...(initial.priorities ?? [])]);
 
   let tags = $derived(bySortKey($snapshot.tags));
   let contexts = $derived(contextsInOrder($snapshot));
-  let valid = $derived(name.trim() !== '' && !isEmptyFilter({ query, tagIds, contextId }));
+  let valid = $derived(name.trim() !== '' && !isEmptyFilter({ query, tagIds, contextId, priorities }));
 
   $effect(() => {
     dialog.showModal();
@@ -45,9 +48,13 @@
     tagIds = tagIds.includes(id) ? tagIds.filter((t) => t !== id) : [...tagIds, id];
   }
 
+  function togglePriority(p: PriorityChoice) {
+    priorities = priorities.includes(p) ? priorities.filter((x) => x !== p) : [...priorities, p];
+  }
+
   function submit(e: SubmitEvent) {
     e.preventDefault();
-    if (valid) onsave({ title: name, query, tagIds, contextId });
+    if (valid) onsave({ title: name, query, tagIds, contextId, priorities });
   }
 </script>
 
@@ -99,8 +106,30 @@
         </div>
       </fieldset>
     {/if}
+    <fieldset>
+      <legend>Only tasks with priority</legend>
+      <div class="tags">
+        {#each PRIORITY_CHOICES as p (p)}
+          {@const on = priorities.includes(p)}
+          <button
+            type="button"
+            class="pill prio-choice"
+            class:on
+            style:--chip={p ? `var(--p${p})` : undefined}
+            style:--chip-ink={p ? `var(--p${p}-ink)` : undefined}
+            aria-pressed={on}
+            onclick={() => togglePriority(p)}
+          >
+            {#if p}<span class="dot" aria-hidden="true"></span>{/if}
+            {priorityChoiceLabel(p, $settings.priorityLabels)}
+          </button>
+        {/each}
+      </div>
+    </fieldset>
     {#if !valid}
-      <p class="hint">{name.trim() ? 'Enter words to search for, or pick a tag or context.' : 'Enter a name.'}</p>
+      <p class="hint">
+        {name.trim() ? 'Enter words to search for, or pick a tag, context or priority.' : 'Enter a name.'}
+      </p>
     {/if}
     <div class="actions">
       <button type="button" class="btn-plain" onclick={oncancel}>Cancel</button>
@@ -166,6 +195,27 @@
     background: var(--accent);
     border-color: var(--accent);
     color: var(--on-accent);
+  }
+  /* A priority shows its colour as a dot, and fills with it when chosen (FR-14.16). */
+  .prio-choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .prio-choice .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--chip);
+  }
+  .prio-choice.on[style] {
+    background: var(--chip);
+    border-color: var(--chip);
+    color: var(--chip-ink);
+    font-weight: 600;
+  }
+  .prio-choice.on .dot {
+    display: none;
   }
   .hint {
     margin: 0 0 10px;

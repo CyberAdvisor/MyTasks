@@ -4,14 +4,14 @@
  * Routes: `#/inbox`, `#/today`, `#/scheduled`, `#/unscheduled`, `#/deferred`,
  * `#/logbook`, `#/trash`, `#/area/<id>`, `#/project/<id>`, `#/settings` (or
  * `#/settings/<category>`, FR-25.1), and `#/` (the
- * phone Home screen of lists). Search pages: `#/search?q=<text>&tag=<id>`,
+ * phone Home screen of lists). Search pages: `#/search?q=<text>&tag=<id>&p=<0–5>`,
  * `#/saved/<id>` and `#/filter/<name>`. A day of the sidebar calendar (FR-24.3):
  * `#/day/<YYYY-MM-DD>`. Hash routes work on any static host.
  */
 import { readable, type Readable } from 'svelte/store';
 import type { BuiltInList, ViewRef } from '../model/lists';
 import { FILTER_TITLES, type BuiltInFilter } from '../model/search';
-import type { ID, LocalDate } from '../model/types';
+import type { ID, LocalDate, PriorityChoice } from '../model/types';
 import { isLocalDate } from '../sync/validate';
 import { isSettingsCategory, type SettingsCategory } from '../model/settingsCategories';
 
@@ -22,7 +22,8 @@ export type Route =
   | { kind: 'project'; id: ID }
   /** A Settings category (FR-25.1); `section: 'notes'` is Your data at the daily notes' size and Archive Notes…. */
   | { kind: 'settings'; category?: SettingsCategory; section?: 'notes' }
-  | { kind: 'search'; query: string; tagIds: ID[] }
+  /** `priorities`: P1 to P5, 0 for none (FR-15.1); left out for any. */
+  | { kind: 'search'; query: string; tagIds: ID[]; priorities?: PriorityChoice[] }
   | { kind: 'saved'; id: ID }
   | { kind: 'filter'; filter: BuiltInFilter }
   | { kind: 'day'; date: LocalDate };
@@ -36,7 +37,15 @@ export function parseHash(hash: string): Route {
   if (parts.length === 0) return { kind: 'home' };
   if (parts[0] === 'search') {
     const params = new URLSearchParams(search);
-    return { kind: 'search', query: params.get('q') ?? '', tagIds: params.getAll('tag') };
+    const priorities = [...new Set(params.getAll('p'))]
+      .filter((p) => /^[0-5]$/.test(p))
+      .map((p) => Number(p) as PriorityChoice);
+    return {
+      kind: 'search',
+      query: params.get('q') ?? '',
+      tagIds: params.getAll('tag'),
+      ...(priorities.length ? { priorities } : {}),
+    };
   }
   if (parts[0] === 'saved' && parts[1]) return { kind: 'saved', id: parts[1] };
   if (parts[0] === 'filter' && Object.keys(FILTER_TITLES).includes(parts[1])) {
@@ -70,6 +79,7 @@ export function hrefFor(r: Route): string {
     case 'search': {
       const params = new URLSearchParams({ q: r.query });
       r.tagIds.forEach((id) => params.append('tag', id));
+      r.priorities?.forEach((p) => params.append('p', String(p)));
       return `#/search?${params}`;
     }
     case 'saved':
