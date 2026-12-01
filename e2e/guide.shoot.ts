@@ -99,9 +99,8 @@ test('Mac', async ({ browser }) => {
   // Start dates and deadlines: the card's Start Date picker.
   await go(page, '#/project/ces', 'Book flights to Las Vegas');
   await openCard(page, 'Book flights to Las Vegas');
-  // A task with a start date shows it as the first chip on the left; one without, a Start Date button.
-  const empty = card(page).getByRole('button', { name: 'Start Date', exact: true });
-  await ((await empty.count()) ? empty : card(page).locator('.left button.chip').first()).click();
+  // The Start Date slot is titled "Start Date" whether it shows a date or its icon.
+  await card(page).getByTitle('Start Date', { exact: true }).click();
   const when = page.getByRole('dialog', { name: 'Start Date' });
   await expect(when).toBeVisible();
   await shot(page, 'start-dates-and-deadlines', [card(page), when]);
