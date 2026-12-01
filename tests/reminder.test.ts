@@ -11,12 +11,12 @@ import { upgradeList } from '../src/lib/db/migrations';
 import { addDays, today } from '../src/lib/model/dates';
 import {
   copyReminderOf, formatTime, isReminderAt, isReminderTime, parseTime, parseTypedReminder,
-  newTaskReminder, reminderLabel, reminderPresets, reminderRowLabel, templateReminder,
+  reminderLabel, reminderPresets, reminderRowLabel, templateReminder,
 } from '../src/lib/model/reminder';
 import { isValidRecord } from '../src/lib/sync/validate';
 import { readRows } from '../src/lib/import/rows';
 import type { RepeatRule } from '../src/lib/model/types';
-import { todo } from './helpers';
+import { todo, makeTodo } from './helpers';
 import Dexie from 'dexie';
 
 /** Wednesday, November 25, 2026, at 7:14 AM. */
@@ -128,7 +128,7 @@ describe('reminders on tasks', () => {
     const id = await repo.createTodo({ title: 'Call' });
     await repo.setReminder(id, '2026-11-26T09:00');
     expect((await db.todos.get(id))!.reminder).toBe('2026-11-26T09:00');
-    const pills = await repo.createTodo({ title: 'Pills', reminder: '2026-11-26T10:00' });
+    const pills = await makeTodo({ title: 'Pills', reminder: '2026-11-26T10:00' });
     await repo.setRepeat(pills, rule(), today());
     expect((await db.todos.get(pills))!.reminder).toBe('10:00');
     await repo.setReminder(pills, `${addDays(today(), 3)}T08:30`);
@@ -136,36 +136,29 @@ describe('reminders on tasks', () => {
   });
 
   it("each copy reminds at the template's time on its own day", async () => {
-    const pills = await repo.createTodo({ title: 'Pills', reminder: '2026-11-26T10:00' });
+    const pills = await makeTodo({ title: 'Pills', reminder: '2026-11-26T10:00' });
     await repo.setRepeat(pills, rule(), today());
     const copy = (await db.todos.toArray()).find((t) => t.repeatOf === pills)!;
     expect(copy.reminder).toBe(`${today()}T10:00`);
   });
 
   it('stopping the repeat puts the time on the date it keeps', async () => {
-    const pills = await repo.createTodo({ title: 'Pills', reminder: '2026-11-26T10:00' });
+    const pills = await makeTodo({ title: 'Pills', reminder: '2026-11-26T10:00' });
     await repo.setRepeat(pills, rule(), addDays(today(), 2));
     await repo.stopRepeat(pills);
     expect((await db.todos.get(pills))!.reminder).toBe(`${addDays(today(), 2)}T10:00`);
   });
 
-  it('a new task keeps a date and time; in a repeating project\'s template, the time only (Quick Entry, FR-8.1)', async () => {
-    expect(newTaskReminder('2026-11-26T09:00', false)).toBe('2026-11-26T09:00');
-    expect(newTaskReminder('2026-11-26T09:00', true)).toBe('09:00');
-    expect(newTaskReminder('09:00', true)).toBe('09:00');
-    expect(newTaskReminder('09:00', false)).toBeNull(); // no day to ring on
-    expect(newTaskReminder(null, true)).toBeNull();
+  it("a task in a repeating project's template keeps the time only (FR-3.8)", async () => {
     const projectId = await repo.createProject({ title: 'Week' });
     await repo.setProjectRepeat(projectId, rule({ unit: 'week' }), addDays(today(), 3));
-    const inTemplate = await repo.createTodo({ title: 'Plan', projectId, reminder: '2026-11-26T08:00' });
+    const inTemplate = await makeTodo({ title: 'Plan', projectId, reminder: '2026-11-26T08:00' });
     expect((await db.todos.get(inTemplate))!.reminder).toBe('08:00');
-    const loose = await repo.createTodo({ title: 'Call', reminder: '08:00' });
-    expect((await db.todos.get(loose))!.reminder).toBeNull();
   });
 
   it("a repeating project's tasks keep a time, and its copies' tasks a date", async () => {
     const projectId = await repo.createProject({ title: 'Week' });
-    const task = await repo.createTodo({ title: 'Plan', projectId, reminder: '2026-11-26T08:00' });
+    const task = await makeTodo({ title: 'Plan', projectId, reminder: '2026-11-26T08:00' });
     await repo.setProjectRepeat(projectId, rule({ unit: 'week' }), today());
     expect((await db.todos.get(task))!.reminder).toBe('08:00');
     const copyTask = (await db.todos.toArray()).find((t) => t.projectId !== projectId && t.title === 'Plan')!;

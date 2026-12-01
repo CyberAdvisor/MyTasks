@@ -12,6 +12,7 @@ import { clearUndo, undo } from '../src/lib/db/history';
 import { readLocal } from '../src/lib/sync/local';
 import { mergePayloads, SYNCED_TABLES, type Payload } from '../src/lib/sync/payload';
 import type { BaseRecord, EntityName } from '../src/lib/model/types';
+import { makeTodo } from './helpers';
 
 beforeEach(async () => {
   await db.delete();
@@ -37,7 +38,7 @@ function payload(over: Partial<Payload['tables']> = {}, settings: Payload['setti
 describe('deleting keeps only id, deletedAt and modifiedAt', () => {
   it('on every deletion path, on the device and in the upload', async () => {
     // Emptied from Trash: a task with notes and a checklist, and a project with a heading and a task.
-    const a = await repo.createTodo({ title: 'SECRET-A', notes: 'SECRET-A notes', checklist: [{ title: 'SECRET-A item', completed: false }] });
+    const a = await makeTodo({ title: 'SECRET-A', notes: 'SECRET-A notes', checklist: [{ title: 'SECRET-A item', completed: false }] });
     await repo.setTodoTrashed(a, true);
     const p = await repo.createProject({ title: 'SECRET-P' });
     await repo.createHeading(p, 'SECRET-P heading');
@@ -45,7 +46,7 @@ describe('deleting keeps only id, deletedAt and modifiedAt', () => {
     await repo.setProjectTrashed(p, true);
     await repo.emptyTrash();
     // Delete Immediately.
-    const b = await repo.createTodo({ title: 'SECRET-B', checklist: [{ title: 'SECRET-B item', completed: true }] });
+    const b = await makeTodo({ title: 'SECRET-B', checklist: [{ title: 'SECRET-B item', completed: true }] });
     await repo.setTodoTrashed(b, true);
     await repo.deleteTodoForever(b);
     // A heading, an area, a context, a saved search and a checklist item.

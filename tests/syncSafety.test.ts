@@ -15,6 +15,7 @@ import { GistError, REQUEST_TIMEOUT_MS, isRawUrl, readGist } from '../src/lib/sy
 import { createList, joinList } from '../src/lib/sync/setup';
 import { RATE_LIMIT_FALLBACK_MS, RATE_LIMIT_MARGIN_MS, SyncEngine, sync } from '../src/lib/sync/sync.svelte';
 import { FakeGitHub } from './fakeGitHub';
+import { makeTodo } from './helpers';
 
 let gh: FakeGitHub;
 /** Every request the app made, as "METHOD url". */
@@ -224,7 +225,7 @@ describe('upload size (review follow-up 2)', () => {
   const HUGE = 'x'.repeat(4_000_000);
 
   it('Setup makes no gist from a list too large to upload', async () => {
-    await repo.createTodo({ title: 'big', notes: HUGE });
+    await makeTodo({ title: 'big', notes: HUGE });
     await expect(createList('good', 'correct horse', ACK)).rejects.toMatchObject({ code: 'toolarge' });
     expect(gh.gists.size).toBe(0);
   });
@@ -243,7 +244,7 @@ describe('upload size (review follow-up 2)', () => {
   it('Change Passphrase and Recreate Gist upload nothing too large', async () => {
     const config = await connectedDevice();
     const before = gh.file(config.gistId);
-    await repo.createTodo({ title: 'big', notes: HUGE });
+    await makeTodo({ title: 'big', notes: HUGE });
     await expect(sync.changePassphrase('correct horse', 'new passphrase')).rejects.toMatchObject({ code: 'toolarge' });
     expect(gh.file(config.gistId)).toBe(before);
     expect((await loadConfig())!.salt).toBe(config.salt);

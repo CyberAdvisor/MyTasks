@@ -12,7 +12,7 @@ import { contextTitle, contextsInOrder } from '../src/lib/model/contexts';
 import { todayGroups } from '../src/lib/model/lists';
 import { defaultSearchName, isEmptyFilter, openMatchCount, searchTodos } from '../src/lib/model/search';
 import { readSettings } from '../src/lib/model/settings';
-import { snap, snapshotOf, todo } from './helpers';
+import { snap, snapshotOf, todo, makeTodo } from './helpers';
 
 beforeEach(async () => {
   await db.delete();
@@ -69,7 +69,7 @@ describe('managing contexts in Settings (FR-18.2)', () => {
 
   it('deleting a context clears it from tasks and saved searches, as one undo step', async () => {
     const home = await repo.createContext('Home');
-    const t = await repo.createTodo({ title: 'x', contextId: home });
+    const t = await makeTodo({ title: 'x', contextId: home });
     const saved = await repo.createSavedSearch({ title: 'At home', query: '', tagIds: [], contextId: home });
 
     await repo.deleteContext(home);
@@ -88,7 +88,7 @@ describe('a task’s context (FR-18.1, FR-18.3)', () => {
   it('is set, changed and cleared, and kept by Duplicate', async () => {
     const home = await repo.createContext('Home');
     const phone = await repo.createContext('Phone');
-    const t = await repo.createTodo({ title: 'Call', contextId: home });
+    const t = await makeTodo({ title: 'Call', contextId: home });
     expect((await db.todos.get(t))?.contextId).toBe(home);
 
     await repo.setContext(t, phone);
@@ -111,7 +111,7 @@ describe('a task’s context (FR-18.1, FR-18.3)', () => {
 describe('search and saved searches (FR-18.6)', () => {
   it('matches context names and filters by context', async () => {
     const home = await repo.createContext('Home');
-    await repo.createTodo({ title: 'Fix the tap', contextId: home });
+    await makeTodo({ title: 'Fix the tap', contextId: home });
     await repo.createTodo({ title: 'Fix the bike' });
     const s = await snap();
 
@@ -125,7 +125,7 @@ describe('search and saved searches (FR-18.6)', () => {
 
   it('a saved search keeps its context and counts only matching tasks', async () => {
     const home = await repo.createContext('Home');
-    await repo.createTodo({ title: 'a', contextId: home });
+    await makeTodo({ title: 'a', contextId: home });
     await repo.createTodo({ title: 'b' });
     const id = await repo.createSavedSearch({ title: 'Home', query: '', tagIds: [], contextId: home });
     const s = await snap();

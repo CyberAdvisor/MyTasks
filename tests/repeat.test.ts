@@ -18,7 +18,7 @@ import { afterCompletionDate, copyId, dueCopy, firstDate, nextAfter, ruleText, u
 import { isValidRecord } from '../src/lib/sync/validate';
 import { bySortKey } from '../src/lib/model/order';
 import type { RepeatRule } from '../src/lib/model/types';
-import { snap } from './helpers';
+import { snap, makeTodo } from './helpers';
 
 /** A rule with defaults: fixed, every 1 day. */
 function rule(over: Partial<RepeatRule> = {}): RepeatRule {
@@ -138,7 +138,7 @@ describe('copies', () => {
   /** A weekly task on today's weekday, starting today. */
   async function weeklyToday(over: Partial<RepeatRule> = {}, priority?: 1 | 2 | 3 | 4 | 5) {
     const projectId = await repo.createProject({ title: 'Home' });
-    const id = await repo.createTodo({ title: 'Water plants', projectId, priority });
+    const id = await makeTodo({ title: 'Water plants', projectId, priority });
     await repo.addChecklistItems(id, ['fern', 'palm']);
     await repo.setRepeat(id, rule({ unit: 'week', weekdays: [weekday(today())], ...over }), today());
     return id;
@@ -453,10 +453,10 @@ describe('repeating projects (FR-4.6)', () => {
   async function weeklyReview() {
     const areaId = await repo.createArea('Work');
     const id = await repo.createProject({ title: 'Weekly review', notes: 'Every Friday', areaId });
-    const inbox = await repo.createTodo({ title: 'Clear inbox', projectId: id, startDate: addDays(today(), 1), deadline: addDays(today(), 3) });
+    const inbox = await makeTodo({ title: 'Clear inbox', projectId: id, startDate: addDays(today(), 1), deadline: addDays(today(), 3) });
     await repo.addChecklistItems(inbox, ['mail', 'notes']);
     const plan = await repo.createHeading(id, 'Plan');
-    await repo.createTodo({ title: 'Plan next week', projectId: id, headingId: plan, priority: 2 });
+    await makeTodo({ title: 'Plan next week', projectId: id, headingId: plan, priority: 2 });
     const old = await repo.createHeading(id, 'Old');
     await repo.createTodo({ title: 'Archived task', projectId: id, headingId: old });
     await repo.archiveHeading(old);

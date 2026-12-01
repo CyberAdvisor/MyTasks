@@ -1,8 +1,9 @@
 /** Shared test helpers. */
 import { db } from '../src/lib/db/database';
+import * as repo from '../src/lib/db/repo';
 import { uuidv7 } from '../src/lib/model/ids';
 import type { Snapshot } from '../src/lib/model/lists';
-import type { Project, Todo } from '../src/lib/model/types';
+import type { ID, LocalDate, Priority, Project, Todo } from '../src/lib/model/types';
 
 /** Load the current database contents the way the app does. */
 export async function snap(): Promise<Snapshot> {
@@ -92,4 +93,36 @@ export function project(over: Partial<Project> = {}): Project {
     repeatOf: null,
     ...over,
   };
+}
+
+/** A new task's placement and start, plus the fields a test sets on it at once. */
+export interface TaskSetup extends repo.NewTodo {
+  notes?: string;
+  deadline?: LocalDate | null;
+  reminder?: string | null;
+  tagIds?: ID[];
+  /** The user's own priority; omit for no choice. */
+  priority?: Priority | null;
+  contextId?: ID | null;
+  checklist?: { title: string; completed: boolean }[];
+}
+
+/**
+ * Create a task with `repo.createTodo`, then set each field given through
+ * the repo's own setters, as a person would in its card.
+ */
+export async function makeTodo(opts: TaskSetup = {}): Promise<ID> {
+  const { notes, deadline, reminder, tagIds, priority, contextId, checklist, ...start } = opts;
+  const id = await repo.createTodo(start);
+  if (notes !== undefined) await repo.updateTodoText(id, { notes });
+  if (priority !== undefined) await repo.setPriority(id, priority);
+  if (contextId !== undefined) await repo.setContext(id, contextId);
+  for (const tagId of tagIds ?? []) await repo.toggleTag('todos', id, tagId, true);
+  if (reminder !== undefined) await repo.setReminder(id, reminder);
+  if (deadline !== undefined) await repo.setDeadline(id, deadline);
+  if (checklist?.length) {
+    const itemIds = await repo.addChecklistItems(id, checklist.map((c) => c.title));
+    for (const [i, c] of checklist.entries()) if (c.completed) await repo.updateChecklistItem(itemIds[i], { completed: true });
+  }
+  return id;
 }

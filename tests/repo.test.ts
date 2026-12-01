@@ -12,7 +12,7 @@ import {
   trashTodos,
   unscheduledGroups,
 } from '../src/lib/model/lists';
-import { snap } from './helpers';
+import { snap, makeTodo } from './helpers';
 
 beforeEach(async () => {
   await db.delete();
@@ -93,7 +93,7 @@ describe('tasks', () => {
 
   it('empties a trashed project with its tasks and checklists, logging each deletion', async () => {
     const p = await repo.createProject({ title: 'P' });
-    const inside = await repo.createTodo({ title: 'in', projectId: p, checklist: [{ title: 'c', completed: false }] });
+    const inside = await makeTodo({ title: 'in', projectId: p, checklist: [{ title: 'c', completed: false }] });
     const loose = await repo.createTodo({ title: 'loose' });
     const kept = await repo.createTodo({ title: 'kept' });
     await repo.setProjectTrashed(p, true);
@@ -114,7 +114,7 @@ describe('tasks', () => {
 
   it('writes no change log (removed in 1.3.7, review C2), and empties an old one', async () => {
     await db.changeLog.add({ entity: 'todos', entityId: 'old', fields: ['title'], at: '2026-01-01T00:00:00.000Z' });
-    const id = await repo.createTodo({ title: 'x', checklist: [{ title: 'c', completed: false }] });
+    const id = await makeTodo({ title: 'x', checklist: [{ title: 'c', completed: false }] });
     await repo.updateTodoText(id, { title: 'y' });
     await repo.setTodoTrashed(id, true);
     await repo.emptyTrash();
