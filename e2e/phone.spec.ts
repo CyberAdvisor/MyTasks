@@ -8,8 +8,9 @@
  * of the Home screen with Daily Notes on (FR-24.2).
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { connect, restoreSample, titleGaps } from './app';
+import { addCalendar, connect, restoreSample, synced, titleGaps } from './app';
 import { fakeGitHub } from './fakeGitHub';
+import { toLocalDate } from '../src/lib/model/dates';
 
 test('Home screen of lists, a list, and the + button', async ({ page, context }) => {
   await fakeGitHub(context);
@@ -579,3 +580,56 @@ test('Settings is a list of categories, each its own page with ‹ Settings (FR-
   await expect(nav).toBeVisible();
 });
 
+
+test('a new task at the end of a long list opens with its whole card on screen, above the + (FR-1.1)', async ({ page, context }) => {
+  await fakeGitHub(context);
+  await connect(page);
+  await page.getByRole('navigation', { name: 'Lists' }).getByRole('link', { name: 'Inbox' }).click();
+  const plus = page.locator('button.plus');
+  const card = page.getByRole('group', { name: 'Edit task' });
+  for (let i = 1; i <= 20; i++) {
+    await plus.click();
+    await card.getByPlaceholder('New Task').fill(`Task ${i}`);
+    await card.getByPlaceholder('New Task').press('Enter');
+    await expect(card).toBeHidden();
+  }
+  await plus.click();
+  await expect(card.getByPlaceholder('New Task')).toBeFocused();
+  // Once it has grown to its full height and scrolled, all of it is above the +.
+  await expect(async () => {
+    const box = (await card.boundingBox())!;
+    const plusBox = (await plus.boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(plusBox.y);
+  }).toPass();
+});
+
+test('on a 375 px phone a new task’s fields fit one row, with Move and ⋯ beside the title (FR-1.2)', async ({ page, context }) => {
+  await page.setViewportSize({ width: 375, height: 700 });
+  const gh = await fakeGitHub(context);
+  await connect(page);
+  await synced(page);
+  const today = toLocalDate(new Date());
+  await addCalendar(gh, { format: 1, from: today, to: today, calendars: [], events: [], reminders: true });
+  await page.reload();
+  await synced(page);
+  // In Today a new task starts with its Today and P2 chips, the widest a new task's bar gets.
+  await page.getByRole('navigation', { name: 'Lists' }).getByRole('link', { name: 'Today' }).click();
+  await page.locator('button.plus').click();
+  const card = page.getByRole('group', { name: 'Edit task' });
+  await expect(card.getByRole('button', { name: 'Priority: P2' })).toBeVisible();
+  // Each slot's middle: a chip is shorter than an icon button, and both sit centred on the row.
+  const top = async (l: Locator) => {
+    const b = (await l.boundingBox())!;
+    return Math.round(b.y + b.height / 2);
+  };
+  const slots = ['Start Date', 'Deadline', 'Priority', 'Tags', 'Reminder', 'Checklist', 'Context'].map((t) => card.getByTitle(t, { exact: true }));
+  const first = await top(slots[0]);
+  for (const slot of slots) expect(Math.abs((await top(slot)) - first)).toBeLessThanOrEqual(4);
+  const title = card.getByLabel('Title', { exact: true });
+  for (const name of ['Move', 'More actions']) {
+    const button = card.getByRole('button', { name, exact: true });
+    expect(await top(button)).toBeLessThan(first);
+    expect(Math.abs((await top(button)) - (await top(title)))).toBeLessThanOrEqual(14);
+  }
+});
