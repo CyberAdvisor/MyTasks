@@ -27,7 +27,6 @@ export type Command =
   | 'new-todo'
   | 'new-project'
   | 'new-heading'
-  | 'quick-entry'
   | 'open'
   | 'select-prev'
   | 'select-next'
@@ -86,10 +85,9 @@ interface Binding {
 }
 
 export const BINDINGS: Binding[] = [
-  { command: 'new-todo', label: 'New Task', app: ['Mod+N'], tab: ['N'], both: ['Space'] },
+  { command: 'new-todo', label: 'New Task', app: ['Mod+N'], tab: ['N'], both: ['Space', 'Ctrl+Space'] },
   { command: 'new-project', label: 'New Project', both: ['Mod+Alt+N'] },
   { command: 'new-heading', label: 'New Heading', app: ['Mod+Shift+N'], tab: ['Alt+H'] },
-  { command: 'quick-entry', label: 'Quick Entry', both: ['Ctrl+Space'] },
   { command: 'open', label: 'Open selected task', both: ['Enter'] },
   { command: 'select-prev', label: 'Select previous task', both: ['Up'] },
   { command: 'select-next', label: 'Select next task', both: ['Down'] },
@@ -296,6 +294,22 @@ export function formatKeys(keys: string, mac: boolean): string {
     })
     .join(' then ');
 }
+
+/**
+ * Keys inside an open task's card (FR-1.2), shown in Keyboard Help's "While
+ * editing a task" and the Guide's Keyboard shortcuts. The card and its
+ * pickers handle them (TodoCard, FieldBar, focusCycle, Popover), not the
+ * resolver above.
+ */
+export const EDITING_KEYS: { label: string; keys: string[] }[] = [
+  { label: 'Next or previous field (Tab only moves)', keys: ['Tab', 'Shift+Tab'] },
+  { label: "Open a field's picker", keys: ['Space', 'Down'] },
+  { label: 'Choose in a picker', keys: ['Enter'] },
+  { label: 'Close a picker', keys: ['Escape'] },
+  { label: 'Save and close, from the title or a field button', keys: ['Enter'] },
+  { label: 'Save and close, from anywhere', keys: ['Mod+Enter', 'Escape'] },
+  { label: 'New line in notes; next item in a checklist', keys: ['Enter'] },
+];
 
 /**
  * Type-ahead for New To-Do (FR-1.1): the text typed so far, after one more

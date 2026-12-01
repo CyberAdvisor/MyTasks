@@ -4,6 +4,18 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.17.0"></a>
+
+## 1.17.0 — 2026-12-01
+
+### Changed
+
+- Adding a task works one way everywhere. New Task in the toolbar, the round + button on phones, Ctrl+Space, N, Space and Cmd+N all add the task where you are and open its card, ready to type. From search results the task goes to the Inbox, which opens with its card. The separate New Task dialog (Quick Entry) is gone.
+- What you type is always kept: Esc, Cmd+Return, Return in the title or on a field, and a click or tap outside all save and close the card. A new task closed with nothing typed (no title, notes or checklist) is taken back, with nothing left to undo.
+- A task's details always sit in the same place and order: Start Date, Deadline, Priority, Tags, Reminder (once reminders are on), Checklist, Context. An empty one shows its icon; once set, the same place shows its value, so the row never rearranges.
+- Tab moves between a task's fields in that order without opening their pickers. Space or Down opens a picker; after a choice, focus goes straight back to the field, so Return then saves and closes.
+- Keyboard Help lists the keys for editing a task.
+
 <a id="v1.16.9"></a>
 
 ## 1.16.9 — 2026-11-30

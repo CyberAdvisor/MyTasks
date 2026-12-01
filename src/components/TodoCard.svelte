@@ -1,12 +1,14 @@
 <!--
   Expanded to-do card (FR-1.2): title, notes, checklist, then the fields
   (tags, When, deadline, reminder, priority and context) in the bar shared
-  with Quick Entry (FieldBar), with Move and ⋯ at its end.
+  (FieldBar), with Move and ⋯ at its end.
   Below the card, a blue link names the to-do's project or
   area, with Go to Project and Change Project (the Move dialog).
+  New Task and every + button open this card for a task just added (FR-1.1).
   Edits save as you type, debounced 300 ms; there is no Save button.
   Escape, Cmd/Ctrl+Return from any field, Return in the title or on a
-  field's button, or a click outside saves what was typed and closes it. With Settings › Task Titles on, the words just typed in the
+  field's button, or a click outside saves what was typed and closes it; a
+  new task closed with nothing typed is taken back. With Settings › Task Titles on, the words just typed in the
   title that it will read are highlighted, with what they set underneath
   (FR-1.12).
   A repeating task's template (FR-4.3, FR-4.4) shows its rule and next dates
@@ -152,6 +154,16 @@
   }
 
   /**
+   * A task just added (FR-1.1) whose card closes with nothing typed (no title,
+   * notes or checklist) is taken back, so no empty task is left in the list.
+   */
+  function dropIfBlank() {
+    if (ui.newTaskId !== listed.id) return;
+    ui.newTaskId = null;
+    if (!title.trim() && !notes.trim() && checklistItems.length === 0) void repo.discardNewTodo(listed.id);
+  }
+
+  /**
    * Read the dates and details typed in the title since it was last read
    * (FR-1.12): on Return, on leaving the title and when the card closes
    * (not on teardown, whose copy of the title can be stale).
@@ -239,7 +251,10 @@
     return () => document.removeEventListener('keydown', onKey);
   });
 
-  onDestroy(flush);
+  onDestroy(() => {
+    flush();
+    dropIfBlank();
+  });
   // Leaving the app saves the typed title and notes at once (review C7).
   $effect(() => onHide(flush));
 
@@ -345,7 +360,6 @@
       priority: todo.priority,
       contextId: todo.contextId,
       tagIds: todo.tagIds,
-      hasChecklist: checklistItems.length > 0,
     }}
     {ref}
     {template}

@@ -18,7 +18,6 @@ import { fullSnapshot } from './live';
 import { holdInInbox, inboxShown, openHold } from './held';
 import { readFlag, writeFlag } from './flags';
 import type { ID, Todo } from '../model/types';
-import type { TodoDraft } from './draft.svelte';
 import type { SidebarTarget } from '../model/sidebarMenu';
 import type { TodoSubmenu } from '../model/todoMenu';
 import { NO_SELECTION, single, type Selection } from '../model/selection';
@@ -160,8 +159,11 @@ class UiState {
   /** Quick Find is open (FR-9.1), starting with `findText`. */
   findOpen = $state(false);
   findText = $state('');
-  /** The to-do being written in Quick Entry (FR-8.1), if it is open. */
-  draft = $state<TodoDraft | null>(null);
+  /**
+   * The task just added with New Task or a + button (FR-1.1), while its card
+   * is open: closed with nothing typed, the card takes it back.
+   */
+  newTaskId: ID | null = null;
   /** A row to scroll into view once it renders (after Quick Find opens it). */
   scrollId = $state<ID | null>(null);
   /** Picker for the open card to show once it renders. */
@@ -407,12 +409,13 @@ class UiState {
   enterView(): void {
     rowLimit.reset();
     this.close();
-    this.typeAhead = null;
+    const r = this.reveal;
+    this.reveal = null;
+    // A new task opened in another view keeps the keys typed on the way (FR-1.1).
+    if (!(r?.open && r.id === this.newTaskId)) this.typeAhead = null;
     this.selecting = false;
     this.selectedId = null;
     this.tagFilter = null;
-    const r = this.reveal;
-    this.reveal = null;
     if (!r) return;
     this.selectedId = r.id;
     this.scrollId = r.id;

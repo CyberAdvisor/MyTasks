@@ -86,7 +86,8 @@ test('imports a Todoist export after a preview naming it, and one Undo takes it 
   await openList(page, 'Claude test – delete me');
   await expect(page.getByRole('textbox', { name: 'Heading title' }).first()).toHaveValue('Section A');
   await expect(page.getByText('Sub-task one', { exact: true })).toBeVisible();
-  await expect(page.getByText('Pay rent', { exact: true })).toBeVisible();
+  // "every 1st": on the 1st of a month its copy for today shows beside the template.
+  await expect(page.getByText('Pay rent', { exact: true }).first()).toBeVisible();
 
   await page.keyboard.press('ControlOrMeta+z');
   await expect(lists.getByText('Claude test – delete me')).toHaveCount(0);

@@ -7,7 +7,7 @@
  * database directly.
  */
 import { db } from './database';
-import { clearUndo, tx } from './history';
+import { clearUndo, forgetRecord, tx } from './history';
 import { bury } from './bury';
 import { nowIso, uuidv7 } from '../model/ids';
 import { localDay, today } from '../model/dates';
@@ -1625,6 +1625,16 @@ async function deleteTodoRecords(todoId: ID, at: string): Promise<void> {
 export async function deleteTodoForever(id: ID): Promise<void> {
   await tx(() => deleteTodoRecords(id, nowIso()), { track: false });
   clearUndo();
+}
+
+/**
+ * Take back a task just added with New Task and closed with nothing typed
+ * (FR-1.1): it is deleted as if it had never been added, and no undo step
+ * keeps it.
+ */
+export async function discardNewTodo(id: ID): Promise<void> {
+  await tx(() => deleteTodoRecords(id, nowIso()), { track: false });
+  forgetRecord('todos', id);
 }
 
 // ---------------------------------------------------------------------------

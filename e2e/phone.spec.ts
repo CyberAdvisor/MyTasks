@@ -30,7 +30,7 @@ test('Home screen of lists, a list, and the + button', async ({ page, context })
   // ‹ Lists, not the iPad's sidebar button (since 1.1.16).
   await expect(page.getByRole('button', { name: /sidebar/ })).toBeHidden();
   await page.getByRole('button', { name: 'New Task' }).click();
-  const field = page.getByRole('dialog', { name: 'Quick Entry' }).getByPlaceholder('New Task');
+  const field = page.getByRole('group', { name: 'Edit task' }).getByPlaceholder('New Task');
   await field.fill('Pick up keys');
   await field.press('Enter');
   await expect(page.getByText('Pick up keys')).toBeVisible();
@@ -44,7 +44,7 @@ test('pickers open as sheets along the bottom of the screen (Section 6, since 1.
   await connect(page);
   await page.getByRole('navigation', { name: 'Lists' }).getByRole('link', { name: 'Inbox' }).click();
   await page.getByRole('button', { name: 'New Task' }).click();
-  const entry = page.getByRole('dialog', { name: 'Quick Entry' });
+  const entry = page.getByRole('group', { name: 'Edit task' });
   const screen = page.viewportSize()!;
 
   for (const name of ['Start Date', 'Tags', 'Deadline']) {
@@ -70,7 +70,7 @@ test('the task menu is a sheet, and a tap in the Trash puts a task back (FR-1.7,
   const screen = page.viewportSize()!;
   await lists.getByRole('link', { name: 'Inbox' }).click();
   await page.getByRole('button', { name: 'New Task' }).click();
-  const field = page.getByRole('dialog', { name: 'Quick Entry' }).getByPlaceholder('New Task');
+  const field = page.getByRole('group', { name: 'Edit task' }).getByPlaceholder('New Task');
   await field.fill('Book flights');
   await field.press('Enter');
   // Task rows on phones are 48 px, one line or two (since 1.3.1; 44 px from 1.1.18, as on iPad still).
@@ -134,7 +134,7 @@ test('Select mode: tap to select, the floating bar acts on the selection (FR-10.
   await page.getByRole('navigation', { name: 'Lists' }).getByRole('link', { name: 'Today' }).click();
   for (const title of ['Alpha', 'Bravo', 'Charlie']) {
     await page.getByRole('button', { name: 'New Task' }).click();
-    const field = page.getByRole('dialog', { name: 'Quick Entry' }).getByPlaceholder('New Task');
+    const field = page.getByRole('group', { name: 'Edit task' }).getByPlaceholder('New Task');
     await field.fill(title);
     await field.press('Enter');
     await expect(page.getByText(title, { exact: true })).toBeVisible();
@@ -220,13 +220,15 @@ test('a task with tags shows a tag icon, not the tag names (since 1.2.11)', asyn
   await connect(page);
   await page.getByRole('navigation', { name: 'Lists' }).getByRole('link', { name: 'Inbox' }).click();
   await page.getByRole('button', { name: 'New Task' }).click();
-  const entry = page.getByRole('dialog', { name: 'Quick Entry' });
+  const entry = page.getByRole('group', { name: 'Edit task' });
   await entry.getByPlaceholder('New Task').fill('Call the bank');
   await entry.getByRole('button', { name: 'Tags', exact: true }).click();
   await page.getByLabel('Find or create a tag').fill('Errands');
   await page.getByLabel('Find or create a tag').press('Enter');
+  // A tap above closes the Tags sheet, if still open, else the card; Return in the title closes the card.
   await page.mouse.click(page.viewportSize()!.width / 2, 20);
-  await entry.getByPlaceholder('New Task').press('Enter');
+  if (await entry.isVisible()) await entry.getByPlaceholder('New Task').press('Enter');
+  await expect(entry).toHaveCount(0);
   const row = page.locator('li.row').filter({ hasText: 'Call the bank' });
   await expect(row.getByLabel('Has tags')).toBeVisible();
   await expect(row.getByText('Errands')).toBeHidden();
@@ -241,7 +243,7 @@ test('Repeat… opens the Repeat sheet; the repeat line opens the Repeat menu (F
   const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   await lists.getByRole('link', { name: 'Today' }).click();
   await page.getByRole('button', { name: 'New Task' }).click();
-  const field = page.getByRole('dialog', { name: 'Quick Entry' }).getByPlaceholder('New Task');
+  const field = page.getByRole('group', { name: 'Edit task' }).getByPlaceholder('New Task');
   await field.fill('Water plants');
   await field.press('Enter');
 
@@ -309,7 +311,7 @@ test('swiping a row: left to right for Start Date, right to left for Select (FR-
   await page.getByRole('navigation', { name: 'Lists' }).getByRole('link', { name: 'Today' }).click();
   for (const title of ['Alpha', 'Bravo']) {
     await page.getByRole('button', { name: 'New Task' }).click();
-    const field = page.getByRole('dialog', { name: 'Quick Entry' }).getByPlaceholder('New Task');
+    const field = page.getByRole('group', { name: 'Edit task' }).getByPlaceholder('New Task');
     await field.fill(title);
     await field.press('Enter');
     await expect(page.getByText(title, { exact: true })).toBeVisible();
@@ -514,7 +516,7 @@ test('A tap on a highlighted title word keeps it as text', async ({ page, contex
   await connect(page);
   await page.getByRole('navigation', { name: 'Lists' }).getByRole('link', { name: 'Inbox' }).click();
   await page.getByRole('button', { name: 'New Task' }).click();
-  const entry = page.getByRole('dialog', { name: 'Quick Entry' });
+  const entry = page.getByRole('group', { name: 'Edit task' });
   const field = entry.getByPlaceholder('New Task');
   await field.pressSequentially('Call Sam tomorrow p2');
   await entry.locator('.layer .read', { hasText: 'tomorrow' }).tap();

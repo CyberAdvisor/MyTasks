@@ -221,6 +221,18 @@ async function step(from: UndoStep[], to: UndoStep[]): Promise<UndoResult> {
   return 'done';
 }
 
+/**
+ * Forget a record in every kept step, dropping steps left with nothing: for a
+ * task taken back as if never added (`repo.discardNewTodo`), so Undo doesn't
+ * bring back an empty task.
+ */
+export function forgetRecord(entity: EntityName, id: ID): void {
+  const k = key(entity, id);
+  for (const s of [...undoStack, ...redoStack]) s.before.delete(k);
+  undoStack = undoStack.filter((s) => s.before.size);
+  redoStack = redoStack.filter((s) => s.before.size);
+}
+
 /** Undo the newest change (FR-1.6), keeping it for redo. */
 export function undo(): Promise<UndoResult> {
   return step(undoStack, redoStack);

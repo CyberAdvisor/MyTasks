@@ -1,9 +1,12 @@
 /**
- * Task entry (v1.2.6): in an open card or Quick Entry, Tab goes
- * title, notes, then Start Date, Tags, Checklist, Deadline, Priority and
- * Context, opening each picker as it reaches it, and back to the title; in
- * WebKit (Safari) too. A choice made with Return keeps the card open and the
- * task where it was until the card closes.
+ * Task entry: in an open card, Tab goes title, notes, then the field buttons
+ * in the bar's fixed order (Start Date, Deadline, Priority, Tags, Checklist,
+ * Context; Reminder too while reminders are on), and back to the title, in
+ * WebKit (Safari) too. Tab only moves: Space or Down opens a field's picker.
+ * After a choice made with Return, focus is back on that field's button at
+ * once, the card stays open and the task stays where it was until the card
+ * closes. New Task and the + buttons open the same card; one closed with
+ * nothing typed is taken back (FR-1.1).
  */
 import { expect, test, type Page } from '@playwright/test';
 import { addTask, connect, openList, watchErrors } from './app';
@@ -32,41 +35,62 @@ async function tabs(page: Page, n: number, key = 'Tab'): Promise<string[]> {
   return seen;
 }
 
-/** The stops from the title, in the card and in Quick Entry alike (they share the field bar). */
+/** The stops from the title: the bar's slots, in their fixed order. */
 const CARD_STOPS = [
   'Notes',
-  'Start Date: Type a date',
-  'Tags: Find or create a tag',
+  'Start Date: Start Date',
+  'Deadline: Deadline',
+  'Priority: Priority',
+  'Tags: Tags',
   'Add checklist',
-  'Deadline: Type a date',
-  'Priority: None',
-  'Context: Manage Contexts…', // no contexts yet, so no None
+  'Context: Context',
   'Title',
 ];
 
-test('Tab opens each picker in order, and a choice keeps the task in place until the card closes', async ({
-  context,
-  page,
-}) => {
+test('Tab moves through the fixed slots without opening them; a choice puts focus straight back', async ({ context, page }) => {
   await fakeGitHub(context);
   const errors = watchErrors(page);
   await connect(page);
   await openList(page, 'Unscheduled');
   await addTask(page, 'Book flights');
   const row = (t: string) => page.locator('li.row', { hasText: t });
+  const card = page.getByRole('group', { name: 'Edit task' });
+  const panels = page.locator('[data-popover-panel]');
 
-  // The stops, each picker opening on its field or current choice, then round.
+  // The stops, none opening, then round; Shift+Tab goes back.
   await page.getByText('Book flights', { exact: true }).dblclick();
   await page.getByLabel('Title', { exact: true }).focus();
   expect(await tabs(page, 8)).toEqual(CARD_STOPS);
-  // Shift+Tab goes back, and only one picker is ever open.
-  expect(await tabs(page, 1, 'Shift+Tab')).toEqual(['Context: Manage Contexts…']);
-  await expect(page.locator('[data-popover-panel]')).toHaveCount(1);
+  await expect(panels).toHaveCount(0);
+  expect(await tabs(page, 1, 'Shift+Tab')).toEqual(['Context: Context']);
+  // Space opens a picker, and so does Down.
+  expect(await tabs(page, 1, 'Shift+Tab')).toEqual(['Add checklist']);
+  expect(await tabs(page, 1, 'Shift+Tab')).toEqual(['Tags: Tags']);
+  await page.keyboard.press('Space');
+  await expect.poll(() => focused(page)).toBe('Tags: Find or create a tag');
   await page.keyboard.press('Escape');
-  await expect(page.locator('[data-popover-panel]')).toHaveCount(0);
+  await expect(panels).toHaveCount(0);
+  await expect.poll(() => focused(page)).toBe('Tags: Tags');
+  expect(await tabs(page, 1, 'Shift+Tab')).toEqual(['Priority: Priority']);
+  await page.keyboard.press('ArrowDown');
+  await expect(panels).toHaveCount(1);
+  await page.keyboard.press('Escape');
+
+  // Every slot keeps its place when set: a deadline shows in the second slot.
+  const slots = () => card.locator('.bar .slots > [data-popover] > button, .bar .slots > button').evaluateAll((els) => els.map((e) => e.getAttribute('title')));
+  const order = ['Start Date', 'Deadline', 'Priority', 'Tags', 'Checklist', 'Context'];
+  expect(await slots()).toEqual(order);
+  await card.getByRole('button', { name: 'Deadline', exact: true }).click();
+  await page.getByLabel('Type a date', { exact: true }).fill('fri');
+  await page.keyboard.press('Enter');
+  await expect(card.getByRole('button', { name: /^Deadline: / })).toBeVisible();
+  expect(await slots()).toEqual(order);
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveCount(0);
 
   // A new task, made with N in the Inbox: a typed start date keeps the card
-  // open there on its new chip; the task moves when the card closes.
+  // open there, with focus at once on the same slot, now showing the date;
+  // the task moves when the card closes.
   await openList(page, 'Inbox');
   // Wait for the Inbox to open: opening a page closes any card, so an N pressed
   // before then makes a card that the page change closes at once.
@@ -75,29 +99,68 @@ test('Tab opens each picker in order, and a choice keeps the task in place until
   await page.keyboard.press('n');
   await page.keyboard.type('Pack bags');
   // The new card's title has focus before Tab (slower machines take a moment).
-  await expect(page.getByRole('group', { name: 'Edit task' }).getByLabel('Title', { exact: true })).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect.poll(() => focused(page)).toBe('Notes');
-  await page.keyboard.press('Tab');
+  await expect(card.getByLabel('Title', { exact: true })).toBeFocused();
+  expect(await tabs(page, 2)).toEqual(['Notes', 'Start Date: Start Date']);
+  await page.keyboard.press('Space');
   await expect.poll(() => focused(page)).toBe('Start Date: Type a date');
   await page.keyboard.type('tom');
   await page.keyboard.press('Enter');
-  // Focus is on the new chip (the date), not the button it replaced.
-  await expect.poll(() => focused(page)).toMatch(/^Start Date: (?!Start Date)/);
-  await page.waitForTimeout(300);
-  await expect(page.getByRole('group', { name: 'Edit task' })).toBeVisible();
-  await page.keyboard.press('Tab');
-  await expect.poll(() => focused(page)).toBe('Tags: Find or create a tag');
+  // Focus is back on the Start Date slot at once, never on the page, and the
+  // slot shows the date once it is saved.
+  expect(await focused(page)).toMatch(/^Start Date: (Start Date|Tomorrow)$/);
+  await expect.poll(() => focused(page)).toBe('Start Date: Tomorrow');
+  await expect(card).toBeVisible();
+  expect(await tabs(page, 1)).toEqual(['Deadline: Deadline']);
   await page.keyboard.press('Escape');
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('group', { name: 'Edit task' })).toHaveCount(0);
+  await expect(card).toHaveCount(0);
   // Closed in the Inbox, it stays there under the bar.
   await expect(page.getByRole('status').filter({ hasText: '1 task moved out of the Inbox' })).toBeVisible();
   await expect(row('Pack bags')).toBeVisible();
 
-  // Quick Entry has the same stops, in the same order; Cancel, Save and Where aren't among them.
+  // The toolbar's New Task opens the same card, title focused, with the same stops.
   await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'New Task' }).click();
+  await expect(card.getByLabel('Title', { exact: true })).toBeFocused();
   expect(await tabs(page, 8)).toEqual(CARD_STOPS);
+
+  expect(errors).toEqual([]);
+});
+
+test('New Task closed with nothing typed is taken back; anything typed is kept (FR-1.1)', async ({ context, page }) => {
+  await fakeGitHub(context);
+  const errors = watchErrors(page);
+  await connect(page);
+  await openList(page, 'Inbox');
+  const card = page.getByRole('group', { name: 'Edit task' });
+  const newTask = page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'New Task' });
+  const rows = page.locator('main li.row');
+
+  // Escape and a click outside, with nothing typed: no task is left.
+  await newTask.click();
+  await expect(card).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveCount(0);
+  await expect(rows).toHaveCount(0);
+  await newTask.click();
+  await expect(card).toBeVisible();
+  await page.getByRole('heading', { name: 'Inbox' }).click();
+  await expect(card).toHaveCount(0);
+  await expect(rows).toHaveCount(0);
+  // Nothing to undo: the taken-back tasks left no step.
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(rows).toHaveCount(0);
+
+  // Escape keeps what was typed, notes alone included.
+  await newTask.click();
+  await card.getByLabel('Notes').click();
+  await page.keyboard.type('Only a note');
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveCount(0);
+  await expect(rows).toHaveCount(1);
+  await newTask.click();
+  await page.keyboard.type('Call the plumber');
+  await page.locator('main').click({ position: { x: 5, y: 5 } });
+  await expect(card).toHaveCount(0);
+  await expect(rows.filter({ hasText: 'Call the plumber' })).toHaveCount(1);
 
   expect(errors).toEqual([]);
 });

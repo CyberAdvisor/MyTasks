@@ -8,7 +8,7 @@
 import { get } from 'svelte/store';
 import * as repo from './db/repo';
 import { moveByKeyboard } from './drag/drag';
-import { canAddHere, changeStatus, changeWhen, newHeading, newTodoInline, openQuickEntry, trashTodos } from './actions';
+import { canAddHere, changeStatus, changeWhen, newHeading, newTodoInline, trashTodos } from './actions';
 import { isListed, type BuiltInList, type TodayGrouping } from './model/lists';
 import type { ID, LocalDate, Priority, Todo } from './model/types';
 import * as bulk from './bulk';
@@ -198,10 +198,6 @@ export function runCommand(command: Command): boolean {
     case 'new-heading':
       if (r.kind !== 'project') return false;
       void newHeading(r.id);
-      return true;
-    case 'quick-entry':
-      // Quick Entry starts in the Inbox.
-      openQuickEntry();
       return true;
     case 'find':
       ui.openFind();

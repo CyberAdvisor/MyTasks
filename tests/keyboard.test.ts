@@ -59,11 +59,11 @@ describe('keyboard bindings (Section 7)', async () => {
     expect(run(key('˙', { altKey: true, code: 'KeyH' }), tab)).toEqual(cmd('new-heading'));
   });
 
-  it('keeps Quick Entry on Ctrl+Space only, freeing Cmd+Shift+N and Cmd+Shift+Space', () => {
-    expect(run(key(' ', { ctrlKey: true }), { ...app, focus: 'text' })).toEqual(cmd('quick-entry'));
-    expect(run(key(' ', { ctrlKey: true }), tab)).toEqual(cmd('quick-entry'));
-    expect(run(key(' ', { metaKey: true, shiftKey: true }), tab)).not.toEqual(cmd('quick-entry'));
-    expect(run(key(' ', { metaKey: true, shiftKey: true }), app)).not.toEqual(cmd('quick-entry'));
+  it('adds a task on Ctrl+Space, even while typing, and leaves Cmd+Shift+N and Cmd+Shift+Space free', () => {
+    expect(run(key(' ', { ctrlKey: true }), { ...app, focus: 'text' })).toEqual(cmd('new-todo'));
+    expect(run(key(' ', { ctrlKey: true }), tab)).toEqual(cmd('new-todo'));
+    expect(run(key(' ', { metaKey: true, shiftKey: true }), tab)).not.toEqual(cmd('new-todo'));
+    expect(run(key(' ', { metaKey: true, shiftKey: true }), app)).not.toEqual(cmd('new-todo'));
   });
 
   it('runs "G then letter" sequences in a tab', () => {
@@ -197,6 +197,12 @@ describe('inline New Task (FR-1.1)', async () => {
   it('starts in the view, with no selection', () => {
     expect(inlineStart({ kind: 'list', list: 'today' }, ref)).toEqual({ startDate: ref });
     expect(inlineStart({ kind: 'project', id: 'p' }, ref)).toEqual({ projectId: 'p' });
+  });
+
+  it('starts a task added from a view with no list of its own: the Inbox, or a later day (the + buttons)', () => {
+    expect(inlineStart({ kind: 'search', query: 'x', tagIds: [] }, ref)).toEqual({});
+    expect(inlineStart({ kind: 'home' }, ref)).toEqual({});
+    expect(inlineStart({ kind: 'day', date: '2026-11-20' }, ref)).toEqual({ startDate: '2026-11-20' });
   });
 
   it('joins the selected task\'s container, and its day in Scheduled', () => {

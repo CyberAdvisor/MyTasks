@@ -5,8 +5,8 @@
   - Start Date and Move, for the selected tasks (one or several, FR-10.1);
     greyed out until a task is selected.
   - Search, which opens Quick Find (FR-9.1).
-  New Task opens Quick Entry set to the current view (FR-10.5). Phones use
-  the round + button instead.
+  New Task adds a task in the current view and opens its card, as the New
+  Task key does (FR-1.1, FR-10.5). Phones use the round + button instead.
 -->
 <script lang="ts">
   import Icon from './Icon.svelte';
@@ -15,7 +15,7 @@
   import { route } from '../lib/state/route';
   import { snapshot, todayDate, todoById } from '../lib/state/live';
   import { ui } from '../lib/state/ui.svelte';
-  import { canAddHere, changeWhen, draftStartFor, newHeading, openQuickEntry } from '../lib/actions';
+  import { canAddHere, changeWhen, newHeading, newTodoInline } from '../lib/actions';
   import { isOpen } from '../lib/model/lists';
   import * as repo from '../lib/db/repo';
   import * as bulk from '../lib/bulk';
@@ -43,7 +43,7 @@
 
 <div class="toolbar" role="toolbar" aria-label="Actions">
   {#if canAddHere($route)}
-    <button type="button" class="tool" aria-label="New Task" title="New Task" onclick={() => openQuickEntry(draftStartFor($route, $todayDate))}>
+    <button type="button" class="tool" aria-label="New Task" title="New Task" onclick={() => void newTodoInline($route, $todayDate)}>
       <Icon name="plus" size={20} />
     </button>
   {/if}

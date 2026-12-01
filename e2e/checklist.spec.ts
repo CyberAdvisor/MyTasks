@@ -113,22 +113,3 @@ test('with checked items at the bottom, a drop lands where it was made', async (
   await dragAbove(page, items(page).nth(2).locator('[data-drag-handle]'), items(page).nth(1));
   await expect.poll(() => titles(page)).toEqual(['Footer links', 'Pricing section', 'Headline']);
 });
-
-test('Quick Entry’s checklist reorders by its handle before the task is saved', async ({ page }) => {
-  await openList(page, 'Inbox');
-  await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'New Task' }).click();
-  const qe = page.getByRole('dialog', { name: 'Quick Entry' });
-  await qe.getByPlaceholder('New Task').fill('Packing');
-  await qe.getByRole('button', { name: 'Add checklist' }).click();
-  for (const [i, t] of ['One', 'Two', 'Three'].entries()) {
-    if (i) await page.keyboard.press('Enter');
-    await page.keyboard.type(t);
-  }
-  await expect(items(page)).toHaveCount(3);
-  await dragAbove(page, items(page).nth(2).locator('[data-drag-handle]'), items(page).nth(0));
-  await expect.poll(() => titles(page)).toEqual(['Three', 'One', 'Two']);
-  await page.keyboard.press('ControlOrMeta+Enter');
-  await expect(qe).toBeHidden();
-  await page.getByText('Packing', { exact: true }).dblclick();
-  await expect.poll(() => titles(page)).toEqual(['Three', 'One', 'Two']);
-});

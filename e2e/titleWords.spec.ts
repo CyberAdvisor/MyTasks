@@ -1,13 +1,11 @@
 /**
  * Natural-language entry (FR-1.12): with Settings › Task Titles off, a title
- * is kept as typed; switched on, Quick Entry's title sets the task's fields
- * with a message and one Undo, and a changed title in the card reads only
- * the words just typed. While typing, the words to be read are highlighted
- * with what they set underneath, and a click keeps one as text. Return on a
- * field's button saves Quick Entry and closes the card; Space opens the picker.
- * A +Project moves the task: Quick Entry's Where chip follows it, a place
- * chosen in the chip keeps it as text, and in the card the task moves when
- * the card closes.
+ * is kept as typed; switched on, a new task's title sets its fields with a
+ * message and one Undo, and a changed title in the card reads only the words
+ * just typed. While typing, the words to be read are highlighted with what
+ * they set underneath, and a click keeps one as text. Return on a field's
+ * button closes the card; Space opens the picker. A +Project moves the task
+ * when the card closes.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { addTask, connect, openList, watchErrors } from './app';
@@ -34,7 +32,7 @@ test('Task titles are read only when switched on, with a message and one Undo', 
   await addTask(page, 'Call Sam today p1');
   await expect(row(page, 'Call Sam today p1')).toBeVisible();
 
-  // Switched on, Quick Entry's words become the task's fields.
+  // Switched on, a new task's words become its fields.
   await readTitlesSwitch(page, true);
   await openList(page, 'Today');
   await addTask(page, 'Call the dentist today p2');
@@ -85,7 +83,7 @@ test('Words to be read are highlighted while typing, and a click keeps one as te
   await openList(page, 'Inbox');
 
   await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'New Task' }).click();
-  const entry = page.getByRole('dialog', { name: 'Quick Entry' });
+  const entry = page.getByRole('group', { name: 'Edit task' });
   const field = entry.getByPlaceholder('New Task');
   await field.pressSequentially('Call Sam tomorrow p1');
   const marks = entry.locator('.layer .read');
@@ -124,7 +122,7 @@ test('A tag that isn’t one of yours is said under the title', async ({ context
   await readTitlesSwitch(page, true);
   await openList(page, 'Inbox');
   await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'New Task' }).click();
-  const entry = page.getByRole('dialog', { name: 'Quick Entry' });
+  const entry = page.getByRole('group', { name: 'Edit task' });
   await entry.getByPlaceholder('New Task').pressSequentially('Pay bill #utilities');
   await expect(entry.locator('.hint')).toHaveText('#utilities isn’t one of your tags');
   await expect(entry.locator('.layer .read')).toHaveCount(0);
@@ -136,9 +134,9 @@ test('Return on a field button finishes; Space opens its picker', async ({ conte
   await connect(page);
   await openList(page, 'Inbox');
 
-  // Quick Entry: Space opens a picker, Return saves.
+  // A new task's card: Space opens a picker, Return closes it.
   await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'New Task' }).click();
-  const entry = page.getByRole('dialog', { name: 'Quick Entry' });
+  const entry = page.getByRole('group', { name: 'Edit task' });
   await entry.getByPlaceholder('New Task').fill('Buy milk');
   const priority = entry.getByRole('button', { name: 'Priority', exact: true });
   await priority.focus();
@@ -176,7 +174,7 @@ async function newProject(page: Page, name: string): Promise<void> {
   await title.press('Enter');
 }
 
-test('A +Project in the title moves the task; the Where chip follows it', async ({ context, page }) => {
+test('A +Project in the title moves the task when the card closes', async ({ context, page }) => {
   await fakeGitHub(context);
   const errors = watchErrors(page);
   await connect(page);
@@ -185,28 +183,24 @@ test('A +Project in the title moves the task; the Where chip follows it', async 
   await readTitlesSwitch(page, true);
   await openList(page, 'Inbox');
   const lists = page.getByRole('navigation', { name: 'Lists' });
-  const entry = page.getByRole('dialog', { name: 'Quick Entry' });
+  const entry = page.getByRole('group', { name: 'Edit task' });
   const field = entry.getByPlaceholder('New Task');
   const newTask = () => page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'New Task' }).click();
 
-  // Quick Entry: the chip follows the title, and the task lands in the project.
+  // A new task lands in the project.
   await newTask();
   await field.pressSequentially('Order tiles +"Kitchen Remodel"');
-  await expect(entry.getByRole('button', { name: 'Where: Kitchen Remodel' })).toBeVisible();
   await expect(entry.locator('.hint')).toHaveText('Kitchen Remodel — set on Return');
   await field.press('Enter');
   await expect(page.getByRole('status').filter({ hasText: 'From the title: Kitchen Remodel' })).toBeVisible();
   await lists.getByRole('link', { name: 'Kitchen Remodel' }).click();
   await expect(row(page, 'Order tiles').locator('.title')).toHaveText('Order tiles');
 
-  // A place chosen in the chip afterwards wins: the +Project stays as text.
+  // A +Project kept as text with a click stays in the title, and the task in the Inbox.
   await openList(page, 'Inbox');
   await newTask();
   await field.pressSequentially('Weed +Garden');
-  await expect(entry.getByRole('button', { name: 'Where: Garden' })).toBeVisible();
-  await entry.getByRole('button', { name: 'Where: Garden' }).click();
-  await entry.locator('.where').getByRole('button', { name: 'Inbox' }).click();
-  await expect(entry.getByRole('button', { name: 'Where: Inbox' })).toBeVisible();
+  await entry.locator('.layer .read', { hasText: '+Garden' }).click();
   await expect(entry.locator('.layer .kept')).toHaveText('+Garden');
   await field.press('Enter');
   await expect(row(page, 'Weed +Garden')).toBeVisible();

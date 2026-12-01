@@ -82,19 +82,6 @@ test('rows show a star, a date label or a dashed checkbox for their When', async
   await openList(page, 'Inbox');
   await expect(row('Call Ann')).toHaveCount(0);
 
-  // The new-task box, with Start Date Today, from the Inbox: "Added to Today", on one line.
-  await openList(page, 'Inbox');
-  await page.getByRole('toolbar', { name: 'Actions' }).getByRole('button', { name: 'New Task' }).click();
-  const entry = page.getByRole('dialog', { name: 'Quick Entry' });
-  await entry.getByPlaceholder('New Task').fill('Water plants');
-  await entry.getByRole('button', { name: 'Start Date', exact: true }).click();
-  await page.getByRole('dialog', { name: 'Start Date', exact: true }).getByRole('button', { name: 'Today' }).click();
-  await entry.getByRole('button', { name: 'Save' }).click();
-  await expect(toast).toContainText('Added to Today');
-  expect(Math.round((await toast.boundingBox())!.height)).toBeLessThan(50);
-  await toast.getByRole('button', { name: 'Show' }).click();
-  await expect(row('Water plants')).toBeVisible();
-
   expect(errors).toEqual([]);
 });
 
