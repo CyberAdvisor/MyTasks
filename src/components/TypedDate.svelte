@@ -40,7 +40,7 @@
 
   function onKey(e: KeyboardEvent) {
     if (e.key !== 'Enter') return;
-    // Return belongs to the field, not the card or Quick Entry around it.
+    // Return belongs to the field, not the card around it.
     e.preventDefault();
     e.stopPropagation();
     if (date && !reason) onpick(date);

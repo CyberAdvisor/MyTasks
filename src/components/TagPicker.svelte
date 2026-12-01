@@ -1,7 +1,7 @@
 <!--
   Tag picker contents (FR-6.2): tick tags on or off, or type a new tag name
   and press Enter to create and add it. The owner decides where the choice
-  is written (a stored to-do, project or area, or a Quick Entry draft).
+  is written (a task, or several, a project or an area).
   Any choice closes the picker. For several selected tasks
   (FR-10.1), a tag only some of them have shows a dash; choosing it adds it
   to all of them, and choosing a ticked tag removes it from all. Nested tags

@@ -12,7 +12,7 @@ import { bury } from './bury';
 import { nowIso, uuidv7 } from '../model/ids';
 import { localDay, today } from '../model/dates';
 import { copyReminderOf, newTaskReminder, templateReminder } from '../model/reminder';
-import { bySortKey, keyAtEnd, keyAtStart, keyBetween, placementKeys } from '../model/order';
+import { bySortKey, keyAtEnd, keyBetween, placementKeys } from '../model/order';
 import { datedOutOfDeferred, deadlineWhen, inToday } from '../model/lists';
 import { nextToRelease, othersToReset, projectOrder, releaseChanges, returnChanges, sequentialRule } from '../model/sequential';
 import { noneToNoChoice, priorityRules } from '../model/priority';
@@ -868,9 +868,7 @@ export interface NewTodo extends TodoPlacement {
   start?: TodoStart;
   startDate?: LocalDate | null;
   deferred?: boolean;
-  /** Put the new to-do at the top of its container instead of the bottom. */
-  atStart?: boolean;
-  /** Fields filled in Quick Entry (FR-8.1). */
+  /** Other fields set as the task is created, in the same transaction (the tests set up tasks this way). */
   notes?: string;
   deadline?: LocalDate | null;
   reminder?: string | null;
@@ -894,7 +892,7 @@ export async function ensureRoom(adding = 1): Promise<void> {
 
 /**
  * Create a to-do with everything set in one transaction and return its id
- * (FR-1.1, FR-8.1). The automatic priority rules then run as for any change.
+ * (FR-1.1). The automatic priority rules then run as for any change.
  */
 export async function createTodo(opts: NewTodo = {}): Promise<ID> {
   return tx(async () => {
@@ -908,7 +906,7 @@ export async function createTodo(opts: NewTodo = {}): Promise<ID> {
     );
     const startDate = opts.deferred ? null : (opts.startDate ?? null);
     const todo: Todo = {
-      ...base(opts.atStart ? keyAtStart(keys) : keyAtEnd(keys)),
+      ...base(keyAtEnd(keys)),
       title: opts.title ?? '',
       notes: opts.notes ?? '',
       status: 'open',

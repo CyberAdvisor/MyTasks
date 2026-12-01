@@ -1,7 +1,7 @@
 <!--
   Destination list (FR-1.5): the Inbox, then each area with its projects and
   their headings, then projects with no area (model/destinations.ts). Used by
-  the Move dialog and by Quick Entry. A filter field at the top narrows it as
+  the Move dialog. A filter field at the top narrows it as
   you type (review F10); Return picks the first match (once something is
   typed; not the area or project shown above it), Down moves into
   the list. With a keyboard the field takes focus at once; on touch screens

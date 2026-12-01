@@ -1,6 +1,6 @@
 <!--
-  Checklist editor (FR-7.1, FR-7.2), used by the to-do card (stored
-  checklist) and Quick Entry (draft checklist); `ops` decides which.
+  Checklist editor (FR-7.1, FR-7.2), used by the task card; `ops` writes
+  the items to the stored checklist.
   Keys in an item: Enter adds the next item; Backspace in an empty item
   deletes it (erasing an item's text is the way to delete it: there is no
   delete button, so a stray tap can't); Cmd/Ctrl+Up/Down or Alt+Up/Down
@@ -132,8 +132,8 @@
 
   async function onKey(e: KeyboardEvent, item: ChecklistRow, index: number) {
     moved = null;
-    // Return adds the next item; Cmd/Ctrl+Return is left to the card and
-    // Quick Entry, which save and close (FR-1.2, FR-8.1).
+    // Return adds the next item; Cmd/Ctrl+Return is left to the card,
+    // which saves and closes (FR-1.2).
     if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) {
       e.preventDefault();
       save(item.id);

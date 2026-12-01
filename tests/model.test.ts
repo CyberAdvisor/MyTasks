@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addDays, daysBetween, deadlineLabel, formatRelative, whenAfterDeadline } from '../src/lib/model/dates';
 import { uuidv7 } from '../src/lib/model/ids';
-import { keyAtEnd, keyAtStart, keyBetween } from '../src/lib/model/order';
+import { keyAtEnd, keyBetween } from '../src/lib/model/order';
 import {
   deadlineWhen,
   inDeferred,
@@ -54,7 +54,7 @@ describe('ids and order', () => {
   it('generates keys at the ends and in between', () => {
     const first = keyAtEnd([]);
     const second = keyAtEnd([first]);
-    const before = keyAtStart([first, second]);
+    const before = keyBetween(null, first);
     const mid = keyBetween(first, second);
     expect(before < first && first < mid && mid < second).toBe(true);
   });

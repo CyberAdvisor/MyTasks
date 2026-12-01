@@ -1,7 +1,7 @@
 /**
  * The places a task can be moved to (FR-1.5): the Inbox, then each area with
  * its projects and their headings, then projects with no area. Used by the
- * Move dialog and Quick Entry's destination list (DestinationList.svelte).
+ * Move dialog's destination list (DestinationList.svelte).
  *
  * A filter (review F10) keeps the places whose name contains every word
  * typed, ignoring case and accents, with the area and project above each so
