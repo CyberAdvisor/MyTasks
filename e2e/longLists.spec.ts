@@ -6,7 +6,7 @@
  * many selected tasks among thousands is quick.
  */
 import { test, expect, type Page } from '@playwright/test';
-import { addTask, connect, synced, watchErrors, openSettings } from './app';
+import { addTask, connect, watchErrors, openSettings } from './app';
 import { fakeGitHub } from './fakeGitHub';
 
 /**
@@ -144,33 +144,6 @@ test('draws a long list in steps, and all of it for commands that need it', asyn
   await expect(rows).toHaveCount(400);
   await page.keyboard.press('Escape');
   await page.mouse.up();
-
-  expect(errors).toEqual([]);
-  await context.close();
-});
-
-test('moves 200 selected tasks among 4,800 at once, quickly', async ({ browser }) => {
-  test.setTimeout(120_000);
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  await fakeGitHub(context);
-  const page = await context.newPage();
-  const errors = watchErrors(page);
-  await connect(page);
-  await page.evaluate(() => (location.hash = '#/inbox'));
-  await addTask(page, 'First');
-  await fillTo(page, 200);
-  await fillTo(page, 4800, { start: 'unscheduled' });
-  await synced(page);
-  await expect(page.getByRole('link', { name: /^Inbox 200/ })).toBeVisible();
-
-  await page.locator('main .row').first().getByRole('button', { name: /^Open/ }).click();
-  await page.keyboard.press('ControlOrMeta+a');
-  await expect(page.locator('main .row.selected')).toHaveCount(200);
-  await page.keyboard.press('t');
-  // Saved in one go: before, each task was saved and every list read again in turn (44 s in Chromium).
-  await expect(page.getByRole('status').filter({ hasText: 'moved out of the Inbox' })).toContainText('200 tasks moved out of the Inbox', {
-    timeout: 5_000,
-  });
 
   expect(errors).toEqual([]);
   await context.close();

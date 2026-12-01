@@ -1,8 +1,8 @@
 /**
  * Task entry: in an open card, Tab goes title, notes, then the field buttons
  * in the bar's fixed order (Start Date, Deadline, Priority, Tags, Checklist,
- * Context; Reminder too while reminders are on), and back to the title, in
- * WebKit (Safari) too. Tab opens each field's picker as it reaches it, as in
+ * Context; Reminder too while reminders are on), and back to the title.
+ * Tab opens each field's picker as it reaches it, as in
  * Things, and Tab inside a picker moves on to the next; Space or Down opens
  * one too.
  * After a choice made with Return, focus is back on that field's button at

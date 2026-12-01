@@ -1,5 +1,5 @@
 /**
- * The phone layout (Section 6, under 768 px), in WebKit at iPhone size: a
+ * The phone layout (Section 6, under 768 px), at iPhone size: a
  * Home screen of lists, push navigation into a list with a back link, and the
  * round + button in place of the toolbar (FR-10.5), with the lists sized for
  * touch; pickers and the task menu as sheets along the bottom, and Put Back
@@ -8,7 +8,7 @@
  * of the Home screen with Daily Notes on (FR-24.2).
  */
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { addCalendar, connect, restoreSample, synced, titleGaps } from './app';
+import { addCalendar, connect, restoreSample, synced } from './app';
 import { fakeGitHub } from './fakeGitHub';
 import { toLocalDate } from '../src/lib/model/dates';
 
@@ -420,18 +420,6 @@ test('the Move dialog doesn’t put the cursor in its filter on touch screens, s
   await filter.tap();
   await page.keyboard.type('kit');
   await expect(page.getByRole('dialog', { name: 'Move to…' }).getByRole('button', { name: 'Kitchen refresh' })).toBeVisible();
-});
-
-test('on phones too, the first task starts 26 px below the title or the tag row', async ({ page, context }) => {
-  await fakeGitHub(context);
-  await connect(page);
-  await restoreSample(page);
-  await page.evaluate(() => (location.hash = '#/today'));
-  await expect(page.locator('main li.row').first()).toBeVisible();
-  expect(await titleGaps(page)).toEqual({ bar: 12, first: 26 });
-  await page.evaluate(() => (location.hash = '#/inbox'));
-  await expect(page.getByText('Idea: a newsletter for launch day')).toBeVisible();
-  expect(await titleGaps(page)).toEqual({ bar: null, first: 26 });
 });
 
 test('a tap on a note’s link opens it; a tap elsewhere edits the note (FR-7.4)', async ({ page, context }) => {

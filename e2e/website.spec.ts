@@ -1,33 +1,12 @@
 /**
- * The website (site/) as served: every page opens without errors, and every
- * link to another page of the site works. tests/website.test.ts checks the
- * files; this checks them in a browser.
+ * The website (site/) in a browser: its colours match the app's, and the
+ * app's links to it. tests/website.test.ts checks the pages and their links
+ * as files.
  */
 import { expect, test } from '@playwright/test';
-import { connect, watchErrors, openSettings } from './app';
+import { connect, openSettings } from './app';
 import { fakeGitHub } from './fakeGitHub';
 import { COMMUNITY } from '../src/lib/website';
-
-const PAGES = ['/', '/guide/', '/limitations/', '/privacy/', '/security/', '/roadmap/', '/self-hosting/', '/compare/', '/methods/', '/about/'];
-
-for (const path of PAGES) {
-  test(`website page ${path} opens and its links work`, async ({ page, request }) => {
-    const errors = watchErrors(page);
-    const res = await page.goto(path);
-    expect(res?.status()).toBe(200);
-    await expect(page.locator('h1').first()).toBeVisible();
-    await expect(page.locator('footer').getByRole('link', { name: 'Roadmap' })).toBeVisible();
-
-    // Every link within the site, anchors aside, must open.
-    const origin = new URL(page.url()).origin;
-    const hrefs = await page.locator('a[href]').evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
-    const own = [...new Set(hrefs.filter((h) => h.startsWith(origin)).map((h) => h.split('#')[0]))];
-    for (const href of own) {
-      expect((await request.get(href)).status(), href).toBe(200);
-    }
-    expect(errors).toEqual([]);
-  });
-}
 
 test("the website's colours match the app's list and sidebar, in light and dark", async ({ page }) => {
   /** Each colour token as the page resolves it, read from an element painted with it. */
