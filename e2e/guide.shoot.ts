@@ -64,7 +64,7 @@ async function openCard(page: Page, title: string): Promise<void> {
 }
 
 test('Mac', async ({ browser }) => {
-  // Twenty pictures take longer than one test's usual 30 seconds.
+  // Twenty-one pictures take longer than one test's usual 30 seconds.
   test.setTimeout(240_000);
 
   // Your GitHub token and passphrase: Setup, before anything is connected.
@@ -136,6 +136,20 @@ test('Mac', async ({ browser }) => {
   await expect(find.getByRole('listbox', { name: 'Results' }).getByRole('option').first()).toBeVisible();
   await shot(page, 'finding', [find], { pad: 0 });
   await page.keyboard.press('Escape');
+
+  // Find tasks by priority: Save Search's priority row, opened from Quick Find's
+  // P1 result (Marcus calls P1 "Must today"), cancelled so nothing is saved.
+  await page.keyboard.press('Meta+F');
+  await find.getByRole('combobox', { name: 'Quick Find' }).pressSequentially('p1');
+  await find.getByRole('combobox', { name: 'Quick Find' }).press('Enter');
+  await find.getByRole('option', { name: /Priority: Must today/ }).click();
+  await main(page).getByRole('button', { name: 'Save Search' }).click();
+  const save = page.getByRole('dialog', { name: 'Save Search' });
+  const prioRow = save.getByRole('group', { name: 'Only tasks with priority' });
+  await expect(prioRow.getByRole('button', { name: /Must today/, pressed: true })).toBeVisible();
+  // A small margin: the tag pills above and the Save button below sit close.
+  await shot(page, 'finding-priority', [prioRow], { pad: 4 });
+  await save.getByRole('button', { name: 'Cancel' }).click();
 
   // Repeating tasks and projects: Repeat… on one of Today's tasks, at its default (cancelled).
   await go(page, '#/today', 'Swap Thursday school pickup with Elena');

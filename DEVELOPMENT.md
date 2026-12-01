@@ -234,6 +234,6 @@ v1 is built in milestones, each a pull request.
 | 24 | Priority colours and Settings (1.16.0 to 1.16.1): each priority's colour chosen in Settings from ten bright swatches, synced per gist (1.16.0); Settings by category (1.16.1); the website's and the book's pictures retaken | Done |
 | 25 | The new Guide (website, with 1.16.7 and 1.16.8): short articles with a search; Get started and The basics; Features, with the app's links to the Guide opening them (1.16.7); Your data and Troubleshooting, with old one-page links opening their articles (1.16.8); pictures in the articles, and the website's and the book's pictures retaken | Done |
 | 26 | Consistent task entry (1.17.0): one way to add a task, the card, opened where you are, the New Task dialog removed; what you type always kept, a new task with nothing typed taken back; a task's details in fixed places, Tab moving between them; the Guide's, the book's and the website's pictures retaken | Done |
-| 27 | Saved searches by priority (1.18.0): a saved search keeps only tasks with chosen priorities (`priorities`, schema 17), and Quick Find offers Priority: P1 and the others | In progress |
+| 27 | Saved searches by priority (1.18.0): a saved search keeps only tasks with chosen priorities (`priorities`, schema 17), and Quick Find offers Priority: P1 and the others; the Guide's, the book's and the website's pictures retaken | Done |
 
 The backlog is on the website's [Roadmap](https://mytasks.fyi/roadmap/) page.
