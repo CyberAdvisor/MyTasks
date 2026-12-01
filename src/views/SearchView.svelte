@@ -1,8 +1,8 @@
 <!--
   Search results (FR-9.2) and saved searches (FR-15.4, FR-15.5).
 
-  Without `savedId`, shows the results for the search text and tags in the
-  route, with a field to refine the text and a Save Search button.
+  Without `savedId`, shows the results for the search text, tags and
+  priorities in the route, with a field to refine the text and a Save Search button.
   With `savedId`, runs that saved search live, with a menu to edit or delete
   it (saved searches are reordered by dragging them in the sidebar). Either
   way, open matches are grouped by Area and Project, and
@@ -22,27 +22,36 @@
   import ViewHeader from '../components/ViewHeader.svelte';
   import ChoiceDialog from '../components/ChoiceDialog.svelte';
   import SavedSearchDialog from '../components/SavedSearchDialog.svelte';
-  import { listSnapshot, todayDate } from '../lib/state/live';
+  import { listSnapshot, settings, todayDate } from '../lib/state/live';
   import { go } from '../lib/state/route';
   import { ui } from '../lib/state/ui.svelte';
   import { containerLabel } from '../lib/labels';
-  import { defaultSearchName, isEmptyFilter, searchResults, type SearchFilter } from '../lib/model/search';
+  import {
+    defaultSearchName,
+    isEmptyFilter,
+    priorityNames,
+    searchResults,
+    type SearchFilter,
+  } from '../lib/model/search';
   import { activeTag, tagTitles, tagsInUse } from '../lib/model/tags';
   import { contextTitle } from '../lib/model/contexts';
   import * as repo from '../lib/db/repo';
   import { deleteSavedSearch } from '../lib/actions';
   import { DELETE_SAVED_SEARCH_DIALOG } from '../lib/dialogs';
-  import type { ID, Todo } from '../lib/model/types';
+  import type { ID, PriorityChoice, Todo } from '../lib/model/types';
 
   let {
     query = '',
     tagIds = [],
+    priorities = [],
     savedId = null,
   }: {
     /** Search text from the route (ignored for a saved search). */
     query?: string;
     /** Tags from the route (ignored for a saved search). */
     tagIds?: ID[];
+    /** Priorities from the route, 0 for none (ignored for a saved search). */
+    priorities?: PriorityChoice[];
     /** The saved search to run, if any. */
     savedId?: ID | null;
   } = $props();
@@ -60,8 +69,8 @@
   /** The search as stored or typed, before the tag bar. */
   let base = $derived<SearchFilter>(
     saved
-      ? { query: saved.query, tagIds: saved.tagIds, contextId: saved.contextId }
-      : { query: text, tagIds, contextId: null },
+      ? { query: saved.query, tagIds: saved.tagIds, contextId: saved.contextId, priorities: saved.priorities }
+      : { query: text, tagIds, contextId: null, priorities },
   );
   let all = $derived(searchResults(s, base));
 
@@ -81,6 +90,7 @@
 
   let heading = $derived(saved ? saved.title || 'Saved Search' : 'Search');
   let summary = $derived(describe(base));
+  let openCount = $derived(all.groups.reduce((n, g) => n + g.todos.length, 0));
   let empty = $derived(!results.groups.length && !results.logged.length);
   let label = (t: Todo) => containerLabel(t, s);
 
@@ -92,6 +102,8 @@
     if (tags.length) parts.push(`Tagged ${tags.join(', ')}`);
     const context = contextTitle(f.contextId ?? null, s);
     if (context) parts.push(`Context ${context}`);
+    const prios = priorityNames(f, $settings.priorityLabels);
+    if (prios.length) parts.push(`Priority ${prios.join(', ')}`);
     return parts.join(' · ');
   }
 
@@ -147,12 +159,12 @@
   </ViewHeader>
 
   {#if saved}
-    {#if summary}<p class="summary">{summary}</p>{/if}
+    {#if summary}<p class="summary">{summary} · {openCount} open {openCount === 1 ? 'task' : 'tasks'}</p>{/if}
   {:else}
     <div class="field">
       <Icon name="search" size={15} color="var(--text-3)" />
       <input bind:value={text} placeholder="Search tasks" aria-label="Search tasks" autocomplete="off" />
-      {#if tagIds.length}<span class="summary">Tagged {tagTitles(tagIds, s).join(', ')}</span>{/if}
+      {#if tagIds.length || priorities.length}<span class="summary">{describe({ query: '', tagIds, priorities })}</span>{/if}
     </div>
   {/if}
 
@@ -183,8 +195,20 @@
   <SavedSearchDialog
     title={dialog === 'save' ? 'Save Search' : 'Edit Saved Search'}
     initial={dialog === 'edit' && saved
-      ? { title: saved.title, query: saved.query, tagIds: saved.tagIds, contextId: saved.contextId }
-      : { title: defaultSearchName(filter, s), query: filter.query, tagIds: filter.tagIds, contextId: filter.contextId }}
+      ? {
+          title: saved.title,
+          query: saved.query,
+          tagIds: saved.tagIds,
+          contextId: saved.contextId,
+          priorities: saved.priorities,
+        }
+      : {
+          title: defaultSearchName(filter, s, $settings.priorityLabels),
+          query: filter.query,
+          tagIds: filter.tagIds,
+          contextId: filter.contextId,
+          priorities: filter.priorities,
+        }}
     onsave={onSave}
     oncancel={() => (dialog = null)}
   />

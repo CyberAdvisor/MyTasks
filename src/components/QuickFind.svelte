@@ -1,6 +1,6 @@
 <!--
   Quick Find (FR-9.1 to FR-9.3): type, then press Return to find lists,
-  saved searches, areas, projects, tags and to-dos. It doesn't search as you
+  saved searches, areas, projects, tags, priorities (FR-15.1) and to-dos. It doesn't search as you
   type, so typing stays quick with thousands of
   tasks (NFR-7); changing the text clears the results until the next Return.
   Arrow keys move, Return opens, Escape closes. The last row opens the full
@@ -11,7 +11,7 @@
   import Icon from './Icon.svelte';
   import ProgressPie from './ProgressPie.svelte';
   import { ui } from '../lib/state/ui.svelte';
-  import { snapshot, todayDate } from '../lib/state/live';
+  import { settings, snapshot, todayDate } from '../lib/state/live';
   import { go, route, viewRefOf } from '../lib/state/route';
   import { moveWaiting, revealTodo } from '../lib/actions';
   import { containerLabel } from '../lib/labels';
@@ -38,7 +38,9 @@
   let waiting = $derived(view ? waitingInView($snapshot, view, $todayDate) : undefined);
   // Daily notes are searched only where this device shows them (FR-24.5).
   let notes = $derived($dailyNotesOn ? $dayNotes.values() : []);
-  let results = $derived(searched ? quickFind($snapshot, query, LIST_TITLES, waiting, notes) : []);
+  let results = $derived(
+    searched ? quickFind($snapshot, query, LIST_TITLES, waiting, notes, $settings.priorityLabels) : [],
+  );
 
   // A new search starts at the top.
   $effect(() => {
@@ -75,6 +77,8 @@
         return go({ kind: 'project', id: r.id });
       case 'tag':
         return go({ kind: 'search', query: '', tagIds: [r.id] });
+      case 'priority':
+        return go({ kind: 'search', query: '', tagIds: [], priorities: [r.priority] });
       case 'todo':
         return revealTodo(r.todo, $route, $todayDate);
       case 'move-completed':
@@ -117,6 +121,7 @@
     if (r.kind === 'todo') return r.logged ? 'Completed' : containerLabel(r.todo, $snapshot);
     if (r.kind === 'project' && r.logged) return 'Completed';
     if (r.kind === 'tag') return 'Tag';
+    if (r.kind === 'priority') return `${r.count} open ${r.count === 1 ? 'task' : 'tasks'}`;
     if (r.kind === 'note') return r.line;
     if (r.kind === 'move-completed') {
       const n = r.waiting.todos.length + r.waiting.projects.length;
@@ -174,6 +179,8 @@
             <Icon name={LIST_META.logbook.icon} color={LIST_META.logbook.color} size={16} />
           {:else if r.kind === 'note'}
             <Icon name="note" size={16} color="var(--text-2)" />
+          {:else if r.kind === 'priority'}
+            <Icon name="priority-circle" size={16} color={r.priority ? `var(--p${r.priority})` : 'var(--text-2)'} />
           {:else}
             <Icon name={r.kind === 'area' ? 'area' : r.kind === 'tag' ? 'tag' : 'search'} size={16} color="var(--text-2)" />
           {/if}

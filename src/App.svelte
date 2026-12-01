@@ -183,7 +183,7 @@
             {:else if $route.kind === 'settings'}
               <SettingsView />
             {:else if $route.kind === 'search'}
-              {#key hrefFor($route)}<SearchView query={$route.query} tagIds={$route.tagIds} />{/key}
+              {#key hrefFor($route)}<SearchView query={$route.query} tagIds={$route.tagIds} priorities={$route.priorities} />{/key}
             {:else if $route.kind === 'saved'}
               {#key $route.id}<SearchView savedId={$route.id} />{/key}
             {:else if $route.kind === 'filter'}

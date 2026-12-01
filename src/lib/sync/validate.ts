@@ -61,6 +61,9 @@ const orderKey: Rule = (v) => {
   }
 };
 const ids: Rule = (v) => Array.isArray(v) && v.every(id);
+/** A saved search's priorities (FR-15.1): each of 0 (none) to 5 at most once. */
+const priorityChoices: Rule = (v) =>
+  Array.isArray(v) && v.every((p) => Number.isInteger(p) && p >= 0 && p <= 5) && new Set(v).size === v.length;
 const oneOf =
   (...values: unknown[]): Rule =>
   (v) =>
@@ -171,7 +174,7 @@ const FIELDS: Record<EntityName, Record<string, Rule>> = {
   checklistItems: { todoId: id, title: str, completed: bool },
   tags: { title: str, shortcut: orNull(str), parentTagId: orNull(id) },
   contexts: { title: str },
-  savedSearches: { title: str, query: str, tagIds: ids, contextId: orNull(id) },
+  savedSearches: { title: str, query: str, tagIds: ids, contextId: orNull(id), priorities: priorityChoices },
 };
 
 /** Whether `rules` has its own rule for `key`, and `value` passes it (exactly `true`). */

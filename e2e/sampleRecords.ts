@@ -154,6 +154,7 @@ export function sampleRecords(today: Date) {
     query: '',
     tagIds: [],
     contextId: null,
+    priorities: [],
     ...fields,
   });
 

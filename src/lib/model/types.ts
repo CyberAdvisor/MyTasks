@@ -31,6 +31,9 @@ type ProjectStart = 'unscheduled' | 'deferred';
 /** Priority 1 (highest) to 5. */
 export type Priority = 1 | 2 | 3 | 4 | 5;
 
+/** A priority a saved search can require: P1 to P5, or 0 for No priority (FR-15.1). */
+export type PriorityChoice = Priority | 0;
+
 /**
  * Who set a to-do's priority (FR-14.1). `user` with no priority means the
  * user chose "None", which the automatic rules respect.
@@ -224,6 +227,8 @@ export interface SavedSearch extends BaseRecord {
   tagIds: ID[];
   /** Only to-dos in this context; null for any (FR-18.6). */
   contextId: ID | null;
+  /** Only to-dos with one of these priorities, 0 meaning none; empty for any (FR-15.1). */
+  priorities: PriorityChoice[];
 }
 
 /** Entity names, used by the change log (FR-DM.3). */

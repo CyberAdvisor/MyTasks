@@ -95,6 +95,11 @@ export function addReminder(row: Row): void {
   if (!row.deletedAt) row.reminder ??= null;
 }
 
+/** Version 17: a saved search can require priorities (FR-15.1); existing ones require none. */
+export function addPriorities(row: Row): void {
+  if (!row.deletedAt) row.priorities ??= [];
+}
+
 /** Synced tables, as named in a list. */
 const ALL_TABLES = ['areas', 'projects', 'headings', 'todos', 'checklistItems', 'tags', 'contexts', 'savedSearches'];
 
@@ -150,6 +155,9 @@ const STEPS: Record<number, (tables: Record<string, Row[]>) => void> = {
   // Version 16 adds the synced setting priorityColors (FR-14.16) and no
   // field, for the same reason as version 10.
   16: () => {},
+  17: (t) => {
+    t.savedSearches.forEach(addPriorities);
+  },
 };
 
 /**

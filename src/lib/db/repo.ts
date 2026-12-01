@@ -34,6 +34,7 @@ import type {
   ID,
   LocalDate,
   Priority,
+  PriorityChoice,
   Project,
   RepeatRule,
   SavedSearch,
@@ -1839,7 +1840,15 @@ export function placeChecklistItem(id: ID, order: ID[]): Promise<void> {
 // ---------------------------------------------------------------------------
 
 /** The editable fields of a saved search. */
-export type SavedSearchFields = Pick<SavedSearch, 'title' | 'query' | 'tagIds'> & { contextId?: ID | null };
+export type SavedSearchFields = Pick<SavedSearch, 'title' | 'query' | 'tagIds'> & {
+  contextId?: ID | null;
+  priorities?: PriorityChoice[];
+};
+
+/** A plain copy of a saved search's priorities, in P1 to P5 then None order. */
+function priorityList(p: PriorityChoice[]): PriorityChoice[] {
+  return [...p].sort((a, b) => (a || 6) - (b || 6));
+}
 
 /** Save a search at the end of the sidebar section and return its id (FR-15.1). */
 export function createSavedSearch(fields: SavedSearchFields): Promise<ID> {
@@ -1851,19 +1860,21 @@ export function createSavedSearch(fields: SavedSearchFields): Promise<ID> {
       query: fields.query.trim(),
       tagIds: [...fields.tagIds],
       contextId: fields.contextId ?? null,
+      priorities: priorityList(fields.priorities ?? []),
     };
     await db.savedSearches.add(saved);
     return saved.id;
   });
 }
 
-/** Rename a saved search or change its search text or tags (FR-15.5). */
+/** Rename a saved search or change its search text, tags, context or priorities (FR-15.5). */
 export function updateSavedSearch(id: ID, fields: Partial<SavedSearchFields>): Promise<void> {
   const changes: Partial<SavedSearch> = { ...fields };
   if (fields.title !== undefined) changes.title = fields.title.trim();
   if (fields.query !== undefined) changes.query = fields.query.trim();
   // A plain copy: IndexedDB cannot store reactive proxies.
   if (fields.tagIds !== undefined) changes.tagIds = [...fields.tagIds];
+  if (fields.priorities !== undefined) changes.priorities = priorityList(fields.priorities);
   return tx(() => patch<SavedSearch>('savedSearches', id, changes));
 }
 

@@ -136,6 +136,8 @@ describe('records and settings, field by field', () => {
       14: ['priorityLabels', 'autoP1', 'defaultP2', 'todayGrouping', 'moveToCompleted', 'sinkCompleted', 'sinkChecked', 'sequentialTags', 'showCalendarEvents', 'unscheduledLimit', 'gistLabel'],
       15: ['priorityLabels', 'autoP1', 'defaultP2', 'todayGrouping', 'moveToCompleted', 'sinkCompleted', 'sinkChecked', 'sequentialTags', 'showCalendarEvents', 'unscheduledLimit', 'gistLabel'],
       16: ['priorityLabels', 'priorityColors', 'autoP1', 'defaultP2', 'todayGrouping', 'moveToCompleted', 'sinkCompleted', 'sinkChecked', 'sequentialTags', 'showCalendarEvents', 'unscheduledLimit', 'gistLabel'],
+      // Schema 17 adds a saved search's priorities (FR-15.1), no setting.
+      17: ['priorityLabels', 'priorityColors', 'autoP1', 'defaultP2', 'todayGrouping', 'moveToCompleted', 'sinkCompleted', 'sinkChecked', 'sequentialTags', 'showCalendarEvents', 'unscheduledLimit', 'gistLabel'],
     };
     expect([...SYNCED_SETTINGS].sort(), `schema ${SCHEMA_VERSION}`).toEqual([...(SINCE[SCHEMA_VERSION] ?? [])].sort());
   });
