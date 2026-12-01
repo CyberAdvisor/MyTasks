@@ -15,7 +15,8 @@
   - `reminderField`: whether the Reminder slot shows (while reminders are
     on); a set reminder always shows.
   - `between`: drawn above the bar (the card's repeat line).
-  - `trailing`: drawn at the bar's right end (the card's Move and ⋯).
+  - `trailing`: drawn at the bar's right end (the card's Move and ⋯; on a
+    phone the card draws them beside the title instead).
   - `onfinish`: Return on a closed field button finishes (the card closes);
     Space, Down or a click opens its picker, as does Tab reaching it
     (focusCycle.ts).
@@ -334,5 +335,11 @@
     background: color-mix(in srgb, var(--accent) 16%, transparent);
     color: var(--accent-text);
     box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+  /* On a phone the bar starts under the checkbox, so the seven slots fit one row (FR-1.2). */
+  @media (max-width: 767px) {
+    .bar {
+      margin-left: 0;
+    }
   }
 </style>

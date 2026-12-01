@@ -1,7 +1,8 @@
 <!--
-  Expanded to-do card (FR-1.2): title, notes, checklist, then the fields
-  (tags, When, deadline, reminder, priority and context) in the bar shared
-  (FieldBar), with Move and ⋯ at its end.
+  Expanded task card (FR-1.2): title, notes, checklist, then the fields in
+  their fixed slots (FieldBar), with Move and ⋯ at the bar's end, or on a
+  phone at the top right beside the title, so the seven slots fit one row.
+  The card scrolls into view as it opens, clear of the phone's round +.
   Below the card, a blue link names the to-do's project or
   area, with Go to Project and Change Project (the Move dialog).
   New Task and every + button open this card for a task just added (FR-1.1).
@@ -16,7 +17,7 @@
   edits the rule. A copy says so, with Show Repeating Task.
 -->
 <script lang="ts">
-  import { TOUCH_QUERY, isPhoneWidth } from '../lib/breakpoints';
+  import { PHONE_QUERY, TOUCH_QUERY, isPhoneWidth } from '../lib/breakpoints';
   import { onDestroy, untrack } from 'svelte';
   import { onHide } from '../lib/state/onHide';
   import Icon from './Icon.svelte';
@@ -65,6 +66,26 @@
   let notesTyped = false;
   /** The card and the project link under it; clicks inside keep the card open. */
   let card: HTMLDivElement;
+
+  // On a phone, Move and ⋯ sit beside the title instead of at the field
+  // bar's end (FR-1.2), following the window's width.
+  const phoneQuery = matchMedia(PHONE_QUERY);
+  let phone = $state(phoneQuery.matches);
+  $effect(() => {
+    const onChange = () => (phone = phoneQuery.matches);
+    phoneQuery.addEventListener('change', onChange);
+    return () => phoneQuery.removeEventListener('change', onChange);
+  });
+
+  // Bring the whole card into view as it opens (a new task at the end of a
+  // long list included), and again once it has grown to its full height; on
+  // a phone its scroll margin keeps it clear of the round + (FR-1.1).
+  $effect(() => {
+    const show = () => card?.querySelector('.card')?.scrollIntoView({ block: 'nearest' });
+    requestAnimationFrame(show);
+    const later = setTimeout(show, 300);
+    return () => clearTimeout(later);
+  });
 
   // Tab moves through every control, in Safari too, and stays inside.
   $effect(() => {
@@ -297,6 +318,23 @@
   }
 </script>
 
+{#snippet actions()}
+  <button type="button" class="icon-btn" aria-label="Move" title="Move" onclick={() => (ui.movingIds = [todo.id])}>
+    <Icon name="move" size={16} />
+  </button>
+  <button
+    type="button"
+    class="icon-btn"
+    aria-label="More actions"
+    title="More"
+    aria-haspopup="menu"
+    aria-expanded={ui.rowMenu?.id === todo.id}
+    onclick={openMenu}
+  >
+    <Icon name="more" size={16} />
+  </button>
+{/snippet}
+
 <div bind:this={card}>
 <div class="card" role="group" aria-label="Edit task">
   <div class="top">
@@ -334,6 +372,7 @@
     {#if reading}
       <TitleHighlights field={titleInput} value={title} words={reading.words} {kept} ontoggle={toggleKept} />
     {/if}
+    {#if phone}<div class="top-actions">{@render actions()}</div>{/if}
   </div>
   <TitleHint {reading} />
 
@@ -377,6 +416,7 @@
     bind:deadlineOpen
     bind:reminderOpen
     bind:tagsOpen
+    trailing={phone ? undefined : actions}
   >
     {#snippet between()}
       {#if todo.repeat}
@@ -400,23 +440,6 @@
           <button type="button" class="btn-plain show" onclick={() => { flush(); revealTodo(source!, $route, $todayDate); }}>Show Repeating Task</button>
         </div>
       {/if}
-    {/snippet}
-    {#snippet trailing()}
-      <button type="button" class="icon-btn" aria-label="Move" title="Move" onclick={() => (ui.movingIds = [todo.id])}>
-        <Icon name="move" size={16} />
-      </button>
-
-      <button
-        type="button"
-        class="icon-btn"
-        aria-label="More actions"
-        title="More"
-        aria-haspopup="menu"
-        aria-expanded={ui.rowMenu?.id === todo.id}
-        onclick={openMenu}
-      >
-        <Icon name="more" size={16} />
-      </button>
     {/snippet}
   </FieldBar>
 </div>
@@ -465,6 +488,14 @@
   .where-btn:hover,
   .where-btn[aria-expanded='true'] {
     background: var(--hover-bg);
+  }
+  /* Move and ⋯ beside the title on a phone (FR-1.2), level with its first line. */
+  .top-actions {
+    display: flex;
+    flex: none;
+    align-self: flex-start;
+    gap: 4px;
+    margin: -6px -6px 0 0;
   }
   .card {
     margin: 6px 0;
@@ -565,6 +596,12 @@
   @media (pointer: fine) {
     .title {
       font-size: 16px;
+    }
+  }
+  /* On a phone, an opening card stops above the round + (FR-1.1). */
+  @media (max-width: 767px) {
+    .card {
+      scroll-margin-bottom: calc(100px + env(safe-area-inset-bottom));
     }
   }
 </style>
