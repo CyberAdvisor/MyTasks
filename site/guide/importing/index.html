@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Importing your tasks — My Tasks Guide</title>
-<meta name="description" content="Bring tasks in from a CSV file, from Things 3, or straight from Todoist's own export.">
+<meta name="description" content="Bring tasks in from a CSV file, from Things 3, or straight from Todoist's and OmniFocus's own exports.">
 <link rel="canonical" href="https://mytasks.fyi/guide/importing/">
 <meta property="og:site_name" content="My Tasks">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Importing your tasks — My Tasks Guide">
-<meta property="og:description" content="Bring tasks in from a CSV file, from Things 3, or straight from Todoist's own export.">
+<meta property="og:description" content="Bring tasks in from a CSV file, from Things 3, or straight from Todoist's and OmniFocus's own exports.">
 <meta property="og:url" content="https://mytasks.fyi/guide/importing/">
 <meta property="og:image" content="https://mytasks.fyi/assets/shots/desktop-light.png">
 <meta property="og:image:alt" content="My Tasks showing Today on a Mac">
@@ -45,8 +45,8 @@
 <article class="guide-article">
 <p class="crumbs"><a href="/guide/">Guide</a> › Your data</p>
 <h1>Importing your tasks</h1>
-<p class="lede">Bring tasks in from a CSV file, from Things 3, or straight from Todoist's own export.</p>
-<div class="toc"><strong>On this page</strong><ol><li><a href="#import">Import a file</a></li><li><a href="#todoist">Move a project from Todoist</a></li><li><a href="#todoist-what">What comes across from Todoist</a></li><li><a href="#todoist-limits">Todoist limits</a></li></ol></div>
+<p class="lede">Bring tasks in from a CSV file, from Things 3, or straight from Todoist's and OmniFocus's own exports.</p>
+<div class="toc"><strong>On this page</strong><ol><li><a href="#import">Import a file</a></li><li><a href="#todoist">Move a project from Todoist</a></li><li><a href="#todoist-what">What comes across from Todoist</a></li><li><a href="#todoist-limits">Todoist limits</a></li><li><a href="#omnifocus">Move from OmniFocus</a></li><li><a href="#omnifocus-what">What comes across from OmniFocus</a></li><li><a href="#omnifocus-limits">OmniFocus limits</a></li><li><a href="#omnifocus-tidy">Tidy up after importing from OmniFocus</a></li></ol></div>
 <h2 id="import">Import a file</h2>
 <p>Import… adds tasks from a file to what you have in the open gist. It never replaces anything.</p>
 <ol>
@@ -55,7 +55,7 @@
   <li>Check the preview: it says what the file holds, such as "120 tasks, 8 projects, 3 areas", and which of your areas and projects it adds to.</li>
   <li>Click <strong>Import</strong>. One Undo takes it all back.</li>
 </ol>
-<p>It reads a CSV file in My Tasks' own format, made by hand or by the script for Things 3, and Todoist's own export files. A file, or several picked together, can be up to 5 MB. The format, a template, a sample and the Things 3 steps are on <a href="/import/">Import from other apps</a>.</p>
+<p>It reads a CSV file in My Tasks' own format, made by hand or by the script for Things 3, Todoist's own export files, and OmniFocus's plain-text export. A file, or several picked together, can be up to 5 MB. The format, a template, a sample and the Things 3 steps are on <a href="/import/">Import from other apps</a>.</p>
 <aside class="note"><strong>Note:</strong> areas, projects, headings, tags and contexts with the same name as ones you have are added to. Titles aren't read for dates or details when importing.</aside>
 <figure>
   <img src="/assets/guide/importing.png" alt="The import preview: how many tasks, projects, headings, areas and checklist items the file holds, with Cancel and Import" width="420" height="279" loading="lazy">
@@ -86,6 +86,49 @@
   <li>English only: dates and repeats are read only from a file exported in English. A date My Tasks can't read is left off and kept as text in the task's notes ("Todoist date: …"); the preview says how many.</li>
   <li>Times of day are dropped. A reminder My Tasks can't read, or one set as a time before the due date, is kept as text in the notes. A reminder rings only once <a href="/guide/reminders/">reminders</a> are set up.</li>
   <li>Completed tasks, durations, assignees and section descriptions aren't brought in.</li>
+</ul>
+
+<h2 id="omnifocus">Move from OmniFocus</h2>
+<p>OmniFocus's plain-text export holds your projects, their tasks, notes, dates, tags and repeats, but not folders, and not the tasks of a project that's on hold. Before you export:</p>
+<ul>
+  <li>Make any on-hold project you want active, or it comes in empty.</li>
+  <li>Move any tasks still in the OmniFocus Inbox into a project: the export doesn't include the Inbox.</li>
+</ul>
+<ol>
+  <li>In OmniFocus on the Mac, open <strong>Projects</strong> and select the folders or projects to bring across.</li>
+  <li>Choose <strong>View › Show View Options</strong> and pick <strong>All</strong>, so nothing is filtered out of the export.</li>
+  <li>Choose <strong>File › Export…</strong>, set <strong>File Format</strong> to <strong>Plain Text</strong>, and save the file somewhere you can reach from My Tasks, such as iCloud Drive.</li>
+  <li>In My Tasks, open <strong>Settings › Your data</strong>, click <strong>Import…</strong> under <strong>Import From Other Apps</strong>, and choose the file.</li>
+  <li>The preview says it read an OmniFocus export, how many projects it makes and how many completed or dropped items it left out. Click <strong>Import</strong>.</li>
+  <li>Tidy up afterwards, as below.</li>
+</ol>
+
+<h2 id="omnifocus-what">What comes across from OmniFocus</h2>
+<ul>
+  <li>Each project, and each single-action list, becomes a project with its note and due date, with no area.</li>
+  <li>Tasks with their notes. A task's planned date becomes its start date; with none, its defer date does. Its due date becomes its deadline. Times of day are dropped.</li>
+  <li>Tags, nested ones included ("Errands : Shop" becomes Errands/Shop).</li>
+  <li>A flagged task gets the tag <strong>Flagged</strong>, and a sequential project the tag <strong>Sequential</strong>.</li>
+  <li>An action group directly in a project becomes a heading, with its tasks under it; the group's own note, dates and tags go into its first task's notes. Tasks deeper down become tasks of their own under the same heading, with "Sub-task of:" and their parent's name in their notes.</li>
+  <li>Repeats, such as every week on Monday, or every 3 days counted from completion. A repeating task's copies get a deadline on their date, starting as many days early as its defer date was.</li>
+</ul>
+
+<h2 id="omnifocus-limits">OmniFocus limits</h2>
+<ul>
+  <li>Folders aren't in the export, so projects arrive with no area.</li>
+  <li>An on-hold project comes in empty, and the Inbox doesn't come across.</li>
+  <li>Completed and dropped items are left out, with everything under them; the preview says how many.</li>
+  <li>When a task has both a planned and a defer date, the defer date is kept as text in its notes ("OmniFocus defer date: …"), as are estimates.</li>
+  <li>A repeat My Tasks can't follow, and a repeating project's repeat, are kept as text in the notes ("OmniFocus repeat: …"); so is a date it can't read. The preview says how many.</li>
+</ul>
+
+<h2 id="omnifocus-tidy">Tidy up after importing from OmniFocus</h2>
+<ul>
+  <li>Drag each project onto its area in the sidebar.</li>
+  <li>To make the projects tagged Sequential sequential, open <strong>Settings › Lists and priorities › Sequential Projects</strong>, click <strong>Add Tag</strong> and choose <strong>Sequential</strong>.</li>
+  <li>Filter by the <strong>Flagged</strong> tag to see your flagged tasks, and give them a priority if you like.</li>
+  <li>Check the projects against OmniFocus. If anything came across wrong, report it as an issue on GitHub.</li>
+  <li>Delete the Flagged and Sequential tags in <strong>Settings › Tags and contexts</strong> if you don't need them.</li>
 </ul>
 <div class="related"><p class="side-title">Related</p><ul><li><a href="/guide/backup/">Back up and restore ›</a></li><li><a href="/guide/repeating/">Repeating tasks and projects ›</a></li></ul></div>
 <nav class="prevnext" aria-label="Previous and next"><a rel="prev" href="/guide/backup/">‹ Back up and restore</a><a rel="next" href="/guide/how-many-tasks/">How many tasks ›</a></nav>
