@@ -237,5 +237,6 @@ v1 is built in milestones, each a pull request.
 | 26 | Consistent task entry (1.17.0): one way to add a task, the card, opened where you are, the New Task dialog removed; what you type always kept, a new task with nothing typed taken back; a task's details in fixed places, Tab moving between them; the Guide's, the book's and the website's pictures retaken | Done |
 | 27 | Saved searches by priority (1.18.0): a saved search keeps only tasks with chosen priorities (`priorities`, schema 17), and Quick Find offers Priority: P1 and the others; the Guide's, the book's and the website's pictures retaken | Done |
 | 28 | Import from OmniFocus (1.19.0): Import… reads OmniFocus's plain-text export; the Guide's Move from OmniFocus; no data lock-in in the Guide and the comparison table | Done |
+| 29 | New logo (1.20.0): a fist gripping a check on a navy tile, one drawing (`favicon.svg`) for the app, its icons and the website; the Guide's, the book's and the website's pictures retaken | Done |
 
 The backlog is on the website's [Roadmap](https://mytasks.fyi/roadmap/) page.
