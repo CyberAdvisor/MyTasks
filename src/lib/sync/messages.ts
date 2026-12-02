@@ -6,6 +6,7 @@ import { LOCALE, formatTimestamp, formatShort, toLocalDate } from '../model/date
 import { MIN_PASSPHRASE } from './crypto';
 import { SyncError } from './cycle';
 import { GistError } from './github';
+import { AWAY_DAYS } from './payload';
 import type { SyncCode, SyncStatus } from './sync.svelte';
 
 /** Shown under a new passphrase field (Setup and Change Passphrase). */
@@ -52,7 +53,7 @@ export function problemText(code: SyncCode, retryAt: Date | null = null): string
     case 'otheraccount':
       return 'This token belongs to a different GitHub account from the one that owns your gist. Use a token from the account that owns it.';
     case 'away':
-      return 'This device hasn’t synced for over 170 days. Tasks deleted on your other devices since then could come back if it synced now, so it waits. If you changed anything here while it was away, save a backup first. Then replace this device’s tasks with the ones in your gist.';
+      return `This device hasn’t synced for over ${AWAY_DAYS} days. Tasks deleted on your other devices since then could come back if it synced now, so it waits. If you changed anything here while it was away, save a backup first. Then replace this device’s tasks with the ones in your gist.`;
     case 'unreachable':
       return 'This token can’t reach your My Tasks gist. Use a token from the GitHub account that owns it. If the gist was deleted, disconnect this device in Settings › Sync and set it up again.';
   }

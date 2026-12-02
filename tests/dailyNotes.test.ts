@@ -140,11 +140,13 @@ describe('merging notes day by day', () => {
     expect(r.merged[0].text).toBe('clock ahead');
   });
 
-  it('drops tombstones past 180 days on both sides', () => {
-    const old: DayNote = { date: '2026-01-02', text: '', modifiedAt: '2026-01-02T08:00:00.000Z', deletedAt: '2026-01-02T08:00:00.000Z' };
-    const r = mergeNotes([old], [old], at('11:00'));
-    expect(r.merged).toEqual([]);
-    expect(r.toDrop).toEqual(['2026-01-02']);
+  it('drops tombstones past 30 days on both sides, and keeps newer ones', () => {
+    const cleared = (date: string): DayNote => ({ date, text: '', modifiedAt: `${date}T08:00:00.000Z`, deletedAt: `${date}T08:00:00.000Z` });
+    const old = cleared('2026-10-26'); // 32 days before 2026-11-27
+    const recent = cleared('2026-10-30'); // 28 days before
+    const r = mergeNotes([old, recent], [old], at('11:00'));
+    expect(r.merged.map((n) => n.date)).toEqual(['2026-10-30']);
+    expect(r.toDrop).toEqual(['2026-10-26']);
     expect(r.pushNeeded).toBe(true);
   });
 

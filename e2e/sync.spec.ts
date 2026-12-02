@@ -75,7 +75,7 @@ test('clicking the sync line in the sidebar syncs now', async ({ context, page }
   await synced(page);
 });
 
-test('a device that hasn’t synced for over 170 days waits for Replace With Gist', async ({ context, page }) => {
+test('a device that hasn’t synced for over 25 days waits for Replace With Gist', async ({ context, page }) => {
   await fakeGitHub(context);
   await connect(page);
   await addTask(page, 'Kept in the gist');
@@ -84,7 +84,7 @@ test('a device that hasn’t synced for over 170 days waits for Replace With Gis
   await page.getByRole('button', { name: /Sync now/ }).click();
   await uploaded;
   await synced(page);
-  // Make this device's last sync 200 days ago, as an iPad left in a drawer.
+  // Make this device's last sync 26 days ago, as an iPad left in a drawer.
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((ok, fail) => {
       const r = indexedDB.open('mytasks-device');
@@ -97,7 +97,7 @@ test('a device that hasn’t synced for over 170 days waits for Replace With Gis
       r.onsuccess = () => ok(r.result);
     });
     await new Promise((ok) => {
-      const r = store.put({ ...row, lastSyncedAt: new Date(Date.now() - 200 * 86_400_000).toISOString(), lastSync: undefined });
+      const r = store.put({ ...row, lastSyncedAt: new Date(Date.now() - 26 * 86_400_000).toISOString(), lastSync: undefined });
       r.onsuccess = ok;
     });
     db.close();
@@ -106,7 +106,7 @@ test('a device that hasn’t synced for over 170 days waits for Replace With Gis
   const nav = page.getByRole('navigation', { name: 'Lists' });
   await expect(nav.getByText(/^Not synced since /)).toBeVisible();
   await nav.getByText(/^Not synced since /).click();
-  await expect(page.getByRole('alert')).toContainText('hasn’t synced for over 170 days');
+  await expect(page.getByRole('alert')).toContainText('hasn’t synced for over 25 days');
   await page.getByRole('button', { name: 'Replace With Gist' }).click();
   await page.getByRole('dialog', { name: 'Replace this device’s tasks?' }).getByRole('button', { name: 'Replace' }).click();
   await synced(page);
