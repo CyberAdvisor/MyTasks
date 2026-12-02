@@ -4,6 +4,19 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.19.0"></a>
+
+## 1.19.0 — 2026-12-02
+
+### Added
+
+- Import from OmniFocus. **Import…** in Settings › Your data reads the plain-text file OmniFocus on the Mac exports (File › Export…, File Format: Plain Text) as it is: each project with its tasks, notes, start and due dates, nested tags and repeats, with no area. An action group becomes a heading, a flagged task gets the tag Flagged, and a sequential project the tag Sequential. Completed and dropped items are left out, and the preview says how many.
+- The Guide's Importing your tasks has new sections on moving from OmniFocus: the steps, what comes across, the limits, and what to tidy up afterwards. The Import page lists OmniFocus under what converts now.
+
+### Note
+
+- OmniFocus's plain-text export leaves out folders and the tasks of on-hold projects, so projects arrive with no area and an on-hold project arrives empty. Make on-hold projects active before exporting.
+
 <a id="v1.18.0"></a>
 
 ## 1.18.0 — 2026-12-01

@@ -1,13 +1,15 @@
 /**
  * Import (FR-12.6; v1.4.0) in a real browser: the website's sample file,
- * with its repeating project (FR-4.6, v1.6.2), and a Todoist export
- * (FR-12.13, v1.12.0), through Settings › Import…, the preview, what it adds, and one
+ * with its repeating project (FR-4.6, v1.6.2), a Todoist export
+ * (FR-12.13, v1.12.0) and an OmniFocus plain-text export (FR-12.17,
+ * v1.19.0), through Settings › Import…, the preview, what it adds, and one
  * Undo taking it all back.
  */
 import { expect, test } from '@playwright/test';
 import { connect, openList, pickImportFile as pick, watchErrors } from './app';
 import { fakeGitHub } from './fakeGitHub';
 import { TODOIST_EXPORT } from '../tests/fixtures/todoistExport';
+import { OMNIFOCUS_EXPORT } from '../tests/fixtures/omnifocusExport';
 
 test.beforeEach(async ({ page, context }) => {
   await fakeGitHub(context);
@@ -56,7 +58,7 @@ test('a file over 5 MB is refused before it is read (v1.16.2)', async ({ page })
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('imports a Todoist export after a preview naming it, and one Undo takes it back (v1.12.0)', async ({ page }) => {
+test('imports a Todoist export, then an OmniFocus one, each after a preview naming it, one Undo taking each back (v1.12.0, v1.19.0)', async ({ page }) => {
   const errors = watchErrors(page);
   // A real Todoist export, its author's name and id replaced.
   await pick(page, 'Claude test – delete me.csv', TODOIST_EXPORT);
@@ -74,5 +76,18 @@ test('imports a Todoist export after a preview naming it, and one Undo takes it 
 
   await page.keyboard.press('ControlOrMeta+z');
   await expect(lists.getByText('Claude test – delete me')).toHaveCount(0);
+
+  // A real OmniFocus plain-text export, a .txt file.
+  await pick(page, 'OmniFocus export test.txt', OMNIFOCUS_EXPORT);
+  const omni = page.getByRole('dialog', { name: 'Import “OmniFocus export test.txt”?' });
+  await expect(omni).toContainText('Read as an OmniFocus export: 3 projects, with no area.');
+  await expect(omni).toContainText('Left out: 2 completed or dropped items.');
+  await expect(omni).toContainText('add the tag Sequential under Settings › Lists and priorities › Sequential Projects');
+  await omni.getByRole('button', { name: 'Import', exact: true }).click();
+  await openList(page, 'Claude test project');
+  await expect(page.getByRole('textbox', { name: 'Heading title' }).first()).toHaveValue('Has subtasks');
+  await expect(page.getByText('Due and deferred', { exact: true })).toBeVisible();
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(lists.getByText('Claude test project')).toHaveCount(0);
   expect(errors).toEqual([]);
 });

@@ -1,6 +1,7 @@
 /**
- * Import (FR-12.6): read a CSV file in the template's format (FR-12.9), or
- * one or more Todoist exports (FR-12.13), preview what it adds, then add it.
+ * Import (FR-12.6): read a CSV file in the template's format (FR-12.9),
+ * one or more Todoist exports (FR-12.13) or an OmniFocus plain-text export
+ * (FR-12.17), preview what it adds, then add it.
  * The preview's plan is built against what the device holds now; the import
  * builds it again inside its transaction, so a sync in between can't make
  * it stale.
@@ -13,6 +14,7 @@ import { CsvError, parseCsv } from './csv';
 import { ImportError, readRows, type ImportRow } from './rows';
 import { buildPlan, planCounts, planMatches, type ImportPlan } from './plan';
 import { convertTodoist, isTodoistExport } from './todoist';
+import { convertOmniFocus, isOmniFocusExport } from './omnifocus';
 
 export { planCounts, planMatches };
 
@@ -30,6 +32,8 @@ export interface PreparedImport {
   name: string;
   /** Set when the files were Todoist exports: the projects they make, and the tasks whose dates couldn't be read. */
   todoist: { projects: string[]; unreadable: number } | null;
+  /** Set when the file was an OmniFocus export: the projects it makes, what was left out and what couldn't be read. */
+  omnifocus: { projects: string[]; leftOut: number; unreadable: number; sequential: boolean } | null;
 }
 
 /**
@@ -49,12 +53,20 @@ export function checkImportSize(files: readonly { size: number }[]): void {
 /** Check the picked files completely and build their preview. Throws with a message to show. */
 export async function prepareImport(files: PickedFile[]): Promise<PreparedImport> {
   if (!files.length) throw new ImportError(null, 'No file was picked.');
+  const ref = today();
+  if (files.some((f) => isOmniFocusExport(f.text))) {
+    if (files.length > 1) throw new ImportError(null, 'An OmniFocus export is imported on its own. Pick just that file.');
+    const { table, projects, leftOut, unreadable, sequential } = convertOmniFocus(files[0].text);
+    if (!projects.length) throw new ImportError(null, 'This OmniFocus export has no open projects to import.');
+    const rows = readRows(table);
+    const plan = buildPlan(rows, await repo.importExisting(), ref, nowIso(), uuidv7);
+    return { rows, plan, name: files[0].name, todoist: null, omnifocus: { projects, leftOut, unreadable, sequential } };
+  }
   const tables = files.map((f) => ({ name: f.name, table: parseCsv(f.text) }));
   const todoist = tables.every((t) => isTodoistExport(t.table));
   if (!todoist && tables.length > 1)
     throw new ImportError(null, 'Several files can be imported together only when they’re all Todoist exports. Pick one file in My Tasks’ format at a time.');
 
-  const ref = today();
   const converted = todoist ? convertTodoist(tables, ref) : null;
   const rows = readRows(converted ? converted.table : tables[0].table);
   const plan = buildPlan(rows, await repo.importExisting(), ref, nowIso(), uuidv7);
@@ -63,6 +75,7 @@ export async function prepareImport(files: PickedFile[]): Promise<PreparedImport
     plan,
     name: files.length === 1 ? files[0].name : `${files.length} files`,
     todoist: converted && { projects: converted.projects, unreadable: converted.unreadable },
+    omnifocus: null,
   };
 }
 

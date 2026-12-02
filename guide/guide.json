@@ -309,7 +309,7 @@
         {
           "slug": "importing",
           "title": "Importing your tasks",
-          "summary": "Bring tasks in from a CSV file, from Things 3, or straight from Todoist's own export.",
+          "summary": "Bring tasks in from a CSV file, from Things 3, or straight from Todoist's and OmniFocus's own exports.",
           "replaces": {
             "todoist": "todoist",
             "todoist-steps": "todoist",
