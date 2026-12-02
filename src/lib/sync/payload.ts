@@ -210,13 +210,14 @@ function mergeSide<T extends { modifiedAt?: string }>(
 
 /**
  * Tombstones are kept this long, then dropped, on every device and in the
- * gist (Michael, 2026-11-18; design note "compacting tombstones"). A device
- * that hasn't synced for AWAY_DAYS may still hold records deleted elsewhere
- * whose tombstones are gone, so it doesn't sync until it is replaced with the
- * gist (cycle.ts, `away`). AWAY_DAYS is shorter, as a margin for device clocks.
+ * gist (design note "compacting tombstones"; 30 days, Michael, 2026-12-02).
+ * A device that hasn't synced for AWAY_DAYS may still hold records deleted
+ * elsewhere whose tombstones are gone, so it doesn't sync until it is replaced
+ * with the gist (cycle.ts, `away`). AWAY_DAYS is shorter, as a margin for
+ * device clocks.
  */
-export const TOMBSTONE_DAYS = 180;
-export const AWAY_DAYS = 170;
+export const TOMBSTONE_DAYS = 30;
+export const AWAY_DAYS = 25;
 const DAY_MS = 86_400_000;
 
 /** Whether `row` is a tombstone deleted more than TOMBSTONE_DAYS before `now`. */

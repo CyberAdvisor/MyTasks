@@ -1,7 +1,7 @@
 /**
- * Dropping tombstones after 180 days, and a device away longer than 170 days
+ * Dropping tombstones after 30 days, and a device away longer than 25 days
  * waiting for Replace With Gist (design note "compacting tombstones";
- * Michael, 2026-11-18).
+ * Michael, 2026-11-18; 30 and 25 days, 2026-12-02).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '../src/lib/db/database';
@@ -10,6 +10,7 @@ import { clearUndo } from '../src/lib/db/history';
 import { parseEnvelope, unseal } from '../src/lib/sync/crypto';
 import { clearConfig, loadConfig, saveConfig, type DeviceConfig } from '../src/lib/sync/device';
 import { dropOldTombstones } from '../src/lib/sync/local';
+import { problemText } from '../src/lib/sync/messages';
 import { isAway, isOldTombstone, mergePayloads, type Payload } from '../src/lib/sync/payload';
 import { createList } from '../src/lib/sync/setup';
 import { sync } from '../src/lib/sync/sync.svelte';
@@ -42,15 +43,19 @@ async function gistList(config: DeviceConfig): Promise<Payload> {
   return JSON.parse(await unseal(config.key, parseEnvelope(gh.file(config.gistId)!)!));
 }
 
-describe('the 180-day and 170-day limits', () => {
-  it('a tombstone is old after 180 days; a device is away after 170', () => {
+describe('the 30-day and 25-day limits', () => {
+  it('a tombstone is old after 30 days; a device is away after 25', () => {
     const now = new Date().toISOString();
-    expect(isOldTombstone(tomb('a', daysAgo(181)) as never, now)).toBe(true);
-    expect(isOldTombstone(tomb('a', daysAgo(179)) as never, now)).toBe(false);
+    expect(isOldTombstone(tomb('a', daysAgo(31)) as never, now)).toBe(true);
+    expect(isOldTombstone(tomb('a', daysAgo(29)) as never, now)).toBe(false);
     expect(isOldTombstone({ id: 'a', deletedAt: null, modifiedAt: daysAgo(400) } as never, now)).toBe(false);
-    expect(isAway(daysAgo(171), now)).toBe(true);
-    expect(isAway(daysAgo(169), now)).toBe(false);
+    expect(isAway(daysAgo(26), now)).toBe(true);
+    expect(isAway(daysAgo(24), now)).toBe(false);
     expect(isAway(null, now)).toBe(false);
+  });
+
+  it('the away message names the limit', () => {
+    expect(problemText('away')).toContain('over 25 days');
   });
 });
 
@@ -82,7 +87,7 @@ describe('dropping old tombstones', () => {
   });
 });
 
-describe('a device away longer than 170 days', () => {
+describe('a device away longer than 25 days', () => {
   it('doesn’t sync, and says so; Replace With Gist makes it the gist’s, then it syncs', async () => {
     await repo.createTodo({ title: 'in the gist' });
     const config = await createList('good', 'correct horse battery', ACK);

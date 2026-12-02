@@ -4,6 +4,16 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.19.1"></a>
+
+## 1.19.1 — 2026-12-02
+
+### Changed
+
+- **Deleted items are cleared after 30 days** (was 180). Once the Trash is emptied, or an item is archived or a daily note cleared, a small record of the deletion is kept so your other devices delete it too; it's now dropped after 30 days, on every device and in your gist, so it takes less room.
+- **A device now waits after 25 days without syncing** (was 170). A device that hasn't synced for over 25 days shows "Not synced since" and offers Replace With Gist, so tasks deleted elsewhere can't come back. Open My Tasks on each of your devices at least every few weeks.
+- The Guide (Syncing your devices, Several gists, How many tasks, Troubleshooting) and the Limitations page say so.
+
 <a id="v1.19.0"></a>
 
 ## 1.19.0 — 2026-12-02
