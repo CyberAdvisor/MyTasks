@@ -296,7 +296,7 @@
         {
           "slug": "backup",
           "title": "Back up and restore",
-          "summary": "Keep your own copy of your tasks, put it back when you need to, and archive what's long done.",
+          "summary": "Your data isn't locked in: keep your own copy of everything, put it back when you need to, and archive what's long done.",
           "replaces": {
             "backup": "",
             "archive": "archive"

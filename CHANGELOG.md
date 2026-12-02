@@ -12,6 +12,7 @@ Versions follow [Semantic Versioning](https://semver.org). The first change to t
 
 - Import from OmniFocus. **Import…** in Settings › Your data reads the plain-text file OmniFocus on the Mac exports (File › Export…, File Format: Plain Text) as it is: each project with its tasks, notes, start and due dates, nested tags and repeats, with no area. An action group becomes a heading, a flagged task gets the tag Flagged, and a sequential project the tag Sequential. Completed and dropped items are left out, and the preview says how many.
 - The Guide's Importing your tasks has new sections on moving from OmniFocus: the steps, what comes across, the limits, and what to tidy up afterwards. The Import page lists OmniFocus under what converts now.
+- The Guide's Back up and restore opens with Your data isn't locked in: Save Backup saves everything in your gist to one readable file at any time. The comparison table on the Compare page and in the README has a new row, Export all your data.
 
 ### Note
 

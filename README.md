@@ -48,6 +48,7 @@ A better task manager that is **free**, **private** and **secure**. My Tasks giv
 | Natural language task entry | ✅ | — | ✅ | — |
 | Change many tasks at once | ✅ | ✅ | ✅ | ✅ |
 | Import from other apps | ✅ Via CSV from popular apps ([Import](https://mytasks.fyi/import/#apps)) | Reminders and Todoist; OmniFocus Pro by script on a Mac | A CSV file, one project at a time | Pasted TaskPaper text, or an OmniOutliner file |
+| Export all your data | ✅ Everything in your gist, any time, free: one readable JSON file ([Back up and restore](https://mytasks.fyi/guide/backup/#locked-in)) | Limited: the database file (needs a database viewer), or print lists to PDF | Limited: one project at a time as CSV; backups of active projects on paid plans, without completed tasks | Limited: full backup in its own format; CSV and plain text leave out folders and on-hold projects |
 | Calendar events with your tasks | ✅ The Mac’s calendars, through a helper on the Mac | ✅ | ✅ Google or Outlook | ✅ |
 | Reminders and notifications | Limited: reminders through Apple Reminders, with the helper on a Mac (Mac only for now) ([Guide](https://mytasks.fyi/guide/reminders/)) | ✅ | ✅ Custom reminders on paid plans | ✅ |
 | Board (Kanban) view | — | — | ✅ | — |
