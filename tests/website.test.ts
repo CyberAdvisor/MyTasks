@@ -119,7 +119,7 @@ describe('website pages', () => {
     expect(book).toContain('ISBN 978-1-964431-15-4');
     expect(book).toContain('ISBN 978-1-964431-16-1');
     // Free everywhere, and no store named.
-    expect(book).toContain('Also free at major online book outlets.');
+    expect(book).toContain('Also free at major online book outlets, which are updated only once a month; the most current edition is always here.');
     const home = sources['../site/index.html'];
     expect(block(home, 'id="book"', '</section>')).toContain('href="/book/"');
     expect(block(home, '<footer class="site">', '</footer>')).toContain('href="/book/"');
