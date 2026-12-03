@@ -253,7 +253,7 @@
         {
           "slug": "syncing",
           "title": "Syncing your devices",
-          "summary": "How your devices stay in step through your gist, offline or online, and what happens when two change the same task.",
+          "summary": "How your devices stay in step through your GitHub account, offline or online, and what happens when two change the same task.",
           "replaces": {
             "two-devices": "two-devices"
           },
@@ -324,7 +324,7 @@
         {
           "slug": "how-many-tasks",
           "title": "How many tasks",
-          "summary": "Each gist holds up to 5,000 tasks or 5 MB: see where you are, and make room.",
+          "summary": "Each set of tasks holds up to 5,000 tasks or 5 MB: see where you are, and make room.",
           "replaces": {
             "task-limit": ""
           },

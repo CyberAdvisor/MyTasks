@@ -13,11 +13,11 @@ A better task manager that is **free**, **private** and **secure**. My Tasks giv
 
 ## Why My Tasks
 
-**Free, for good.** Every feature, on every device, at no cost. No trial, no paid tier, no limits on projects or lists. Up to 5,000 tasks in each gist, the most a gist can sync; keep several gists to go past it (see the [limitations](https://mytasks.fyi/limitations/#not-possible)). My Tasks is open source under the MIT license.
+**Free, for good.** Every feature, on every device, at no cost. No trial, no paid tier, no limits on projects or lists. Up to 5,000 tasks in each set of tasks you keep in GitHub (the app calls each one a gist), the most one can sync; keep several to go past it (see the [limitations](https://mytasks.fyi/limitations/#not-possible)). My Tasks is open source under the MIT license.
 
 **Private by design.** There is no My Tasks server and no My Tasks account. Your tasks live on your devices and in your own GitHub account, and nowhere else. No analytics, no tracking, no ads.
 
-**Secure.** Before your tasks leave a device, they are encrypted with a passphrase that only you know, so the copy in your GitHub account can't be read without it. GitHub can see that the gist exists, its size and when it changes, and its description, which holds the gist's name. The app doesn't store your passphrase or send it anywhere. See [Security](https://mytasks.fyi/security/) for what My Tasks can't protect against.
+**Secure.** Your tasks are kept in the cloud, in your own GitHub account, encrypted with the passphrase you choose before they leave your device, so GitHub, or anyone else without your passphrase, can't read them. GitHub can see that the stored file (a gist, in GitHub's word) exists, its size and when it changes, and its description, which holds the name you gave it. The app doesn't store your passphrase or send it anywhere. See [Security](https://mytasks.fyi/security/) for what My Tasks can't protect against.
 
 **On every device.** It runs in any modern browser on iPhone, iPad, Mac, Windows, Linux and Android, and installs like an app on each of them. Your tasks keep working without a connection, and your devices stay in step whenever they're online.
 
@@ -35,7 +35,7 @@ A better task manager that is **free**, **private** and **secure**. My Tasks giv
 | Works offline | ✅ | ✅ | ✅ | ✅ |
 | Areas, projects and headings | ✅ | ✅ | Projects and sections | Folders, projects and action groups |
 | Focus on one area | ✅ | — | Through filters | ✅ Focus (Pro) |
-| Separate sets of tasks (Work, Personal, etc.) | ✅ Several gists, switched in one click ([Guide](https://mytasks.fyi/guide/several-gists/)) | Limited: one library; switch by signing into another Things Cloud account | Team workspaces (team plans), beside personal projects | Limited: one database; switch by changing the sync account |
+| Separate sets of tasks (Work, Personal, etc.) | ✅ Several separate sets of tasks in your GitHub account, switched in one click ([Guide](https://mytasks.fyi/guide/several-gists/)) | Limited: one library; switch by signing into another Things Cloud account | Team workspaces (team plans), beside personal projects | Limited: one database; switch by changing the sync account |
 | Checklists | ✅ | ✅ | Sub-tasks | Action groups |
 | Tags | ✅ | ✅ | ✅ | ✅ |
 | Priorities | ✅ 5 levels | — | ✅ 4 levels | Flags |
@@ -48,11 +48,11 @@ A better task manager that is **free**, **private** and **secure**. My Tasks giv
 | Natural language task entry | ✅ | — | ✅ | — |
 | Change many tasks at once | ✅ | ✅ | ✅ | ✅ |
 | Import from other apps | ✅ Via CSV from popular apps ([Import](https://mytasks.fyi/import/#apps)) | Reminders and Todoist; OmniFocus Pro by script on a Mac | A CSV file, one project at a time | Pasted TaskPaper text, or an OmniOutliner file |
-| Export all your data | ✅ Everything in your gist, any time, free: one readable JSON file ([Back up and restore](https://mytasks.fyi/guide/backup/#locked-in)) | Limited: the database file (needs a database viewer), or print lists to PDF | Limited: one project at a time as CSV; backups of active projects on paid plans, without completed tasks | Limited: full backup in its own format; CSV and plain text leave out folders and on-hold projects |
+| Export all your data | ✅ All your tasks, any time, free: one readable JSON file ([Back up and restore](https://mytasks.fyi/guide/backup/#locked-in)) | Limited: the database file (needs a database viewer), or print lists to PDF | Limited: one project at a time as CSV; backups of active projects on paid plans, without completed tasks | Limited: full backup in its own format; CSV and plain text leave out folders and on-hold projects |
 | Calendar events with your tasks | ✅ The Mac’s calendars, through a helper on the Mac | ✅ | ✅ Google or Outlook | ✅ |
 | Reminders and notifications | Limited: reminders through Apple Reminders, with the helper on a Mac (Mac only for now) ([Guide](https://mytasks.fyi/guide/reminders/)) | ✅ | ✅ Custom reminders on paid plans | ✅ |
 | Board (Kanban) view | — | — | ✅ | — |
-| Sharing with others | Limited: people who trust each other can share one gist, with the cautions on the [Limitations](https://mytasks.fyi/limitations/#sharing) page | — | ✅ | — |
+| Sharing with others | Limited: people who trust each other can share one set of tasks, with the cautions on the [Limitations](https://mytasks.fyi/limitations/#sharing) page | — | ✅ | — |
 | Daily notes | ✅ | — | — | — |
 | Markdown in notes | ✅ | ✅ | ✅ | — |
 | Widgets, Siri and Apple Watch | — ² | ✅ | ✅ | ✅ |
@@ -67,9 +67,9 @@ Comparison as of November 2026. Prices are in US dollars and can change.
 
 1. Open [mytasks.fyi/app](https://mytasks.fyi/app/) in your browser and install it: to your Home Screen on iPhone and iPad, to the Dock from Safari on a Mac, or with Chrome's or Edge's install button. The app shows you how.
 2. Confirm you've read the [risks and limitations](https://mytasks.fyi/limitations/), connect it to your free GitHub account with a token (the app shows you how), and choose a passphrase.
-3. My Tasks creates a secret, encrypted gist in your account to hold your tasks. Connect your other devices with the same token and passphrase, and they all stay in step.
+3. My Tasks keeps your tasks in the cloud, in your own GitHub account, encrypted with your passphrase before they leave your device, so GitHub, or anyone else without it, can't read them. Connect your other devices with the same token and passphrase, and they all stay in step.
 
-Every device keeps its own working copy, so the app is fast and works without a connection. Changes are encrypted and sent to your gist a moment after you make them. You can also save a backup file of your tasks in Settings and restore it later.
+Every device keeps its own working copy, so the app is fast and works without a connection. Changes are encrypted and sent to your GitHub account a moment after you make them. You can also save a backup file of your tasks in Settings and restore it later.
 
 ## Status
 

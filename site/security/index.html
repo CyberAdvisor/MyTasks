@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Security — My Tasks</title>
-<meta name="description" content="How My Tasks protects your tasks with encryption in your own GitHub gist, what GitHub can see, and what it can’t protect against.">
+<meta name="description" content="How My Tasks protects your tasks with encryption in your own GitHub account, what GitHub can see, and what it can’t protect against.">
 <link rel="canonical" href="https://mytasks.fyi/security/">
 <meta property="og:site_name" content="My Tasks">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Security — My Tasks">
-<meta property="og:description" content="How My Tasks protects your tasks with encryption in your own GitHub gist, what GitHub can see, and what it can’t protect against.">
+<meta property="og:description" content="How My Tasks protects your tasks with encryption in your own GitHub account, what GitHub can see, and what it can’t protect against.">
 <meta property="og:url" content="https://mytasks.fyi/security/">
 <meta property="og:image" content="https://mytasks.fyi/assets/shots/desktop-light.png">
 <meta property="og:image:alt" content="My Tasks showing Today on a Mac">
@@ -35,38 +35,38 @@
 
   <h2>Encryption</h2>
   <ul>
-    <li>Your tasks are encrypted on your device before it is sent to your gist, using the browser's built-in Web Crypto.</li>
-    <li>Daily notes are encrypted the same way, with the same key, and kept in a file of their own in the same gist, <code>notes.json</code>. The app writes it only when a note has changed.</li>
+    <li>Your tasks are kept in the cloud, in your own GitHub account, encrypted with the passphrase you choose before they leave your device, so GitHub, or anyone else without your passphrase, can't read them. GitHub calls this kind of stored file a <em>gist</em>, and the app uses the word too. The encryption uses the browser's built-in Web Crypto.</li>
+    <li>Daily notes are encrypted the same way, with the same key, and kept in a file of their own beside your tasks, <code>notes.json</code>. The app writes it only when a note has changed.</li>
     <li>The key is derived from your passphrase with PBKDF2-SHA-256, 600,000 rounds and a random 16-byte salt.</li>
     <li>Your tasks are encrypted with AES-256-GCM, with a fresh 12-byte IV every time it's saved. GCM also detects any change to the encrypted file.</li>
     <li>Each device asks for your passphrase once and keeps the key in a form the browser won't let any script read out. The app doesn't store your passphrase or send it anywhere.</li>
-    <li>Change Passphrase re-encrypts your gist with a new salt. Your other devices then ask for the new passphrase. Older versions of the gist stay in its history, encrypted with the passphrase in use at the time.</li>
-    <li>GitHub can see that your gist exists, its size and when it changes, and its description, which holds the gist's name, but not your tasks.</li>
+    <li>Change Passphrase re-encrypts your stored tasks with a new salt. Your other devices then ask for the new passphrase. Older versions stay in their history on GitHub, encrypted with the passphrase in use at the time.</li>
+    <li>GitHub can see that your stored file exists, its size and when it changes, and its description, which holds the name you gave it, but not your tasks.</li>
   </ul>
 
   <h2>Your GitHub token</h2>
   <ul>
-    <li>My Tasks uses a classic personal access token with only the <strong>gist</strong> permission. That permission covers all of your gists, not only My Tasks'.</li>
+    <li>My Tasks uses a classic personal access token with only the <strong>gist</strong> permission. That permission covers everything stored as gists in your GitHub account, not only My Tasks'.</li>
     <li>Each device keeps its token in the browser's storage, unencrypted, and uses it only with GitHub's API.</li>
-    <li>Give the token an expiry, such as a year. When it expires, make a new one and use Change Token in Settings › Sync on each device that used it. It's used for every gist on that device that used the old token. Don't use Regenerate token on GitHub, which ends the old token at once on every device still using it.</li>
+    <li>Give the token an expiry, such as a year. When it expires, make a new one and use Change Token in Settings › Sync on each device that used it. It's used for every set of tasks on that device that used the old token. Don't use Regenerate token on GitHub, which ends the old token at once on every device still using it.</li>
     <li>If a device is lost, revoke its token at <a href="https://github.com/settings/tokens">github.com/settings/tokens</a>.</li>
   </ul>
 
   <h2>The calendar helper</h2>
   <ul>
     <li>The helper is an optional script you run on your Mac to bring your calendar events into My Tasks (<a href="/guide/calendar-events/">Guide</a>). It keeps your GitHub token and passphrase in your Mac's login Keychain, not in a file.</li>
-    <li>It encrypts your events the same way as your tasks, with the key from your passphrase and your gist's salt, and connects only to GitHub's gist API. It writes only its own file in the gist, never your tasks.</li>
+    <li>It encrypts your events the same way as your tasks, with the key from your passphrase and your stored tasks' salt, and connects only to GitHub's API. It writes only its own file beside your tasks, never your tasks.</li>
     <li>If you change your passphrase in the app, the helper stops writing until you run its setup again with the new one.</li>
-    <li>With a Reminders list chosen, the helper decrypts your tasks on your Mac to make their reminders in that list. It never writes your tasks file, and it changes only the reminders it made, and only their title, notes, date and repeat. It hands the titles to Reminders through its standard input, not on a command line, where other programs on your Mac could read them. The reminders you tick there it writes back to your gist, encrypted, for My Tasks to complete their tasks. Your reminders are then kept in the account that holds that list, usually iCloud (see <a href="/privacy/">Privacy</a>).</li>
+    <li>With a Reminders list chosen, the helper decrypts your tasks on your Mac to make their reminders in that list. It never writes your tasks file, and it changes only the reminders it made, and only their title, notes, date and repeat. It hands the titles to Reminders through its standard input, not on a command line, where other programs on your Mac could read them. The reminders you tick there it writes back to your GitHub account, encrypted, for My Tasks to complete their tasks. Your reminders are then kept in the account that holds that list, usually iCloud (see <a href="/privacy/">Privacy</a>).</li>
     <li>In the app, events are display only: every event is checked before it's shown, notes and other text are plain text, and only web links can be opened.</li>
   </ul>
 
   <h2>The app and this website</h2>
   <ul>
     <li>Both are static files served over HTTPS by Cloudflare. There is no My Tasks server. Cloudflare also sends headers that tell browsers to use only HTTPS for mytasks.fyi, stop other sites from showing My Tasks in a frame or reaching its window, and turn off the camera, microphone, location and payment features, which My Tasks doesn’t use.</li>
-    <li>A strict Content Security Policy lets the app run only its own scripts, never <code>eval</code>, and connect only to itself and GitHub's gist API. This website loads nothing from outside the site and may not connect anywhere.</li>
+    <li>A strict Content Security Policy lets the app run only its own scripts, never <code>eval</code>, and connect only to itself and GitHub's API. This website loads nothing from outside the site and may not connect anywhere.</li>
     <li>Notes are stored as plain text and never shown as HTML, so pasted text can't run in the app. Their simple formatting (bold, italic, lists, links) is drawn by the app itself, and only web and email links become clickable, opening in a new tab when you click them.</li>
-    <li>Every file read from your gist is checked field by field before it is used, and a file that fails is never applied. The app also checks its own data before uploading it.</li>
+    <li>Every file read from your GitHub account is checked field by field before it is used, and a file that fails is never applied. The app also checks its own data before uploading it.</li>
   </ul>
 
   <h2>What it can't protect against</h2>
@@ -76,7 +76,7 @@
     <li>Anyone who can use your Mac while you're signed in, if you've set up the calendar helper: the token and passphrase are in your login Keychain.</li>
     <li>Malicious browser extensions, or malware on your device.</li>
     <li>A malicious update to the app. My Tasks runs whatever code is published to mytasks.fyi, so a harmful change to that code, or to GitHub's hosting, could read your tasks once they're decrypted on your device. The code is public, so changes can be checked.</li>
-    <li>Someone with access to your GitHub account deleting your gist. They can't read it without your passphrase.</li>
+    <li>Someone with access to your GitHub account deleting your stored tasks. They can't read it without your passphrase.</li>
     <li>A forgotten passphrase: if no device is still connected, your data is lost.</li>
   </ul>
 

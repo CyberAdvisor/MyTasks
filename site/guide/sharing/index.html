@@ -48,8 +48,8 @@
 <p class="lede">Share one set of tasks with a partner or household, and stop sharing when you need to.</p>
 <div class="toc"><strong>On this page</strong><ol><li><a href="#who">Who it's for</a></li><li><a href="#setup">Set it up</a></li><li><a href="#together">Working together</a></li><li><a href="#stop">Stop sharing</a></li></ol></div>
 <h2 id="who">Who it's for</h2>
-<p>People who trust each other, such as a couple or a household, can share one set of tasks. You all use the same gist, token and passphrase, so everyone can see and change everything.</p>
-<aside class="note"><strong>Note:</strong> it isn't made for teams: there are no separate sign-ins, no permissions and no record of who changed what. The more people share a gist, the more likely changes collide, and one person's action, such as Empty Trash, surprises the others. Read <a href="/limitations/#sharing">Sharing with someone else</a> before you start.</aside>
+<p>People who trust each other, such as a couple or a household, can share one set of tasks. You all use the same tasks in one GitHub account, the same token and the same passphrase, so everyone can see and change everything.</p>
+<aside class="note"><strong>Note:</strong> it isn't made for teams: there are no separate sign-ins, no permissions and no record of who changed what. The more people share them, the more likely changes collide, and one person's action, such as Empty Trash, surprises the others. Read <a href="/limitations/#sharing">Sharing with someone else</a> before you start.</aside>
 
 <h2 id="setup">Set it up</h2>
 <ol>
@@ -63,7 +63,7 @@
   <li>Changes to different tasks, and to different parts of the same task, are all kept. When two of you change the same part before your devices sync, the later change wins, and only the person whose change was replaced sees the notice (see <a href="/guide/syncing/#two-devices">Syncing your devices</a>).</li>
   <li><strong>Settings are shared</strong>, apart from the few each device keeps (see <a href="/guide/appearance-and-settings/#where-kept">Appearance and Settings</a>). So are tags and contexts: renaming or deleting one changes everyone's tasks.</li>
   <li><strong>Some actions affect everyone:</strong> Empty Trash, Delete Immediately, Archive, Archive Notes…, Restore from Backup…, Move Completed Items and Change Passphrase. Agree that only one of you runs them.</li>
-  <li>There's one daily note per day for the gist: you both see and edit it.</li>
+  <li>There's one daily note per day for everyone sharing: you both see and edit it.</li>
   <li>The 5,000-task limit counts everyone's tasks.</li>
   <li>If one of you runs the calendar helper on a Mac, its events show for all of you, and every task's reminder goes to that person's Apple Reminders.</li>
 </ul>
@@ -71,11 +71,11 @@
 <h2 id="stop">Stop sharing</h2>
 <ol>
   <li>On GitHub, make a new token (see <a href="/guide/token-and-passphrase/#token">Your GitHub token and passphrase</a>).</li>
-  <li>On each of your own devices, open <strong>Settings › Sync and gists</strong> and choose <strong>Change Token</strong>. It covers every gist on the device that used the old token.</li>
+  <li>On each of your own devices, open <strong>Settings › Sync and gists</strong> and choose <strong>Change Token</strong>. It covers every set of tasks on the device that used the old token.</li>
   <li>On GitHub, revoke the old token (Settings › Developer settings › Personal access tokens). The other person's devices stop syncing; they keep the tasks they already have until Disconnect This Device is used on them.</li>
   <li>In <strong>Settings › Sync and gists</strong>, choose <strong>Change Passphrase</strong>.</li>
 </ol>
-<aside class="note"><strong>Note:</strong> earlier versions in the gist's history stay encrypted with the old passphrase: anyone who has the gist's address and that passphrase can still open them.</aside>
+<aside class="note"><strong>Note:</strong> earlier versions in their history on GitHub stay encrypted with the old passphrase: anyone who has their web address and that passphrase can still open them.</aside>
 <div class="related"><p class="side-title">Related</p><ul><li><a href="/guide/syncing/">Syncing your devices ›</a></li><li><a href="/guide/several-gists/">Several gists ›</a></li></ul></div>
 <nav class="prevnext" aria-label="Previous and next"><a rel="prev" href="/guide/syncing/">‹ Syncing your devices</a><a rel="next" href="/guide/several-gists/">Several gists ›</a></nav>
 </article>

@@ -222,3 +222,25 @@ describe('the website policy', () => {
     expect(appHtml).not.toMatch(/<script[^>]+src="https?:/);
   });
 });
+
+describe('plain words for where tasks are kept', () => {
+  // The word "gist" is GitHub's, unfamiliar to most people. A page or Guide article whose own
+  // words use it says first, in plain words, that the tasks are kept in the user's own GitHub
+  // account. App labels (in <strong>), code, keys, headings and links don't count.
+  const articles = import.meta.glob<string>('../guide/articles/*.html', { query: '?raw', import: 'default', eager: true });
+  const prose = (html: string) =>
+    html
+      .replace(/<(strong|code|kbd|em|h[1-6]|figcaption|a|title|summary)\b[^>]*>[\s\S]*?<\/\1>/g, ' ')
+      .replace(/<[^>]+>/g, ' ');
+  const texts = [
+    ...pages.filter((p) => !p.name.startsWith('guide/')).map((p) => ({ name: p.name, text: prose(block(p.html, '<main', '</main>')) })),
+    ...Object.entries(articles).map(([path, html]) => ({ name: path, text: prose(html) })),
+  ];
+  it.each(texts)('$name explains where tasks are kept before saying "gist"', ({ text }) => {
+    const first = text.search(/\bgists?\b/i);
+    if (first < 0) return;
+    const plain = text.search(/GitHub account/);
+    expect(plain, text.slice(Math.max(0, first - 120), first + 20)).toBeGreaterThanOrEqual(0);
+    expect(plain).toBeLessThan(first);
+  });
+});
