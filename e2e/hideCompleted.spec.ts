@@ -60,11 +60,14 @@ test('Show completed tasks in Today is synced: another device starts hidden, and
   await openSettings(a, 'lists');
   const setting = a.getByRole('switch', { name: 'Show completed tasks in Today' });
   await expect(setting).toBeChecked();
+  const writes = gh.writes;
   await setting.click();
   await expect(setting).not.toBeChecked();
   await openList(a, 'Today');
   await expect(a.getByText('Feed the cat')).toHaveCount(0);
   await expect(a.getByRole('button', { name: 'Show' })).toBeVisible();
+  // Wait for the upload that carries the setting, about 2 seconds after it.
+  await expect.poll(() => gh.writes, { timeout: 15_000 }).toBeGreaterThan(writes);
   await synced(a);
 
   // Another device starts with them hidden; Show there lasts until the app opens again.
