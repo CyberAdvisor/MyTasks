@@ -271,13 +271,18 @@ function every(n: number, unit: RepeatUnit): string {
 /**
  * The rule in words, as a task's card shows it: "Repeat every
  * week on Monday", "Repeat every month on the 2nd Tuesday", "Repeat 1 week
- * after completion".
+ * after completion", each followed by its end, if it has one:
+ * ", until Mar 31, 2027", ", 6 times" or ", once".
  */
 export function ruleText(rule: RepeatRule): string {
   if (rule.mode === 'afterCompletion') {
-    const until = rule.endDate ? `, until ${formatShort(rule.endDate)}, ${rule.endDate.slice(0, 4)}` : '';
-    return `Repeat ${rule.interval} ${rule.interval === 1 ? rule.unit : `${rule.unit}s`} after completion${until}`;
+    return `Repeat ${rule.interval} ${rule.interval === 1 ? rule.unit : `${rule.unit}s`} after completion${endText(rule)}`;
   }
+  return `${scheduleText(rule)}${endText(rule)}`;
+}
+
+/** A regular rule's schedule in words, without its end. */
+function scheduleText(rule: RepeatRule): string {
   const base = `Repeat every ${every(rule.interval, rule.unit)}`;
   if (rule.unit === 'week') {
     const days = [...new Set(rule.weekdays)].sort().map((d) => WEEKDAYS[d]);
@@ -288,4 +293,11 @@ export function ruleText(rule: RepeatRule): string {
     return rule.unit === 'year' && rule.month ? `${on} in ${MONTHS[rule.month - 1]}` : on;
   }
   return base;
+}
+
+/** The rule's end in words: ", until Mar 31, 2027", ", 6 times", ", once", or nothing. */
+function endText(rule: RepeatRule): string {
+  if (rule.endDate) return `, until ${formatShort(rule.endDate)}, ${rule.endDate.slice(0, 4)}`;
+  if (rule.mode === 'fixed' && rule.endCount) return rule.endCount === 1 ? ', once' : `, ${rule.endCount} times`;
+  return '';
 }

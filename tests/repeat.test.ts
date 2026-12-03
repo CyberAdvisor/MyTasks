@@ -137,6 +137,9 @@ describe('wording', () => {
     expect(ruleText(rule({ interval: 3 }))).toBe('Repeat every 3 days');
     expect(ruleText(rule({ mode: 'afterCompletion', unit: 'week' }))).toBe('Repeat 1 week after completion');
     expect(ruleText(rule({ mode: 'afterCompletion', unit: 'week', endDate: '2027-03-31' }))).toBe('Repeat 1 week after completion, until Mar 31, 2027');
+    expect(ruleText(rule({ unit: 'week', weekdays: [1], endDate: '2027-03-31' }))).toBe('Repeat every week on Monday, until Mar 31, 2027');
+    expect(ruleText(rule({ unit: 'month', days: [{ ordinal: 16, weekday: null }], endCount: 6 }))).toBe('Repeat every month on the 16th day, 6 times');
+    expect(ruleText(rule({ interval: 3, endCount: 1 }))).toBe('Repeat every 3 days, once');
   });
 });
 

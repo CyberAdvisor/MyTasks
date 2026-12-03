@@ -4,6 +4,22 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.22.0"></a>
+
+## 1.22.0 — 2026-12-03
+
+### Changed
+
+- **Setup in plain words.** Setup's welcome now says that your tasks are kept in the cloud, in your own GitHub account, encrypted with a passphrase you choose before they leave the device; "gist" is explained as GitHub's word for this storage. The note under Connect says what a token with the gist permission can reach.
+- **A regular repeat's rule names its end:** "Repeat every week on Monday, until Mar 31, 2027", "…, 6 times" or "…, once", as a repeat after completion already did.
+- The passphrase tip, in Setup, Change Passphrase and Add Gist…, suggests four or more random words.
+- The Guide's Add another device has **If a device is lost or your passphrase leaks**: revoking the token, and moving to a new set of tasks with Save Backup and Restore when the passphrase leaked.
+- Home's "Before you rely on it" box says that only changes to the same part of a task on two devices replace one another.
+
+### Fixed
+
+- Setup's naming step and a token error pointed to Settings › Sync, now Settings › Sync and gists.
+
 <a id="v1.21.1"></a>
 
 ## 1.21.1 — 2026-12-03

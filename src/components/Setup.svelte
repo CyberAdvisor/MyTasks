@@ -166,8 +166,10 @@
       {#if installFirst(install.browser, install.standalone)}<InstallFirst />{/if}
       <form onsubmit={connect}>
         <p>
-          Welcome. My Tasks keeps your tasks in your own GitHub Gist, so they’re the same on all your devices.
-          Connect a gist to get started. <SiteLink page="home">What is My Tasks?</SiteLink>
+          Welcome. My Tasks keeps your tasks in the cloud, in your own GitHub account, encrypted with a passphrase
+          you choose before they leave this device, so they’re the same on all your devices. GitHub calls this
+          storage a gist, the word the app uses for it. Connect your GitHub account to get started.
+          <SiteLink page="home">What is My Tasks?</SiteLink>
         </p>
         <label class="form-label" for="setup-token">Personal access token (classic, gist scope)</label>
         <input id="setup-token" class="form-field" type="password" bind:value={token} autocomplete="off" spellcheck="false" />
@@ -199,10 +201,11 @@
         </div>
         {@render errorLine()}
         <p class="note">
-          Your token stays on this device and is sent only to GitHub. A token with the gist scope can read,
-          change and delete all your gists, so keep it private. You don’t need to keep a copy of it: you can make
-          a new one at any time. The first time you connect, the app makes a secret gist and asks you to name it,
-          and finds it again on your other devices.
+          Your token stays on this device and is sent only to GitHub. A token with the gist permission can read,
+          change and delete everything stored as gists in your GitHub account, not only My Tasks’, so keep it
+          private. You don’t need to keep a copy of it: you can make a new one at any time. The first time you
+          connect, the app stores your tasks in your GitHub account, asks you to name them, and finds them again
+          on your other devices.
         </p>
       </form>
     {:else if step === 'create'}
@@ -262,8 +265,8 @@
         <h2 class="step-title">Name this gist</h2>
         <p>
           {unlocked
-            ? 'This gist has no name yet. Give it a name and colour, so you can tell it apart from other gists you add later. You can change both in Settings › Sync.'
-            : 'Give your new gist a name and colour, so you can tell it apart from other gists you add later. You can change both in Settings › Sync.'}
+            ? 'This gist has no name yet. Give it a name and colour, so you can tell it apart from other gists you add later. You can change both in Settings › Sync and gists.'
+            : 'Give your new gist a name and colour, so you can tell it apart from other gists you add later. You can change both in Settings › Sync and gists.'}
         </p>
         <GistLabelFields bind:name bind:colour />
         <p class="note">

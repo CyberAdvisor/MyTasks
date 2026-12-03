@@ -112,6 +112,12 @@ describe('website pages', () => {
     expect(first).toContain('Personally, I enjoy helping others.');
   });
 
+  it('says on Home that only changes to the same part of a task replace one another', () => {
+    const before = block(sources['../site/index.html'], 'id="before"', '</aside>');
+    expect(before).toContain('If you change the same part of a task');
+    expect(before).toContain('Changes to different parts are both kept.');
+  });
+
   it('links from the Guide to Ways to organize', () => {
     expect(sources['../site/guide/index.html']).toContain('href="/methods/"');
   });

@@ -274,5 +274,6 @@ describe('new passphrases', () => {
   it('need at least 12 characters, with a tip that says so', () => {
     expect(MIN_PASSPHRASE).toBe(12);
     expect(PASSPHRASE_TIP).toMatch(/^Use at least 12 characters\./);
+    expect(PASSPHRASE_TIP).toContain('four or more random words');
   });
 });
