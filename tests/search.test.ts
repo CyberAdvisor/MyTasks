@@ -1,7 +1,7 @@
 /**
  * Search matching, Quick Find, saved searches and search routes (FR-9, FR-15).
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '../src/lib/db/database';
 import * as repo from '../src/lib/db/repo';
 import { type BuiltInList } from '../src/lib/model/lists';
@@ -191,10 +191,15 @@ describe('saved search operations', () => {
   beforeEach(reset);
 
   it('creates, edits, reorders and deletes saved searches', async () => {
+    // Both made in the same millisecond: their ids then sort at random, so
+    // the order is read from sortKey, as the sidebar reads it.
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.UTC(2026, 11, 3, 12));
     const a = await repo.createSavedSearch({ title: ' Milk ', query: ' milk ', tagIds: [] });
     const b = await repo.createSavedSearch({ title: 'B', query: 'b', tagIds: ['t1'] });
+    clock.mockRestore();
+    const inOrder = <T extends { sortKey: string }>(list: T[]) => [...list].sort((x, y) => (x.sortKey < y.sortKey ? -1 : 1));
     let s = await snap();
-    expect(s.savedSearches.map((x) => [x.title, x.query])).toEqual([
+    expect(inOrder(s.savedSearches).map((x) => [x.title, x.query])).toEqual([
       ['Milk', 'milk'],
       ['B', 'b'],
     ]);
@@ -204,7 +209,7 @@ describe('saved search operations', () => {
 
     await repo.placeSavedSearch(b, [b, a]);
     s = await snap();
-    expect([...s.savedSearches].sort((x, y) => (x.sortKey < y.sortKey ? -1 : 1)).map((x) => x.id)).toEqual([b, a]);
+    expect(inOrder(s.savedSearches).map((x) => x.id)).toEqual([b, a]);
 
     const t = await repo.createTodo({ title: 'milk cheese' });
     await repo.deleteSavedSearch(a);
