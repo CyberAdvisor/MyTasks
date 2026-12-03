@@ -98,6 +98,7 @@ describe('website pages', () => {
     expect(first).toContain('href="https://github.com/CyberAdvisor/MyTasks"');
     expect(first).toContain('href="/self-hosting/"');
     expect(first).toContain('apps made quickly with AI, most of them closed source');
+    expect(first).toContain('href="https://michaellines.fyi"');
   });
 
   it('links from the Guide to Ways to organize', () => {
