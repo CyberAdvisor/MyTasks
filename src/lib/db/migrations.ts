@@ -158,6 +158,9 @@ const STEPS: Record<number, (tables: Record<string, Row[]>) => void> = {
   17: (t) => {
     t.savedSearches.forEach(addPriorities);
   },
+  // Version 18 adds the synced setting showCompletedInToday (FR-16.9) and no
+  // field, for the same reason as version 10.
+  18: () => {},
 };
 
 /**

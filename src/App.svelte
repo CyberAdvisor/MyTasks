@@ -79,6 +79,13 @@
   $effect(() => applyTheme($theme));
   // P1 to P5's chip colours, synced per gist (FR-14.16).
   $effect(() => applyPriorityColors($settings.priorityColors));
+  // Today starts as the synced setting says (FR-16.9), when the app opens and whenever the
+  // setting changes; Hide / Show changes it on this device only until then. A derived value,
+  // so changing any other setting doesn't undo the button.
+  const showCompletedInToday = $derived($settings.showCompletedInToday);
+  $effect(() => {
+    ui.hideCompleted = !showCompletedInToday;
+  });
 
   // On wider screens there is no Home screen: open Today instead.
   $effect(() => {

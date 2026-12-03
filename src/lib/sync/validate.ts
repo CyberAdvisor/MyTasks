@@ -207,6 +207,7 @@ const SETTING_VALUES: Record<string, Rule> = {
   moveToCompleted: oneOf(...MOVE_TO_COMPLETED),
   sinkCompleted: bool,
   sinkChecked: bool,
+  showCompletedInToday: bool,
   sequentialTags: (v) =>
     Array.isArray(v) &&
     v.every((t) => isObject(t) && matches(t, { tagId: id, priority: orNull(priority), contextId: orNull(id) })),

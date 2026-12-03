@@ -86,11 +86,14 @@ describe('schema version 3', () => {
 });
 
 describe('settings', () => {
-  it('defaults to Daily, with both "move to the bottom" switches off', () => {
+  it('defaults to Daily, with both "move to the bottom" switches off and Today showing completed tasks', () => {
     const s = readSettings([]);
     expect(s.moveToCompleted).toBe('daily');
     expect(s.sinkCompleted).toBe(false);
     expect(s.sinkChecked).toBe(false);
+    expect(s.showCompletedInToday).toBe(true);
+    expect(readSettings([{ key: 'showCompletedInToday', value: false }]).showCompletedInToday).toBe(false);
+    expect(readSettings([{ key: 'showCompletedInToday', value: 'no' }]).showCompletedInToday).toBe(true);
   });
 
   it('ignores invalid stored values', () => {

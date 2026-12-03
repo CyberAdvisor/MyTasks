@@ -1,7 +1,7 @@
 <!--
   Settings › Lists and priorities (FR-25.1): Completed Items (when completed
-  items move, FR-12.2, and the two "move to the bottom" switches, FR-12.7,
-  FR-7.5), Unscheduled (FR-23.1), Priority Settings (P1–P5 labels and colours,
+  items move, FR-12.2, the two "move to the bottom" switches, FR-12.7,
+  FR-7.5, and Show completed tasks in Today, FR-16.9), Unscheduled (FR-23.1), Priority Settings (P1–P5 labels and colours,
   FR-14.3 and FR-14.16, and the two automatic rules, FR-14.13) and Sequential
   Projects (FR-17.1).
 -->
@@ -66,6 +66,16 @@
     />
     <span>Move completed tasks to the bottom of the list</span>
   </label>
+  <label class="switch-row">
+    <input
+      type="checkbox"
+      role="switch"
+      checked={$settings.showCompletedInToday}
+      onchange={(e) => repo.setSetting('showCompletedInToday', e.currentTarget.checked)}
+    />
+    <span>Show completed tasks in Today</span>
+  </label>
+  <p class="help">On every device. Hide and Show beside Today's title still change it for now on one device.</p>
   <label class="switch-row">
     <input
       type="checkbox"

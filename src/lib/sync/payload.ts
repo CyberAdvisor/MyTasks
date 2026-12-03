@@ -44,6 +44,7 @@ export const SYNCED_SETTINGS: SettingKey[] = [
   'moveToCompleted',
   'sinkCompleted',
   'sinkChecked',
+  'showCompletedInToday',
   'sequentialTags',
   'showCalendarEvents',
   'unscheduledLimit',
