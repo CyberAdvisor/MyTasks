@@ -4,7 +4,7 @@
  * only simulate.
  */
 import { expect, test, type BrowserContext, type Page, type Route } from '@playwright/test';
-import { addTask, connect, openList, restoreSample, synced } from './app';
+import { addTask, connect, gistTaskId, openList, restoreSample, synced } from './app';
 import { fakeGitHub, FakeGitHub } from './fakeGitHub';
 import { localDate, sampleRecords } from './sampleRecords';
 
@@ -38,10 +38,8 @@ test('a second device receives the task', async ({ browser }) => {
   await openList(a, 'Inbox');
   await addTask(a, 'Call the dentist');
   await synced(a);
-  const id = [...gh.gists.keys()][0];
-  await expect.poll(() => gh.file(id), { timeout: 15_000 }).toBeTruthy();
-  // Wait for the upload that carries the new task.
-  await expect(a.getByText('Syncing…')).toBeHidden({ timeout: 15_000 });
+  // Wait for the upload that carries the new task, about 2 seconds after it.
+  await gistTaskId(gh, 'Call the dentist');
 
   const second = await browser.newContext();
   await fakeGitHub(second, gh);

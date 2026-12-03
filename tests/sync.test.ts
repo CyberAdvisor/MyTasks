@@ -359,6 +359,13 @@ describe('local changes (FR-19.5)', () => {
     expect(seen).toHaveBeenCalledTimes(1);
     await applyRemote({ tables: { todos: [todo({ title: 'from gist' })] }, settings: [] });
     expect(seen).toHaveBeenCalledTimes(1);
+    // The sweeps run on every return to the app; with nothing to change they
+    // write nothing, so they don't start a second sync (C6).
+    await repo.sweepRules();
+    await repo.sweepCompleted();
+    expect(seen).toHaveBeenCalledTimes(1);
+    await repo.setSetting('moveToCompleted', 'manually');
+    expect(seen).toHaveBeenCalledTimes(2);
     stop();
   });
 

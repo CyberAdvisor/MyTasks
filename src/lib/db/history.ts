@@ -18,8 +18,9 @@
  * - `undoGroup` merges several transactions into one step, for actions made of
  *   more than one call (create a to-do, then place it, or change several
  *   selected tasks); its `onTodosChanged` listeners hear once, at the end.
- * - Every committed change except one applied from the gist notifies the
- *   `onLocalChange` listeners, so sync can push it (FR-19.5).
+ * - Every committed transaction that wrote a record or a setting, except one
+ *   applied from the gist, notifies the `onLocalChange` listeners, so sync
+ *   can push it (FR-19.5). One that wrote nothing doesn't.
  * - A tracked change also passes the tasks it touched, as they were before,
  *   to the `onTodosChanged` listeners, which show where a task went when it
  *   leaves the Inbox (FR-1.10). Undo and sync are untracked, so they don't.
@@ -58,7 +59,7 @@ type UndoResult = 'done' | 'none' | 'stale';
  * A Dexie transaction carrying the step its writes belong to, or marked as
  * applying changes from the gist.
  */
-type TrackedTransaction = Transaction & { undoStep?: UndoStep | null; fromSync?: boolean };
+type TrackedTransaction = Transaction & { undoStep?: UndoStep | null; fromSync?: boolean; wrote?: boolean };
 
 /** Undo steps, oldest first; redo steps, the next one to redo last. */
 let undoStack: UndoStep[] = [];
@@ -80,12 +81,16 @@ function markSynced(entity: EntityName, id: ID): void {
   for (const step of [...undoStack, ...redoStack]) if (step.before.has(k)) step.stale = true;
 }
 
-/** Record writes made inside tracked transactions. */
+/**
+ * Record writes made inside tracked transactions, and mark every transaction
+ * that writes a record or a setting, so only those tell sync (C6).
+ */
 function installHooks(database: MyTasksDB): void {
   for (const entity of ENTITY_TABLES) {
     const table = database.table(entity);
     const seen = (trans: Transaction, id: unknown, before: BaseRecord | undefined) => {
       const t = trans as TrackedTransaction;
+      t.wrote = true;
       if (t.fromSync) markSynced(entity, id as ID);
       else t.undoStep?.record(entity, id as ID, before);
     };
@@ -93,6 +98,10 @@ function installHooks(database: MyTasksDB): void {
     table.hook('updating', (_mods, id, obj, trans) => seen(trans, id, obj as BaseRecord));
     table.hook('deleting', (id, obj, trans) => seen(trans, id, obj as BaseRecord));
   }
+  const wrote = (trans: Transaction) => void ((trans as TrackedTransaction).wrote = true);
+  database.settings.hook('creating', (_id, _obj, trans) => wrote(trans));
+  database.settings.hook('updating', (_mods, _id, _obj, trans) => wrote(trans));
+  database.settings.hook('deleting', (_id, _obj, trans) => wrote(trans));
 }
 installHooks(db);
 installFieldTimes(db);
@@ -153,14 +162,19 @@ export async function tx<T>(
   // fn()'s promise lets IndexedDB commit early when one change awaits a
   // helper that awaits another (PrematureCommitError), as in a sequential
   // project releasing its next task.
+  let wrote = false;
   const result = await db.transaction('rw', tables, async () => {
     const t = Dexie.currentTransaction as TrackedTransaction;
     t.undoStep = step;
     t.fromSync = fromSync;
-    return await fn();
+    const value = await fn();
+    wrote = t.wrote === true;
+    return value;
   });
   if (step && step !== group && step.before.size) pushStep(step);
-  if (!fromSync) for (const l of listeners) l();
+  // Only a transaction that wrote something is a change for sync to push:
+  // the sweeps on every return to the app often write nothing (C6).
+  if (!fromSync && wrote) for (const l of listeners) l();
   // A group tells the listeners once, when it ends (undoGroup).
   if (step && step !== group && !fromSync) notifyTodos(step);
   return result;
