@@ -89,6 +89,16 @@ describe('website pages', () => {
     expect(block(home, '<footer class="site">', '</footer>')).toContain('href="https://ko-fi.com/Z8O623D716"');
   });
 
+  it('speaks as one person: I, me and my, never we, us or our', () => {
+    for (const [path, html] of Object.entries(sources)) {
+      // Pages have no inline scripts or styles (the website policy allows only files), so removing tags leaves their text.
+      const text = html.replace(/<[^>]+>/g, ' ');
+      // "US dollars" is the currency, not "us".
+      const found = [...text.matchAll(/\b(we|we're|we've|we'll|us|our|ours)\b/gi)].map((m) => m[0]).filter((w) => w !== 'US');
+      expect(found, path).toEqual([]);
+    }
+  });
+
   it('answers common questions on Home, each opening on click', () => {
     const faq = block(sources['../site/index.html'], 'id="faq"', '</section>');
     expect(faq.match(/<details><summary>/g)?.length).toBeGreaterThanOrEqual(6);
@@ -99,6 +109,7 @@ describe('website pages', () => {
     expect(first).toContain('href="/self-hosting/"');
     expect(first).toContain('apps made quickly with AI, most of them closed source');
     expect(first).toContain('href="https://michaellines.fyi"');
+    expect(first).toContain('Personally, I enjoy helping others.');
   });
 
   it('links from the Guide to Ways to organize', () => {
