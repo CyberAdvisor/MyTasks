@@ -92,6 +92,11 @@ describe('website pages', () => {
   it('answers common questions on Home, each opening on click', () => {
     const faq = block(sources['../site/index.html'], 'id="faq"', '</section>');
     expect(faq.match(/<details><summary>/g)?.length).toBeGreaterThanOrEqual(6);
+    // The first question: why it's free and not in an app store, linking to the source and to a copy of your own.
+    const first = block(faq, '<details>', '</details>');
+    expect(first).toContain('<summary>Why is My Tasks free, and not in an app store?</summary>');
+    expect(first).toContain('href="https://github.com/CyberAdvisor/MyTasks"');
+    expect(first).toContain('href="/self-hosting/"');
   });
 
   it('links from the Guide to Ways to organize', () => {
