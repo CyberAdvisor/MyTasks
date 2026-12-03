@@ -1,10 +1,11 @@
 /**
  * Today's Hide / Show button for completed tasks: after the ⋯, only when
- * there is something to hide, and shown again whenever the app opens.
+ * there is something to hide, and back to the synced setting Show completed
+ * tasks in Today whenever the app opens (FR-16.9).
  */
 import { expect, test } from '@playwright/test';
-import { addTask, connect, openList } from './app';
-import { fakeGitHub } from './fakeGitHub';
+import { addTask, connect, openList, openSettings, synced } from './app';
+import { FakeGitHub, fakeGitHub } from './fakeGitHub';
 
 test('Today hides and shows its completed tasks, and shows them again after a reload', async ({ page, context }) => {
   await fakeGitHub(context);
@@ -41,4 +42,45 @@ test('Today hides and shows its completed tasks, and shows them again after a re
   const hide = await top('Hide', 'button');
   expect(hide.y).toBeLessThan(title.y + title.height);
   expect(hide.x).toBeGreaterThan(title.x + title.width);
+});
+
+test('Show completed tasks in Today is synced: another device starts hidden, and the button lasts until the app opens', async ({ browser }) => {
+  const gh = new FakeGitHub();
+  const first = await browser.newContext();
+  await fakeGitHub(first, gh);
+  const a = await first.newPage();
+  await connect(a);
+  await openList(a, 'Today');
+  await addTask(a, 'Water the plants');
+  await addTask(a, 'Feed the cat');
+  await a.getByRole('checkbox', { name: 'Complete: Feed the cat' }).click();
+  await expect(a.getByRole('button', { name: 'Hide' })).toBeVisible({ timeout: 5000 });
+
+  // Switched off in Settings › Lists and priorities: Today hides them on this device at once.
+  await openSettings(a, 'lists');
+  const setting = a.getByRole('switch', { name: 'Show completed tasks in Today' });
+  await expect(setting).toBeChecked();
+  await setting.click();
+  await expect(setting).not.toBeChecked();
+  await openList(a, 'Today');
+  await expect(a.getByText('Feed the cat')).toHaveCount(0);
+  await expect(a.getByRole('button', { name: 'Show' })).toBeVisible();
+  await synced(a);
+
+  // Another device starts with them hidden; Show there lasts until the app opens again.
+  const second = await browser.newContext();
+  await fakeGitHub(second, gh);
+  const b = await second.newPage();
+  await connect(b);
+  await openList(b, 'Today');
+  await expect(b.getByText('Water the plants')).toBeVisible();
+  await expect(b.getByText('Feed the cat')).toHaveCount(0);
+  await b.getByRole('button', { name: 'Show' }).click();
+  await expect(b.getByText('Feed the cat')).toBeVisible();
+  await b.reload();
+  await openList(b, 'Today');
+  await expect(b.getByText('Water the plants')).toBeVisible();
+  await expect(b.getByText('Feed the cat')).toHaveCount(0);
+  await first.close();
+  await second.close();
 });

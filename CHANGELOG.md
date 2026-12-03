@@ -4,6 +4,19 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.21.0"></a>
+
+## 1.21.0 — 2026-12-03
+
+### Added
+
+- **Show completed tasks in Today**, a new switch in Settings › Lists and priorities › Completed Items, on by default. Switched off, Today starts with its completed tasks hidden, on all your devices. Hide and Show beside Today's title still change it for now on one device, until the app next opens or the setting changes.
+- The Guide's The lists explained and Appearance and Settings say so.
+
+### Note
+
+- Your devices need this version to sync once one of them has it: an older version asks to be updated.
+
 <a id="v1.20.0"></a>
 
 ## 1.20.0 — 2026-12-02

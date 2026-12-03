@@ -26,6 +26,8 @@ export interface AppSettings {
   sinkCompleted: boolean;
   /** FR-7.5: show checked checklist items below the unchecked ones. */
   sinkChecked: boolean;
+  /** FR-16.9: Today starts showing its completed tasks; Hide / Show changes it for now on one device. */
+  showCompletedInToday: boolean;
   /** FR-17.1: project tags that make a project sequential, in Settings order. */
   sequentialTags: SequentialTag[];
   /** FR-21.3: show the Mac calendar helper's events in Today and Scheduled. */
@@ -83,6 +85,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   moveToCompleted: 'daily',
   sinkCompleted: false,
   sinkChecked: false,
+  showCompletedInToday: true,
   sequentialTags: [],
   showCalendarEvents: true,
   unscheduledLimit: 3,
@@ -115,6 +118,7 @@ export function readSettings(rows: SettingEntry[]): AppSettings {
       MOVE_TO_COMPLETED.find((m) => m === stored.get('moveToCompleted')) ?? DEFAULT_SETTINGS.moveToCompleted,
     sinkCompleted: bool('sinkCompleted', DEFAULT_SETTINGS.sinkCompleted),
     sinkChecked: bool('sinkChecked', DEFAULT_SETTINGS.sinkChecked),
+    showCompletedInToday: bool('showCompletedInToday', DEFAULT_SETTINGS.showCompletedInToday),
     sequentialTags: cleanSequentialTags(stored.get('sequentialTags')),
     showCalendarEvents: bool('showCalendarEvents', DEFAULT_SETTINGS.showCalendarEvents),
     unscheduledLimit: stored.has('unscheduledLimit') && UNSCHEDULED_LIMITS.includes(stored.get('unscheduledLimit') as number | null)

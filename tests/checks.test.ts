@@ -138,6 +138,7 @@ describe('records and settings, field by field', () => {
       16: ['priorityLabels', 'priorityColors', 'autoP1', 'defaultP2', 'todayGrouping', 'moveToCompleted', 'sinkCompleted', 'sinkChecked', 'sequentialTags', 'showCalendarEvents', 'unscheduledLimit', 'gistLabel'],
       // Schema 17 adds a saved search's priorities (FR-15.1), no setting.
       17: ['priorityLabels', 'priorityColors', 'autoP1', 'defaultP2', 'todayGrouping', 'moveToCompleted', 'sinkCompleted', 'sinkChecked', 'sequentialTags', 'showCalendarEvents', 'unscheduledLimit', 'gistLabel'],
+      18: ['priorityLabels', 'priorityColors', 'autoP1', 'defaultP2', 'todayGrouping', 'moveToCompleted', 'sinkCompleted', 'sinkChecked', 'showCompletedInToday', 'sequentialTags', 'showCalendarEvents', 'unscheduledLimit', 'gistLabel'],
     };
     expect([...SYNCED_SETTINGS].sort(), `schema ${SCHEMA_VERSION}`).toEqual([...(SINCE[SCHEMA_VERSION] ?? [])].sort());
   });
@@ -146,6 +147,7 @@ describe('records and settings, field by field', () => {
     for (const key of SYNCED_SETTINGS) expect(isValidSetting({ key, value: DEFAULT_SETTINGS[key] }), key).toBe(true);
     expect(isValidSetting({ key: 'theme', value: 'dark' })).toBe(false);
     expect(isValidSetting({ key: 'autoP1', value: 'yes' })).toBe(false);
+    expect(isValidSetting({ key: 'showCompletedInToday', value: 'no' })).toBe(false);
     expect(isValidSetting({ key: 'priorityLabels', value: ['a', 'b'] })).toBe(false);
     expect(isValidSetting({ key: 'todayGrouping', value: 'random' })).toBe(false);
     expect(isValidSetting({ key: 'autoP1', value: true, modifiedAt: 'now' })).toBe(false);

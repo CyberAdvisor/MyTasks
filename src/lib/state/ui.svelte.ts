@@ -197,7 +197,11 @@ class UiState {
   addingGist = $state(false);
   /** The sidebar is hidden on wider screens (Cmd/Ctrl+/); remembered. */
   sidebarHidden = $state(readFlag(SIDEBAR_KEY));
-  /** Today's completed tasks hidden (Hide / Show by Today's ⋯). This device only, and shown again whenever the app opens. */
+  /**
+   * Today's completed tasks hidden (Hide / Show by Today's ⋯, FR-16.9). Set from the synced
+   * setting showCompletedInToday when the app opens and whenever it changes (App.svelte); the
+   * button changes it on this device only until then.
+   */
   hideCompleted = $state(false);
   /**
    * The toast: on touch devices, Undo after a destructive action (FR-1.6);
