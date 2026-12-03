@@ -1,5 +1,5 @@
 <h2 id="what">What you'll see</h2>
-<p>My Tasks can show the events from your Mac's calendars beside your tasks, on all your devices. A small helper on your Mac reads the calendars you choose and puts the events in your gist, encrypted with your passphrase like your tasks.</p>
+<p>My Tasks can show the events from your Mac's calendars beside your tasks, on all your devices. A small helper on your Mac reads the calendars you choose and puts the events in your GitHub account, beside your tasks, encrypted with your passphrase like them.</p>
 <ul>
   <li><strong>In Today,</strong> under the title: each of today's events on one line, with its time or a bar in its calendar's colour.</li>
   <li><strong>In Scheduled,</strong> above each of the next seven days' tasks, then by day for the rest of this month and each month after it. A repeating event is listed once, with how many times it occurs.</li>
@@ -26,9 +26,9 @@ python3 -m pip install --user cryptography</code></pre>
     Answer its questions, in this order:
     <ul>
       <li>your token;</li>
-      <li>the passphrase of each of your gists, asked for by the gist's name (<kbd>Return</kbd> skips one; a passphrase you've already typed is tried on the next gists first);</li>
-      <li>the calendars to show in each gist (<kbd>Return</kbd> for all, or 0 for none);</li>
-      <li>how many months ahead besides this one, for all gists (1 to 6; <kbd>Return</kbd> for 4);</li>
+      <li>the passphrase of each of your sets of tasks (the helper says gist), asked for by its name (<kbd>Return</kbd> skips one; a passphrase you've already typed is tried on the next ones first);</li>
+      <li>the calendars to show in each set of tasks (<kbd>Return</kbd> for all, or 0 for none);</li>
+      <li>how many months ahead besides this one, for all of them (1 to 6; <kbd>Return</kbd> for 4);</li>
       <li>the Reminders list for your tasks' reminders: a number for one of your lists, <kbd>Return</kbd> for a list named My Tasks (made if you don't have one), or 0 to leave reminders off.</li>
     </ul>
     If macOS asks whether Terminal may access your calendars or your reminders, click <strong>Allow</strong>. Your token and passphrases are kept in your Mac's Keychain. At the end, setup prints a start line: copy it.</li>
@@ -40,7 +40,7 @@ python3 -m pip install --user cryptography</code></pre>
 <h2 id="check">Check that it's working</h2>
 <p>Within a few minutes the events appear: allow up to the helper's interval after setup, plus the app's next sync.</p>
 <ul>
-  <li><strong>Settings › Calendar and reminders</strong>, under <strong>Calendar Events</strong>, says when the helper last wrote the events. Until it first writes to a gist, it says only "Calendar events and reminders need the My Tasks helper on a Mac."</li>
+  <li><strong>Settings › Calendar and reminders</strong>, under <strong>Calendar Events</strong>, says when the helper last wrote the events. Until it first writes to your tasks, it says only "Calendar events and reminders need the My Tasks helper on a Mac."</li>
   <li><strong>Settings › Sync and gists</strong> shows <strong>Calendar helper last updated</strong> beside the last sync. The helper writes only when something changed, so on a quiet calendar that time can be days old while it's running.</li>
   <li>On the Mac, in Terminal, <code>cd ~/MyTasksHelper &amp;&amp; python3 calendar_sync.py status</code> says whether it's running and when it last wrote. <code>python3 calendar_sync.py stop</code> stops it.</li>
 </ul>
@@ -50,7 +50,7 @@ python3 -m pip install --user cryptography</code></pre>
   <li>Open <strong>Settings › Calendar and reminders</strong>.</li>
   <li>Under <strong>Calendar Events</strong>, turn <strong>Show calendar events in Today and Scheduled</strong> off or on.</li>
 </ol>
-<p>The switch is for the open gist, and the same on all your devices. To change which calendars a gist shows, run the helper's setup again.</p>
+<p>The switch is for the set of tasks that's open, and the same on all your devices. To change which calendars a set shows, run the helper's setup again.</p>
 
 <h2 id="again">When to run setup again</h2>
-<p>Run <code>python3 calendar_sync.py setup</code> again, in the helper's folder, if you change a gist's passphrase in My Tasks, add a gist, or want different calendars or a different Reminders list. Until you do, the helper doesn't write to a gist whose passphrase changed, and that gist's Settings › Calendar and reminders says so; your other gists keep getting events.</p>
+<p>Run <code>python3 calendar_sync.py setup</code> again, in the helper's folder, if you change a passphrase in My Tasks, add a gist (another set of tasks), or want different calendars or a different Reminders list. Until you do, the helper doesn't write to tasks whose passphrase changed, and their Settings › Calendar and reminders says so; your other sets keep getting events.</p>

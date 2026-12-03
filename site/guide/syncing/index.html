@@ -5,12 +5,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Syncing your devices — My Tasks Guide</title>
-<meta name="description" content="How your devices stay in step through your gist, offline or online, and what happens when two change the same task.">
+<meta name="description" content="How your devices stay in step through your GitHub account, offline or online, and what happens when two change the same task.">
 <link rel="canonical" href="https://mytasks.fyi/guide/syncing/">
 <meta property="og:site_name" content="My Tasks">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Syncing your devices — My Tasks Guide">
-<meta property="og:description" content="How your devices stay in step through your gist, offline or online, and what happens when two change the same task.">
+<meta property="og:description" content="How your devices stay in step through your GitHub account, offline or online, and what happens when two change the same task.">
 <meta property="og:url" content="https://mytasks.fyi/guide/syncing/">
 <meta property="og:image" content="https://mytasks.fyi/assets/shots/desktop-light.png">
 <meta property="og:image:alt" content="My Tasks showing Today on a Mac">
@@ -45,10 +45,11 @@
 <article class="guide-article">
 <p class="crumbs"><a href="/guide/">Guide</a> › Your data</p>
 <h1>Syncing your devices</h1>
-<p class="lede">How your devices stay in step through your gist, offline or online, and what happens when two change the same task.</p>
+<p class="lede">How your devices stay in step through your GitHub account, offline or online, and what happens when two change the same task.</p>
 <div class="toc"><strong>On this page</strong><ol><li><a href="#how">How syncing works</a></li><li><a href="#offline">Working offline</a></li><li><a href="#two-devices">Changing the same task on two devices</a></li><li><a href="#notice">When a change is replaced</a></li><li><a href="#settings">Sync settings</a></li><li><a href="#away">A device that's been away</a></li></ol></div>
 <h2 id="how">How syncing works</h2>
-<p>Each device keeps its own copy of your tasks and syncs it with your gist on GitHub: a couple of seconds after every change, when you open or come back to My Tasks, when the network returns, and every 15 minutes while it's on screen. Your tasks are encrypted with your passphrase before they leave the device.</p>
+<p>Your tasks are kept in the cloud, in your own GitHub account, encrypted with the passphrase you choose before they leave your device, so GitHub, or anyone else without your passphrase, can't read them. The app calls this stored copy your <em>gist</em>, GitHub's word for it.</p>
+<p>Each device keeps its own copy of your tasks and syncs it with your GitHub account: a couple of seconds after every change, when you open or come back to My Tasks, when the network returns, and every 15 minutes while it's on screen.</p>
 <p>The bottom of the sidebar shows when this device last synced, such as <strong>Synced 7:40 AM</strong>. Click or tap it to sync now. (On iPhone it's at the bottom of your lists.)</p>
 <aside class="tip"><strong>Tip:</strong> before you switch to another device, let this one sync: the sidebar shows <strong>Synced</strong> with the time.</aside>
 
@@ -74,18 +75,18 @@
 <p>Open <strong>Settings › Sync and gists</strong>. Under <strong>Sync</strong> you'll find:</p>
 <ul>
   <li><strong>Your Gists</strong>, with Add Gist… (see <a href="/guide/several-gists/">Several gists</a>);</li>
-  <li>when this device last synced and, with the calendar helper, when it last updated your gist;</li>
+  <li>when this device last synced and, with the calendar helper, when it last updated your tasks on GitHub;</li>
   <li><strong>In your gist</strong>: how many tasks and projects are open, completed, in the Trash and deleted, and the file's size against its 5 MB;</li>
   <li><strong>Sync Now</strong>, <strong>Change Token</strong>, <strong>Change Passphrase</strong> and <strong>Disconnect This Device</strong> (<strong>Disconnect This Gist</strong> with more than one gist connected).</li>
 </ul>
-<p>Disconnect removes this device's copy, token and key, and keeps your gist on GitHub.</p>
+<p>Disconnect removes this device's copy, token and key, and keeps your tasks on GitHub.</p>
 <figure>
   <img src="/assets/guide/syncing.png" alt="Settings › Sync and gists, with Your Gists, the open gist and what is in it" width="820" height="700" loading="lazy">
   <figcaption>Settings › Sync and gists.</figcaption>
 </figure>
 
 <h2 id="away">A device that's been away</h2>
-<p>A device that hasn't synced for over 25 days, such as an old iPad in a drawer, waits instead of syncing: the sidebar says <strong>Not synced since</strong> and the date, with <strong>Fix</strong>. Settings › Sync and gists explains, and offers <strong>Save Backup</strong> and then <strong>Replace With Gist</strong>, which replaces this device's tasks and daily notes with the ones in your gist. This keeps tasks deleted long ago on your other devices from coming back.</p>
+<p>A device that hasn't synced for over 25 days, such as an old iPad in a drawer, waits instead of syncing: the sidebar says <strong>Not synced since</strong> and the date, with <strong>Fix</strong>. Settings › Sync and gists explains, and offers <strong>Save Backup</strong> and then <strong>Replace With Gist</strong>, which replaces this device's tasks and daily notes with the ones in your GitHub account. This keeps tasks deleted long ago on your other devices from coming back.</p>
 <div class="related"><p class="side-title">Related</p><ul><li><a href="/guide/another-device/">Add another device ›</a></li><li><a href="/guide/several-gists/">Several gists ›</a></li></ul></div>
 <nav class="prevnext" aria-label="Previous and next"><a rel="prev" href="/guide/appearance-and-settings/">‹ Appearance and Settings</a><a rel="next" href="/guide/sharing/">Sharing with someone you trust ›</a></nav>
 </article>

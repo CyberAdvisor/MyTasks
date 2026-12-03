@@ -2,11 +2,12 @@
 <p>Setting up your first device takes two things: a GitHub token and a passphrase you choose.</p>
 <ul>
   <li><strong>Your passphrase is the one thing you must keep.</strong> Keep it in a password manager or write it down. You need it on every new device, and it can't be recovered.</li>
-  <li><strong>You don't need to keep a copy of your token.</strong> You can make a new one at any time. Keep it private, though: it can read, change and delete all of your gists.</li>
+  <li><strong>You don't need to keep a copy of your token.</strong> You can make a new one at any time. Keep it private, though: it can read, change and delete every file of this kind in your GitHub account, not only My Tasks'.</li>
 </ul>
 
 <h2 id="token">Create a GitHub token</h2>
-<p>The first screen asks for a personal access token, which lets My Tasks keep your tasks in a gist in your GitHub account.</p>
+<p>Your tasks are kept in the cloud, in your own GitHub account, encrypted with the passphrase you choose before they leave your device, so GitHub, or anyone else without your passphrase, can't read them. GitHub calls this kind of stored file a <em>gist</em>, and the app uses the word too: you'll see it in Setup and in <strong>Settings › Sync and gists</strong>.</p>
+<p>The first screen asks for a personal access token, which lets My Tasks keep your tasks there.</p>
 <ol>
   <li>Click <strong>How to get a token</strong>, then the link to <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=My%20Tasks">GitHub's new token page</a>, and sign in. It opens with the name "My Tasks" and the <strong>gist</strong> box ticked.</li>
   <li>Choose an expiry of a year.</li>
@@ -14,14 +15,14 @@
   <li>Copy the token (it starts with <code>ghp_</code>) and paste it into <strong>Personal access token</strong> in My Tasks.</li>
   <li>Read the <a href="/limitations/">risks and limitations</a>, tick the box that says you have, and click <strong>Connect</strong>.</li>
 </ol>
-<p>A token with the gist permission can read, change and delete all of your gists, not just My Tasks', so keep it private and give it an expiry. It can't read your tasks without your passphrase. It stays on your device and is used only with GitHub.</p>
+<p>A token with the gist permission can read, change and delete everything stored as gists in your GitHub account, not just My Tasks', so keep it private and give it an expiry. It can't read your tasks without your passphrase. It stays on your device and is used only with GitHub.</p>
 <figure>
   <img src="/assets/guide/token-and-passphrase.png" alt="My Tasks Setup, with the Personal access token field, the risks and limitations box and Connect" width="472" height="437" loading="lazy">
   <figcaption>Setup, where you paste your token.</figcaption>
 </figure>
 
 <h2 id="passphrase">Choose a passphrase</h2>
-<p>On your first device, My Tasks finds no gist yet and asks for a passphrase. It encrypts your tasks with it before anything leaves your device.</p>
+<p>On your first device, My Tasks finds no tasks stored yet and asks for a passphrase. It encrypts your tasks with it before anything leaves your device.</p>
 <ol>
   <li>Type a passphrase of at least 12 characters in <strong>Passphrase</strong>, and again in <strong>Confirm passphrase</strong>.</li>
   <li>Click <strong>Continue</strong>.</li>
@@ -36,7 +37,7 @@
   <li>Choose a colour.</li>
   <li>Click <strong>Connect</strong>.</li>
 </ol>
-<p>My Tasks makes a secret gist in your GitHub account and opens your lists. The name is how the gist is listed in Settings and when another device connects. It's kept in the gist's description on GitHub, where it can be read; your tasks stay encrypted. You can change the name and colour in <strong>Settings › Sync and gists</strong>, with <strong>Rename…</strong> under <strong>Your Gists</strong>.</p>
+<p>My Tasks makes the gist, secret and encrypted, in your GitHub account and opens your lists. The name is how your tasks are listed in Settings and when another device connects. It's kept in the gist's description on GitHub, where it can be read; your tasks stay encrypted. You can change the name and colour in <strong>Settings › Sync and gists</strong>, with <strong>Rename…</strong> under <strong>Your Gists</strong>.</p>
 
 <h2 id="expiry">When your token expires</h2>
 <p>When a token expires, only the devices using it say "Token not valid". On each of them:</p>
@@ -45,5 +46,5 @@
   <li>Open <strong>Settings › Sync and gists</strong> and click <strong>Change Token</strong>.</li>
   <li>Paste the new token.</li>
 </ol>
-<p>The new token is used for every gist connected on that device that used the old one. Your other devices keep their own tokens.</p>
+<p>The new token is used for every set of tasks connected on that device that used the old one. Your other devices keep their own tokens.</p>
 <aside class="note"><strong>Note:</strong> don't use <strong>Regenerate token</strong> on GitHub. It ends the old token at once, on every device still using it. GitHub also removes tokens that go unused for a year.</aside>

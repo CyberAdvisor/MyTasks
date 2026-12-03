@@ -14,6 +14,7 @@ Rules and process: the Claude Project "My Tasks" (Working rules first, then the 
 
 # Conventions
 - Say "tasks", not "to-dos"; "list" only for an actual list. Code names (`todo`, `todoId`) stay.
+- On the website, in the Guide, README and book, say first that tasks are kept in the user's own GitHub account, encrypted with their passphrase; "gist" only where the app's labels use it.
 - No other products named, except where the Working rules allow (rule 12).
 - Limits and periods are named constants; messages are built from them, never typed numbers.
 - Every input from outside (gist files, imports, backups) is checked field by field; refuse with a reason, change nothing.
