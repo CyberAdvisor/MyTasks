@@ -240,5 +240,6 @@ v1 is built in milestones, each a pull request.
 | 27 | Saved searches by priority (1.18.0): a saved search keeps only tasks with chosen priorities (`priorities`, schema 17), and Quick Find offers Priority: P1 and the others; the Guide's, the book's and the website's pictures retaken | Done |
 | 28 | Import from OmniFocus (1.19.0): Import… reads OmniFocus's plain-text export; the Guide's Move from OmniFocus; no data lock-in in the Guide and the comparison table | Done |
 | 29 | New logo (1.20.0): a fist gripping a check on a navy tile, one drawing (`favicon.svg`) for the app, its icons and the website; the Guide's, the book's and the website's pictures retaken | Done |
+| 30 | Refinements (1.21.0 to 1.21.1): Show completed tasks in Today, a synced setting (`showCompletedInToday`, schema 18); an end date for repeats after completion; plain words for where tasks are kept on the website, in the Guide, the README and the book; every picture retaken | Done |
 
 The backlog is on the website's [Roadmap](https://mytasks.fyi/roadmap/) page.
