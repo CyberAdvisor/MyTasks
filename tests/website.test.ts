@@ -91,7 +91,7 @@ describe('website pages', () => {
 
   it('speaks as one person: I, me and my, never we, us or our', () => {
     for (const [path, html] of Object.entries(sources)) {
-      const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+      const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ');
       // "US dollars" is the currency, not "us".
       const found = [...text.matchAll(/\b(we|we're|we've|we'll|us|our|ours)\b/gi)].map((m) => m[0]).filter((w) => w !== 'US');
       expect(found, path).toEqual([]);
