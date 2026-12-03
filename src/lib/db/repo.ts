@@ -19,7 +19,7 @@ import { noneToNoChoice, priorityRules } from '../model/priority';
 import { descendantIds } from '../model/tags';
 import { TaskLimitError, hasRoom } from '../model/limits';
 import { readSettings, type AppSettings, type SettingKey } from '../model/settings';
-import { afterCompletionDate, afterCopy, copyId, copyStart, dueCopy, firstDate } from '../model/repeat';
+import { afterCompletionNext, afterCopy, copyId, copyStart, dueCopy, firstDate } from '../model/repeat';
 import { buildPlan, type Existing, type ImportPlan } from '../import/plan';
 import type { ImportRow } from '../import/rows';
 import type { ArchiveSelection } from '../archive';
@@ -474,13 +474,9 @@ async function releaseWaitingTemplates(ref: LocalDate): Promise<void> {
 
   const todos = (await db.todos.toArray()).filter((t) => t.deletedAt === null);
   const withCopy = new Set(todos.filter((c) => c.repeatOf && live(c, c.projectId)).map((c) => c.repeatOf));
-  for (const t of todos.filter((t) => waiting(t) && !withCopy.has(t.id))) {
-    await patch<Todo>('todos', t.id, { startDate: afterCompletionDate(t.repeat!, ref) });
-  }
+  for (const t of todos.filter((t) => waiting(t) && !withCopy.has(t.id))) await nextOrEnd('todos', t.id, t.repeat!, ref);
   const projectWithCopy = new Set(projects.filter((c) => c.repeatOf && live(c, null)).map((c) => c.repeatOf));
-  for (const p of projects.filter((p) => waiting(p) && !projectWithCopy.has(p.id))) {
-    await patch<Project>('projects', p.id, { startDate: afterCompletionDate(p.repeat!, ref) });
-  }
+  for (const p of projects.filter((p) => waiting(p) && !projectWithCopy.has(p.id))) await nextOrEnd('projects', p.id, p.repeat!, ref);
 }
 
 /** Make every repeating task's and project's due copy (at launch, on return and at midnight). */
@@ -500,13 +496,28 @@ async function closeCopy(id: ID, status: Todo['status'], settings: AppSettings):
   if (copy.repeatOf) await copyDone(copy.repeatOf);
 }
 
-/** A copy was done: an after-completion repeat dates its next copy from today (FR-4.1). */
+/**
+ * An after-completion template whose copy is done or gone: date its next copy
+ * from `ref` (FR-4.1), or, past its end date, stop it and send it to
+ * Completed (FR-4.2), as a fixed schedule's ending does.
+ */
+async function nextOrEnd(table: 'todos' | 'projects', id: ID, rule: RepeatRule, ref: LocalDate): Promise<void> {
+  const next = afterCompletionNext(rule, ref);
+  if (next !== null) {
+    await patch<Todo | Project>(table, id, { startDate: next });
+  } else {
+    const at = nowIso();
+    await patch<Todo | Project>(table, id, { repeat: null, startDate: null, status: 'completed', completedAt: at, loggedAt: at });
+  }
+}
+
+/** A copy was done: an after-completion repeat dates its next copy from today, or ends (FR-4.1, FR-4.2). */
 async function copyDone(templateId: ID): Promise<void> {
   const template = await db.todos.get(templateId);
   const rule = template?.repeat;
   if (!template || !rule || rule.mode !== 'afterCompletion') return;
   const ref = today();
-  await patch<Todo>('todos', templateId, { startDate: afterCompletionDate(rule, ref) });
+  await nextOrEnd('todos', templateId, rule, ref);
   await makeDueCopy((await db.todos.get(templateId))!, ref);
 }
 
@@ -688,13 +699,13 @@ async function makeDueProjectCopy(template: Project, ref: LocalDate): Promise<vo
   if (due) await projectCopyAndMoveOn(template, rule, due.date, due);
 }
 
-/** A project's copy was completed: an after-completion repeat dates its next copy from today (FR-4.1). */
+/** A project's copy was completed: an after-completion repeat dates its next copy from today, or ends (FR-4.1, FR-4.2). */
 async function projectCopyDone(templateId: ID): Promise<void> {
   const template = await db.projects.get(templateId);
   const rule = template?.repeat;
   if (!template || !rule || rule.mode !== 'afterCompletion') return;
   const ref = today();
-  await patch<Project>('projects', templateId, { startDate: afterCompletionDate(rule, ref) });
+  await nextOrEnd('projects', templateId, rule, ref);
   await makeDueProjectCopy((await db.projects.get(templateId))!, ref);
 }
 

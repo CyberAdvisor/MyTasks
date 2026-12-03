@@ -84,7 +84,8 @@ export class RepeatForm {
       days: this.kind === 'month' || this.kind === 'year' ? this.days.map((d) => ({ ordinal: d.ordinal, weekday: d.weekday })) : [],
       month: this.kind === 'year' ? this.month : null,
       endCount: fixed && this.ends === 'after' ? Math.max(1, Math.floor(this.endCount) || 1) : null,
-      endDate: fixed && this.ends === 'date' ? this.endDate : null,
+      // After completion can end on a date too (FR-4.2), not after a number of times.
+      endDate: this.ends === 'date' ? this.endDate : null,
       made: 0,
       deadlineDays: this.deadlines ? Math.max(0, Math.floor(this.deadlineDays) || 0) : null,
       paused: this.existing?.paused ?? false,

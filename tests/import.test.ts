@@ -90,7 +90,9 @@ describe('the row checks', () => {
     expect(problem('type,title,repeat,repeat_unit\ntask,A,regularly,fortnight')).toMatch(/repeat_unit should be/);
     expect(problem('type,title,repeat_unit\ntask,A,week')).toMatch(/repeat_unit is used only on a repeating task/);
     expect(problem('type,title,repeat,repeat_unit,repeat_weekdays\ntask,A,regularly,month,mon')).toMatch(/only on a regular weekly/);
-    expect(problem('type,title,repeat,repeat_unit,repeat_ends_after\ntask,A,after_completion,week,3')).toMatch(/can’t have an end/);
+    expect(problem('type,title,repeat,repeat_unit,repeat_ends_after\ntask,A,after_completion,week,3')).toMatch(/can end only on a date/);
+    // After completion can end on a date (FR-4.2).
+    expect(read('type,title,repeat,repeat_unit,repeat_ends_on\ntask,A,after_completion,week,2027-03-31')[0].repeat).toMatchObject({ mode: 'afterCompletion', endDate: '2027-03-31', endCount: null });
     expect(problem('type,title,repeat,repeat_unit,deadline\ntask,A,regularly,week,2026-12-01')).toMatch(/takes its dates from its rule/);
     expect(problem('type,title,repeat,repeat_unit,repeat_month_day\ntask,A,regularly,month,2nd')).toMatch(/needs a day/);
     // A project repeats with the same columns and checks (FR-4.6).

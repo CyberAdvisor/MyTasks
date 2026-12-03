@@ -1,8 +1,8 @@
 <!--
   The Repeat dialog (FR-4.1, FR-4.2; Edit Rule… FR-4.4), for wider screens:
   a Repeat pop-up (after completion, daily, weekly, monthly,
-  yearly), then the rows the choice needs, Next and Ends for a fixed
-  schedule, and "Add deadlines and start N days earlier". Choosing another
+  yearly), then the rows the choice needs (Next and Ends for a fixed
+  schedule; Ends, never or on a date, after completion), and "Add deadlines and start N days earlier". Choosing another
   kind of repeat resets Next and Ends. OK makes the task the
   template (repo.setRepeat), one undo step; Cancel or Escape changes
   nothing. Opened from the task menu (`ui.repeatingId`); the form itself is
@@ -105,6 +105,17 @@
           {#each UNITS as u (u)}<option value={u}>{u}</option>{/each}
         </select>
         <span>after the previous task is completed.</span>
+      </div>
+      <hr />
+      <div class="line">
+        <span>Ends</span>
+        <select aria-label="Ends" value={f.ends} onchange={(e) => (f.ends = e.currentTarget.value as typeof f.ends)}>
+          <option value="never">never</option>
+          <option value="date">on date</option>
+        </select>
+        {#if f.ends === 'date'}
+          <input type="date" aria-label="End date" min={f.ref} value={f.endDate} onchange={(e) => (f.endDate = e.currentTarget.value || f.ref)} />
+        {/if}
       </div>
     {:else}
       <div class="line">

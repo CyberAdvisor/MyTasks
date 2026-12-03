@@ -8,7 +8,7 @@
  * one date to the next; after completion counts from the day the last copy
  * was done.
  */
-import { addDays, parseLocalDate, toLocalDate, weekday } from './dates';
+import { addDays, formatShort, parseLocalDate, toLocalDate, weekday } from './dates';
 import type { ID, LocalDate, RepeatDay, RepeatRule, RepeatUnit } from './types';
 
 /** Weekday names, 0 Sunday to 6 Saturday. The app is in English only. */
@@ -155,6 +155,16 @@ export function afterCompletionDate(rule: RepeatRule, doneOn: LocalDate): LocalD
   return addMonthsKeepDay(doneOn, rule.unit === 'year' ? 12 * n : n);
 }
 
+/**
+ * After completion: the next copy's date, or null when it would fall after
+ * the rule's end date, so the repeat has ended (FR-4.2). A copy dated on the
+ * end date is still made.
+ */
+export function afterCompletionNext(rule: RepeatRule, doneOn: LocalDate): LocalDate | null {
+  const next = afterCompletionDate(rule, doneOn);
+  return rule.endDate !== null && next > rule.endDate ? null : next;
+}
+
 /** The day a copy for `date` starts: earlier by the deadline offset, when there is one (FR-4.2). */
 export function copyStart(rule: RepeatRule, date: LocalDate): LocalDate {
   return rule.deadlineDays ? addDays(date, -rule.deadlineDays) : date;
@@ -265,7 +275,8 @@ function every(n: number, unit: RepeatUnit): string {
  */
 export function ruleText(rule: RepeatRule): string {
   if (rule.mode === 'afterCompletion') {
-    return `Repeat ${rule.interval} ${rule.interval === 1 ? rule.unit : `${rule.unit}s`} after completion`;
+    const until = rule.endDate ? `, until ${formatShort(rule.endDate)}, ${rule.endDate.slice(0, 4)}` : '';
+    return `Repeat ${rule.interval} ${rule.interval === 1 ? rule.unit : `${rule.unit}s`} after completion${until}`;
   }
   const base = `Repeat every ${every(rule.interval, rule.unit)}`;
   if (rule.unit === 'week') {

@@ -4,6 +4,20 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.21.1"></a>
+
+## 1.21.1 — 2026-12-03
+
+### Added
+
+- **A repeat after completion can end on a date.** The Repeat dialog, and the Repeat screen on iPhone, have Ends for After Completion too: Never or On Date. Once the next copy would come after the end date, the repeat ends and its template goes to Completed; a copy that falls on the end date is still made. The rule reads "Repeat 1 week after completion, until Mar 31, 2027".
+- Import… accepts `repeat_ends_on` on an `after_completion` row instead of refusing it. `repeat_ends_after` stays for regular repeats only.
+- The Guide's Repeating tasks and projects and the Import page's column table say so.
+
+### Note
+
+- A device still on an older version ignores the end date of a repeat after completion, so it could make one copy past it until it updates.
+
 <a id="v1.21.0"></a>
 
 ## 1.21.0 — 2026-12-03

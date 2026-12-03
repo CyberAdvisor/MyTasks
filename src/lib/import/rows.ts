@@ -286,7 +286,7 @@ function readRepeat(
 
   const endCount = count('repeat_ends_after', 1);
   const endDate = date('repeat_ends_on');
-  if ((endCount !== null || endDate) && !fixed) fail('An after_completion repeat can’t have an end.');
+  if (endCount !== null && !fixed) fail('An after_completion repeat can end only on a date: use repeat_ends_on.');
   if (endCount !== null && endDate) fail('Use repeat_ends_after or repeat_ends_on, not both.');
   const hasDeadline = yesNo('repeat_deadline');
   const early = count('repeat_start_early', 0);
