@@ -109,6 +109,7 @@ describe('website pages', () => {
     expect(first).toContain('href="/self-hosting/"');
     expect(first).toContain('apps made quickly with AI, most of them closed source');
     expect(first).toContain('href="https://michaellines.fyi"');
+    expect(first).toContain('Personally, I enjoy helping others.');
   });
 
   it('links from the Guide to Ways to organize', () => {
