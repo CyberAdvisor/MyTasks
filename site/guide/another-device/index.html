@@ -46,7 +46,7 @@
 <p class="crumbs"><a href="/guide/">Guide</a> › Get started</p>
 <h1>Add another device</h1>
 <p class="lede">Connect a phone, tablet or second computer to the same tasks.</p>
-<div class="toc"><strong>On this page</strong><ol><li><a href="#connect">Connect it</a></li><li><a href="#several">If you have several sets of tasks (gists)</a></li><li><a href="#lost-device">If you lose a device</a></li></ol></div>
+<div class="toc"><strong>On this page</strong><ol><li><a href="#connect">Connect it</a></li><li><a href="#several">If you have several sets of tasks (gists)</a></li><li><a href="#lost-device">If a device is lost or your passphrase leaks</a></li></ol></div>
 <h2 id="connect">Connect it</h2>
 <ol>
   <li><a href="/guide/install/">Install My Tasks</a> on the device and open it.</li>
@@ -61,12 +61,24 @@
 <p>When your GitHub account holds more than one set of My Tasks tasks, My Tasks lists them by name. Choose one, click <strong>Use This Gist</strong>, then type its passphrase. A gist with no name shows as Default, and My Tasks asks you to name it once, after its passphrase.</p>
 <p>To connect another set on the same device later, open <strong>Settings › Sync and gists</strong> and click <strong>Add Gist…</strong> under <strong>Your Gists</strong>.</p>
 
-<h2 id="lost-device">If you lose a device</h2>
+<h2 id="lost-device">If a device is lost or your passphrase leaks</h2>
+<p><strong>If a device is lost:</strong></p>
 <ol>
   <li>Revoke the token it used at <a href="https://github.com/settings/tokens">github.com/settings/tokens</a>.</li>
   <li>On each of your other devices that used that token, make a new token and use <strong>Change Token</strong> in <strong>Settings › Sync and gists</strong>.</li>
 </ol>
 <aside class="note"><strong>Note:</strong> a revoked token stops that device reaching your tasks on GitHub, but the tasks already on it stay there, unencrypted, until it's erased.</aside>
+<p><strong>If your passphrase leaks,</strong> move your tasks to a new set with a new passphrase. <strong>Change Passphrase</strong> isn't enough on its own: GitHub keeps earlier versions of your stored tasks, and the old passphrase still opens them.</p>
+<ol>
+  <li>Open <strong>Settings › Your data</strong> and click <strong>Save Backup</strong>.</li>
+  <li>Open <strong>Settings › Sync and gists</strong>, click <strong>Add Gist…</strong> under <strong>Your Gists</strong>, choose <strong>Create a new gist</strong>, and give it a new passphrase and a name.</li>
+  <li>In the new set, open <strong>Settings › Your data</strong>, choose <strong>Restore from Backup…</strong> and pick the file.</li>
+  <li>On each of your other devices, use <strong>Add Gist…</strong> to connect to the new set, with the new passphrase.</li>
+  <li>On each device, <strong>Switch</strong> to the old set, then use <strong>Disconnect This Gist</strong>.</li>
+  <li>At <a href="https://gist.github.com">gist.github.com</a>, delete the old set (its description starts with "My Tasks").</li>
+  <li>Delete the backup file: it isn't encrypted.</li>
+</ol>
+<p>If your token may have leaked too, revoke it and use <strong>Change Token</strong>, as for a lost device.</p>
 <div class="related"><p class="side-title">Related</p><ul><li><a href="/guide/install/">Install My Tasks ›</a></li><li><a href="/guide/token-and-passphrase/">Your GitHub token and passphrase ›</a></li></ul></div>
 <nav class="prevnext" aria-label="Previous and next"><a rel="prev" href="/guide/first-ten-minutes/">‹ Your first ten minutes</a><a rel="next" href="/guide/lists/">The lists explained ›</a></nav>
 </article>

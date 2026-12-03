@@ -241,6 +241,6 @@ v1 is built in milestones, each a pull request.
 | 28 | Import from OmniFocus (1.19.0): Import… reads OmniFocus's plain-text export; the Guide's Move from OmniFocus; no data lock-in in the Guide and the comparison table | Done |
 | 29 | New logo (1.20.0): a fist gripping a check on a navy tile, one drawing (`favicon.svg`) for the app, its icons and the website; the Guide's, the book's and the website's pictures retaken | Done |
 | 30 | Refinements (1.21.0 to 1.21.1): Show completed tasks in Today, a synced setting (`showCompletedInToday`, schema 18); an end date for repeats after completion; plain words for where tasks are kept on the website, in the Guide, the README and the book; every picture retaken | Done |
-| 31 | Tidy-up (1.22): the saved-search test made steady; the Reddit branding updated to the new logo; Setup in plain words, and a regular repeat's rule naming its end; a refactor of `repo.ts`, the Repeat weekday row and sync notification | Planned |
+| 31 | Tidy-up (1.22): the saved-search test made steady; Setup in plain words, a regular repeat's rule naming its end, and the Guide on a lost device or a leaked passphrase; a refactor of `repo.ts`, the Repeat weekday row and sync notification | Planned |
 
 The backlog is on the website's [Roadmap](https://mytasks.fyi/roadmap/) page.

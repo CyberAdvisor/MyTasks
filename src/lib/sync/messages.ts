@@ -10,7 +10,7 @@ import { AWAY_DAYS } from './payload';
 import type { SyncCode, SyncStatus } from './sync.svelte';
 
 /** Shown under a new passphrase field (Setup and Change Passphrase). */
-export const PASSPHRASE_TIP = `Use at least ${MIN_PASSPHRASE} characters. A password manager, or four random words, makes a good passphrase.`;
+export const PASSPHRASE_TIP = `Use at least ${MIN_PASSPHRASE} characters. Use four or more random words, or let a password manager make one.`;
 
 /** A clock time such as 2:41 PM. */
 export function clock(d: Date): string {
@@ -55,7 +55,7 @@ export function problemText(code: SyncCode, retryAt: Date | null = null): string
     case 'away':
       return `This device hasn’t synced for over ${AWAY_DAYS} days. Tasks deleted on your other devices since then could come back if it synced now, so it waits. If you changed anything here while it was away, save a backup first. Then replace this device’s tasks with the ones in your gist.`;
     case 'unreachable':
-      return 'This token can’t reach your My Tasks gist. Use a token from the GitHub account that owns it. If the gist was deleted, disconnect this device in Settings › Sync and set it up again.';
+      return 'This token can’t reach your My Tasks gist. Use a token from the GitHub account that owns it. If the gist was deleted, disconnect this device in Settings › Sync and gists and set it up again.';
   }
 }
 
