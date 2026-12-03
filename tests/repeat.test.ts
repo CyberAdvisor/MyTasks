@@ -14,7 +14,7 @@ import { upgradeList } from '../src/lib/db/migrations';
 import { addDays, today, weekday } from '../src/lib/model/dates';
 import { inInbox, inScheduled, inScheduledProject, inToday, inUnscheduled, projectIndex, scheduledGroups, sidebarCounts, visibleTodos, whenMark } from '../src/lib/model/lists';
 import { projectRepeatItems, sidebarMenuItems } from '../src/lib/model/sidebarMenu';
-import { afterCompletionDate, copyId, dueCopy, firstDate, nextAfter, ruleText, upcoming } from '../src/lib/model/repeat';
+import { afterCompletionDate, afterCompletionNext, copyId, dueCopy, firstDate, nextAfter, ruleText, upcoming } from '../src/lib/model/repeat';
 import { isValidRecord } from '../src/lib/sync/validate';
 import { bySortKey } from '../src/lib/model/order';
 import type { RepeatRule } from '../src/lib/model/types';
@@ -87,6 +87,11 @@ describe('dates', () => {
     expect(afterCompletionDate(rule({ mode: 'afterCompletion', unit: 'day', interval: 3 }), '2026-11-16')).toBe('2026-11-19');
     expect(afterCompletionDate(rule({ mode: 'afterCompletion', unit: 'month' }), '2027-01-31')).toBe('2027-02-28');
     expect(afterCompletionDate(rule({ mode: 'afterCompletion', unit: 'year' }), '2026-11-16')).toBe('2027-11-16');
+    // With an end date (FR-4.2): a copy on the end date is still made; one after it ends the repeat.
+    const until = rule({ mode: 'afterCompletion', unit: 'week', endDate: '2026-11-30' });
+    expect(afterCompletionNext(until, '2026-11-23')).toBe('2026-11-30');
+    expect(afterCompletionNext(until, '2026-11-24')).toBeNull();
+    expect(afterCompletionNext(rule({ mode: 'afterCompletion', unit: 'week' }), '2026-11-24')).toBe('2026-12-01');
   });
 
   it('lists upcoming dates up to the end date', () => {
@@ -131,6 +136,7 @@ describe('wording', () => {
     expect(ruleText(rule({ unit: 'year', days: [{ ordinal: 8, weekday: null }], month: 12 }))).toBe('Repeat every year on the 8th day in December');
     expect(ruleText(rule({ interval: 3 }))).toBe('Repeat every 3 days');
     expect(ruleText(rule({ mode: 'afterCompletion', unit: 'week' }))).toBe('Repeat 1 week after completion');
+    expect(ruleText(rule({ mode: 'afterCompletion', unit: 'week', endDate: '2027-03-31' }))).toBe('Repeat 1 week after completion, until Mar 31, 2027');
   });
 });
 
@@ -201,6 +207,26 @@ describe('copies', () => {
     await sweepOn(addDays(today(), 3));
     expect(await copiesOf(id)).toHaveLength(2);
     expect((await row(id)).startDate).toBeNull();
+  });
+
+  it('after completion with an end date: the last copy done sends the template to Completed (FR-4.2)', async () => {
+    const id = await repo.createTodo({ title: 'Physio exercises' });
+    await repo.setRepeat(id, rule({ mode: 'afterCompletion', unit: 'day', interval: 3, endDate: addDays(today(), 3) }), today());
+    const [first] = await copiesOf(id);
+    // Done today: the next date is the end date itself, so one more copy comes.
+    await repo.setTodoStatus(first.id, 'completed');
+    expect((await row(id)).startDate).toBe(addDays(today(), 3));
+    await sweepOn(addDays(today(), 3));
+    const second = (await copiesOf(id)).find((c) => c.id !== first.id)!;
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(`${addDays(today(), 4)}T09:00:00`));
+    // Done the day after the end date: the repeat has ended.
+    await repo.setTodoStatus(second.id, 'completed');
+    vi.useRealTimers();
+    const template = await row(id);
+    expect(template).toMatchObject({ repeat: null, startDate: null, status: 'completed' });
+    expect(template.loggedAt).not.toBeNull();
+    expect(await copiesOf(id)).toHaveLength(2);
   });
 
   it('after completion: trashing the copy releases the template, dated from today; undo puts both back', async () => {
@@ -547,6 +573,15 @@ describe('repeating projects (FR-4.6)', () => {
     expect((await project(id)).startDate).toBeNull();
     await repo.closeProject(copy.id, 'completed', 'completed');
     expect((await project(id)).startDate).toBe(addDays(ref, 7));
+  });
+
+  it('after completion with an end date: a project past it goes to Completed (FR-4.2)', async () => {
+    const { id } = await weeklyReview();
+    const ref = today();
+    await repo.setProjectRepeat(id, rule({ mode: 'afterCompletion', unit: 'week', endDate: addDays(ref, 6) }), ref);
+    const [copy] = await projectCopiesOf(id);
+    await repo.closeProject(copy.id, 'completed', 'completed');
+    expect(await project(id)).toMatchObject({ repeat: null, startDate: null, status: 'completed' });
   });
 
   it('Create Next Copy on a project makes a copy even when that date’s copy was deleted, with its tasks', async () => {

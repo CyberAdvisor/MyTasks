@@ -88,6 +88,39 @@ test('a task repeats weekly: a copy today, the template next week, pause and sto
   expect(errors).toEqual([]);
 });
 
+test('after completion can end on a date, kept when the rule is opened again (FR-4.2)', async ({ context, page }) => {
+  await fakeGitHub(context);
+  await connect(page);
+  const nav = page.getByRole('navigation', { name: 'Lists' });
+  await nav.getByRole('button', { name: 'New List' }).click();
+  await page.getByRole('menuitem', { name: 'New Project' }).click();
+  const title = page.getByLabel('Project title');
+  await title.fill('Rehab');
+  await title.blur();
+  await addTask(page, 'Physio exercises');
+  await page.getByText('Physio exercises', { exact: true }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Repeat…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Repeat' });
+  await expect(dialog.getByRole('combobox', { name: 'Repeat' })).toHaveValue('afterCompletion');
+  const ends = dialog.getByRole('combobox', { name: 'Ends' });
+  await expect(ends).toHaveValue('never');
+  // After completion ends never or on a date, not after a number of times.
+  await expect(ends.locator('option')).toHaveText(['never', 'on date']);
+  await ends.selectOption('date');
+  await dialog.getByLabel('End date').fill('2099-03-31');
+  await dialog.getByLabel('End date').dispatchEvent('change');
+  await dialog.getByRole('button', { name: 'OK' }).click();
+  await expect(dialog).toBeHidden();
+
+  await template(page).locator('.title').dblclick();
+  const ruleButton = page.getByRole('button', { name: 'Edit repeat rule' });
+  await expect(ruleButton).toContainText('Repeat 1 week after completion, until Mar 31, 2099');
+  await ruleButton.click();
+  const again = page.getByRole('dialog', { name: 'Repeat' });
+  await expect(again.getByRole('combobox', { name: 'Ends' })).toHaveValue('date');
+  await expect(again.getByLabel('End date')).toHaveValue('2099-03-31');
+});
+
 test('a monthly repeat on the 2nd Tuesday saves (FR-4.1, fixed in 1.2.13)', async ({ context, page }) => {
   await fakeGitHub(context);
   const errors = watchErrors(page);

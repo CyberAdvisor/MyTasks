@@ -2,7 +2,7 @@
   The Repeat sheet for phones (FR-4.1, FR-4.2; Edit Rule… FR-4.4), laid out
   for touch: ✕ and ✓ at the top, After Completion | Regularly with
   a line saying what each does, then rows (Every; On, Next and Ends for a
-  regular repeat; Add Deadline), each opening its own screen with ‹ to come
+  regular repeat; Ends, Never or On Date, after completion; Add Deadline), each opening its own screen with ‹ to come
   back. The pickers are native selects, which iPhone shows as wheels. The
   form and saving are shared with the desktop dialog
   (lib/state/repeatForm.svelte.ts). Shown in place of the dialog on touch
@@ -128,6 +128,8 @@
         {@render rowButton('Next', f.nextDate ? f.dateLabel(f.nextDate) : '—', 'next')}
         {@render rowButton('Ends', endsLabel, 'ends')}
       </div>
+    {:else}
+      <div class="group">{@render rowButton('Ends', endsLabel, 'ends')}</div>
     {/if}
     <button type="button" class="row plain" onclick={() => (screen = 'deadline')}>
       <span><Icon name="flag" size={14} /> {f.deadlines ? 'Deadline' : 'Add Deadline'}</span>
@@ -210,7 +212,9 @@
     <div class="mode">
       <Segmented
         label="Ends"
-        options={[{ value: 'never', label: 'Never' }, { value: 'date', label: 'On Date' }, { value: 'after', label: 'After' }]}
+        options={regularly
+          ? [{ value: 'never', label: 'Never' }, { value: 'date', label: 'On Date' }, { value: 'after', label: 'After' }]
+          : [{ value: 'never', label: 'Never' }, { value: 'date', label: 'On Date' }]}
         value={f.ends}
         onchange={(v) => (f.ends = v)}
       />
