@@ -365,24 +365,26 @@ export function readTitle(title: string, ctx: TitleContext, opts: ReadOptions = 
     }
     // A start date
     if ((!template || datesAsText) && fields.startDate === undefined && !fields.repeat) {
-      const found = longest(i, 4, (ws) => titleDate(ws, ctx.ref));
+      // "on" before it is part of it: "on friday", "on jan 12" (on a day, every an interval, at a time).
+      const on = w === 'on' ? 1 : 0;
+      const found = longest(i + on, 4, (ws) => titleDate(ws, ctx.ref));
       if (found && datesAsText) {
-        keepDate(span(i, found.n));
-        i += found.n;
+        keepDate(span(i, found.n + on));
+        i += found.n + on;
         continue;
       }
       if (found) {
         const date = found.value;
         const deadline = fields.deadline ?? ctx.deadline;
         if (deadline && date > deadline && date > ctx.ref) {
-          unused.push({ text: title.slice(t.from, all[i + found.n - 1].to), why: `After the deadline (${formatShort(deadline)})` });
+          unused.push({ text: title.slice(t.from, all[i + on + found.n - 1].to), why: `After the deadline (${formatShort(deadline)})` });
         } else {
           fields.startDate = date;
-          add('start', span(i, found.n));
+          add('start', span(i, found.n + on));
           // A time just before it is on this day.
           if (time !== null && words.length >= 2 && words[words.length - 2].kind === 'reminder') timeDate = date;
         }
-        i += found.n;
+        i += found.n + on;
         continue;
       }
     }

@@ -4,6 +4,18 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.23.1"></a>
+
+## 1.23.1 — 2026-12-04
+
+### Changed
+
+- Task titles read three words consistently: **on** a day, **every** so often, **at** a time. "every 3 weeks on monday", "every 2 weeks on mon and thu", "every month on the 15th" and "every year on mar 1" are read in full; before, only "every 3 weeks" was read and the rest stayed in the title. "on friday" and "on jan 12" set the start date, and "on" no longer stays in the title.
+
+### Fixed
+
+- A regular repeat with no day, typed in a title ("every 3 weeks", "every month") or read from a Todoist export ("every other week"), falls on the day it starts, today or its "starting" date. Before, it had no day and made no copies.
+
 <a id="v1.23.0"></a>
 
 ## 1.23.0 — 2026-12-04

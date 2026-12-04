@@ -39,6 +39,9 @@ describe('readTitle', () => {
     ['Pay rent friday', 'Pay rent', { startDate: '2026-12-04' }],
     ['Book flights in 3 days', 'Book flights', { startDate: '2026-11-30' }],
     ['Book flights jan 12', 'Book flights', { startDate: '2027-01-12' }],
+    ['Pay rent on friday', 'Pay rent', { startDate: '2026-12-04' }],
+    ['Book flights on jan 12', 'Book flights', { startDate: '2027-01-12' }],
+    ['Turn on the heater', 'Turn on the heater', {}],
     ['Book flights 1/12/27', 'Book flights', { startDate: '2027-01-12' }],
     ['Plan next week', 'Plan', { startDate: '2026-11-30' }],
     ['File taxes by dec 4', 'File taxes', { deadline: '2026-12-04' }],
@@ -69,6 +72,21 @@ describe('readTitle', () => {
     expect(monthly.fields.repeat?.rule).toMatchObject({ unit: 'month', days: [{ ordinal: 15, weekday: null }] });
     expect(monthly.fields.repeat?.first).toBe('2026-12-15');
     expect(readTitle('Meet every 2nd tue', ctx()).fields.repeat?.rule.days).toEqual([{ ordinal: 2, weekday: 2 }]);
+  });
+
+  it('reads on a day, every an interval and at a time together (conv. 2026-12-03-E)', () => {
+    const r = readTitle('Water plants every 3 weeks on monday at 9am', ctx());
+    expect(r.title).toBe('Water plants');
+    expect(r.fields.repeat?.rule).toMatchObject({ mode: 'fixed', unit: 'week', interval: 3, weekdays: [1] });
+    expect(r.fields.repeat?.first).toBe('2026-11-30');
+    expect(r.fields.reminder).toBe('09:00');
+    const rent = readTitle('Pay rent every month on the 15th', ctx());
+    expect(rent.title).toBe('Pay rent');
+    expect(rent.fields.repeat?.rule).toMatchObject({ unit: 'month', interval: 1, days: [{ ordinal: 15, weekday: null }] });
+    expect(readTitle('File taxes every year on mar 1', ctx()).fields.repeat?.rule).toMatchObject({ unit: 'year', month: 3, days: [{ ordinal: 1, weekday: null }] });
+    // An interval with no day falls on its first date's day: today, or the day it starts.
+    expect(readTitle('Review every 3 weeks', ctx()).fields.repeat).toMatchObject({ rule: { interval: 3, weekdays: [5] }, first: '2026-11-27' });
+    expect(readTitle('Review every 2 weeks starting dec 7', ctx()).fields.repeat).toMatchObject({ rule: { weekdays: [1] }, first: '2026-12-07' });
   });
 
   it('reads everything in one title', () => {

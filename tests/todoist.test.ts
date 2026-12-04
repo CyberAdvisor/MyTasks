@@ -135,6 +135,18 @@ describe('Todoist’s date phrases', () => {
     ['every! 2 weeks', { repeat: 'after_completion', repeat_unit: 'week', repeat_every: '2' }],
     ['every monday starting dec 7', { repeat_weekdays: 'mon', repeat_first: '2026-12-07' }],
     ['every day ending dec 31', { repeat_unit: 'day', repeat_ends_on: '2026-12-31' }],
+    ['every 3 weeks on monday', { repeat_unit: 'week', repeat_every: '3', repeat_weekdays: 'mon' }],
+    ['every 2 weeks on mon and thu', { repeat_unit: 'week', repeat_every: '2', repeat_weekdays: 'mon;thu' }],
+    ['every other week on fri', { repeat_unit: 'week', repeat_every: '2', repeat_weekdays: 'fri' }],
+    ['every month on the 15th', { repeat_unit: 'month', repeat_every: '1', repeat_month_day: '15' }],
+    ['every 2 months on the 2nd tue', { repeat_unit: 'month', repeat_every: '2', repeat_month_day: '2nd tue' }],
+    ['every year on mar 1', { repeat_unit: 'year', repeat_month: 'mar', repeat_month_day: '1' }],
+    // No day: the first date's (REF is Wednesday, Nov 25).
+    ['every 2 weeks', { repeat_unit: 'week', repeat_every: '2', repeat_weekdays: 'wed' }],
+    ['every month', { repeat_unit: 'month', repeat_month_day: '25' }],
+    ['every year', { repeat_unit: 'year', repeat_month: 'nov', repeat_month_day: '25' }],
+    ['every 2 weeks starting dec 7', { repeat_weekdays: 'mon', repeat_first: '2026-12-07' }],
+    ['every! 2 weeks', { repeat: 'after_completion', repeat_weekdays: '' }],
   ])('“%s” is a repeat', (text, expected) => {
     const read = readTodoistDate(text, REF);
     expect(read && 'repeat' in read ? read.repeat : null).toMatchObject(expected);
