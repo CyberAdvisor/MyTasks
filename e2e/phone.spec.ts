@@ -262,6 +262,12 @@ test('Repeat… opens the Repeat sheet; the repeat line opens the Repeat menu (F
   await sheet.getByRole('button', { name: 'Back' }).tap();
   await expect(sheet.getByRole('button', { name: /^On/ })).toContainText(' and ');
   await expect(sheet.getByRole('button', { name: /^Next/ })).toContainText('Today');
+  // Next is a calendar of the rule's days; picking one comes back.
+  await sheet.getByRole('button', { name: /^Next/ }).tap();
+  const next = page.getByRole('dialog', { name: 'Next' });
+  await expect(next.getByText("The first copy's date.")).toBeVisible();
+  await next.locator('.cal .day.today').tap();
+  await expect(sheet.getByRole('button', { name: /^Next/ })).toContainText('Today');
   await sheet.getByRole('button', { name: 'Save' }).tap();
   await expect(sheet).toBeHidden();
 

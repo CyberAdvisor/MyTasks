@@ -1,7 +1,8 @@
 <!--
   The Repeat dialog (FR-4.1, FR-4.2; Edit Rule… FR-4.4), for wider screens:
   a Repeat pop-up (after completion, daily, weekly, monthly,
-  yearly), then the rows the choice needs (Next and Ends for a fixed
+  yearly), then the rows the choice needs (Next, picked from a calendar of
+  the schedule's own days, and Ends for a fixed
   schedule; Ends, never or on a date, after completion), and "Add deadlines and start N days earlier". Choosing another
   kind of repeat resets Next and Ends. OK makes the task the
   template (repo.setRepeat), one undo step; Cancel or Escape changes
@@ -10,6 +11,8 @@
 -->
 <script lang="ts">
   import Icon from './Icon.svelte';
+  import MonthCalendar from './MonthCalendar.svelte';
+  import Popover from './Popover.svelte';
   import { formatNumeric } from '../lib/model/dates';
   import { MONTHS, WEEKDAYS, ordinalLabel } from '../lib/model/repeat';
   import type { RepeatDay, RepeatUnit } from '../lib/model/types';
@@ -21,6 +24,8 @@
 
   // svelte-ignore state_referenced_locally
   const f = new RepeatForm(target, $fullSnapshot, $todayDate);
+  /** Next's calendar, open. */
+  let picking = $state(false);
 
   let dialog: HTMLDialogElement;
   $effect(() => dialog.showModal());
@@ -160,9 +165,21 @@
       <hr />
       <div class="line">
         <span>Next:</span>
-        <select aria-label="Next" value={f.nextDate ?? ''} onchange={(e) => (f.next = e.currentTarget.value)}>
-          {#each f.choices as d (d)}<option value={d}>{f.dateLabel(d)}</option>{/each}
-        </select>
+        <Popover bind:open={picking} label="Next" align="left">
+          {#snippet trigger(toggle, isOpen)}
+            <button type="button" class="pick" aria-label="Next" aria-expanded={isOpen} onclick={toggle}>
+              <Icon name="calendar" size={14} color="var(--c-scheduled)" />
+              {f.nextDate ? f.dateLabel(f.nextDate) : '—'}
+            </button>
+          {/snippet}
+          <MonthCalendar
+            value={f.nextDate}
+            ref={f.ref}
+            min={f.ref}
+            allowed={(d) => f.fits(d)}
+            onpick={(d) => ((f.next = d), (picking = false))}
+          />
+        </Popover>
         {#if f.preview.length}<span class="dim">{f.preview.map(formatNumeric).join(', ')}, …</span>{/if}
       </div>
       <hr />
@@ -201,6 +218,8 @@
 
 <style>
   dialog {
+    /* Next's calendar extends past the dialog's edge rather than being cut off. */
+    overflow: visible;
     border: 0;
     border-radius: 12px;
     padding: 16px 18px 14px;
@@ -241,6 +260,18 @@
     border: 0;
     border-top: 1px solid var(--rule);
     margin: 8px 0;
+  }
+  .pick {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 3px 8px;
+    font: inherit;
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text);
   }
   .dim {
     color: var(--text-3);

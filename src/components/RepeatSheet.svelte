@@ -1,8 +1,8 @@
 <!--
   The Repeat sheet for phones (FR-4.1, FR-4.2; Edit Rule… FR-4.4), laid out
   for touch: ✕ and ✓ at the top, After Completion | Regularly with
-  a line saying what each does, then rows (Every; On, Next and Ends for a
-  regular repeat; Ends, Never or On Date, after completion; Add Deadline), each opening its own screen with ‹ to come
+  a line saying what each does, then rows (Every; On, Next (a calendar of the schedule's own days) and
+  Ends for a regular repeat; Ends, Never or On Date, after completion; Add Deadline), each opening its own screen with ‹ to come
   back. The pickers are native selects, which iPhone shows as wheels. The
   form and saving are shared with the desktop dialog
   (lib/state/repeatForm.svelte.ts). Shown in place of the dialog on touch
@@ -10,6 +10,7 @@
 -->
 <script lang="ts">
   import Icon from './Icon.svelte';
+  import MonthCalendar from './MonthCalendar.svelte';
   import Segmented from './Segmented.svelte';
   import { MONTHS, WEEKDAYS, dayLabel, ordinalLabel } from '../lib/model/repeat';
   import type { RepeatUnit } from '../lib/model/types';
@@ -200,14 +201,11 @@
       <button type="button" class="wide" onclick={() => f.addDay(f.days.length - 1)}>Add More</button>
     {/if}
   {:else if screen === 'next'}
-    <div class="group">
-      {#each f.choices as d (d)}
-        <button type="button" class="row" aria-pressed={d === f.nextDate} onclick={() => ((f.next = d), (screen = 'main'))}>
-          <span>{f.dateLabel(d)}</span>
-          {#if d === f.nextDate}<Icon name="check" size={14} color="var(--accent)" />{/if}
-        </button>
-      {/each}
+    <p class="hint">The first copy's date. Later copies come {f.interval > 1 ? `every ${f.interval} ${f.kind}s` : `every ${f.kind}`} from it.</p>
+    <div class="group cal">
+      <MonthCalendar value={f.nextDate} ref={f.ref} min={f.ref} allowed={(d) => f.fits(d)} onpick={(d) => ((f.next = d), (screen = 'main'))} />
     </div>
+    {#if f.preview.length}<p class="hint">Then: {f.preview.map((d) => f.dateLabel(d)).join(' · ')} · …</p>{/if}
   {:else if screen === 'ends'}
     <div class="mode">
       <Segmented
@@ -406,5 +404,24 @@
     width: 20px;
     height: 20px;
     accent-color: var(--accent);
+  }
+  .hint {
+    margin: 4px 4px 10px;
+    font-size: 14px;
+    color: var(--text-3);
+  }
+  /* The calendar full width, with days large enough to tap. */
+  .cal {
+    padding: 6px 4px;
+  }
+  .cal :global(.cal) {
+    width: auto;
+  }
+  .cal :global(.day) {
+    height: 44px;
+    font-size: 16px;
+  }
+  .cal :global(.month) {
+    font-size: 16px;
   }
 </style>

@@ -2,12 +2,12 @@
  * The Repeat form (FR-4.1, FR-4.2; Edit Rule… FR-4.4; projects FR-4.6),
  * shared by the desktop dialog (RepeatDialog.svelte) and the phone sheet
  * (RepeatSheet.svelte): the fields, the rule they describe, the Next
- * choices, and saving. It starts from the task's or project's rule, or from
+ * date, and saving. It starts from the task's or project's rule, or from
  * the default, 1 week after completion.
  */
 import * as repo from '../db/repo';
 import { formatWeekdayDate, parseLocalDate, weekday } from '../model/dates';
-import { firstDate, upcoming } from '../model/repeat';
+import { chosenNext, isOccurrence, upcoming } from '../model/repeat';
 import type { LocalDate, Project, RepeatDay, RepeatRule, RepeatUnit, Todo } from '../model/types';
 import type { Snapshot } from '../model/lists';
 import type { RepeatTarget } from './ui.svelte';
@@ -25,8 +25,8 @@ export const KINDS: { value: RepeatKind; label: string }[] = [
 
 export const UNITS: RepeatUnit[] = ['day', 'week', 'month', 'year'];
 
-/** How many dates Next offers. */
-const NEXT_CHOICES = 12;
+/** How many dates after Next the preview shows. */
+const PREVIEW = 4;
 
 export class RepeatForm {
   readonly target: RepeatTarget;
@@ -92,25 +92,30 @@ export class RepeatForm {
     };
   });
 
-  /** Dates Next offers, from the schedule's first date on or after today. */
-  choices = $derived.by(() =>
-    this.rule.mode === 'fixed' ? upcoming(this.rule, firstDate(this.rule, this.ref), NEXT_CHOICES) : [],
-  );
-  /** Next: the date chosen, while the schedule still has it, else its first. */
-  nextDate = $derived(this.next && this.choices.includes(this.next) ? this.next : (this.choices[0] ?? null));
+  /**
+   * Next: the date chosen, while it is today or later and fits the schedule,
+   * else the schedule's first date on or after today (chosenNext). Any such
+   * date can be chosen, and later copies count on from it.
+   */
+  nextDate = $derived.by(() => (this.rule.mode === 'fixed' ? chosenNext(this.rule, this.next, this.ref) : null));
   /** The few dates after Next. */
-  preview = $derived.by(() => {
-    const i = this.choices.indexOf(this.nextDate ?? '');
-    return this.choices.slice(i + 1, i + 5);
-  });
-  /** A fixed schedule needs a Next date before it can be saved. */
-  canSave = $derived(this.rule.mode === 'afterCompletion' || this.nextDate !== null);
+  preview = $derived(upcoming(this.rule, this.nextDate, PREVIEW + 1).slice(1));
+  /** A fixed schedule needs a Next date, on or before its end date, before it can be saved. */
+  canSave = $derived(
+    this.rule.mode === 'afterCompletion' ||
+      (this.nextDate !== null && (this.rule.endDate === null || this.nextDate <= this.rule.endDate)),
+  );
 
   /** Another kind of repeat starts again from its first date and never ends. */
   chooseKind(k: RepeatKind): void {
     this.kind = k;
     this.next = null;
     this.ends = 'never';
+  }
+
+  /** Whether a day can be chosen as Next: today or later, and one of the schedule's dates. */
+  fits(d: LocalDate): boolean {
+    return this.rule.mode === 'fixed' && d >= this.ref && isOccurrence(this.rule, d);
   }
 
   /** "Today", or "Wed, Nov 18". */

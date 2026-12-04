@@ -118,6 +118,9 @@ describe('the row checks', () => {
 
 describe('importing', () => {
   it('imports the website’s sample: a project with headings in order, a checklist, four repeats and a repeating project', async () => {
+    // Before the sample's dates (its weekly project starts Fri, Dec 4, 2026), so no copy is made on import.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-30T09:00:00'));
     const plan = await importCsv(SAMPLE);
     expect(planCounts(plan)).toBe('11 tasks, 2 projects, 2 headings, 2 areas and 3 checklist items');
 
