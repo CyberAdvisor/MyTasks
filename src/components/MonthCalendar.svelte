@@ -1,6 +1,6 @@
 <!--
   Month calendar used by the When and Deadline pickers (FR-3.1, FR-3.3).
-  Sunday first (since 1.3.12, review C12). Days before `min` and after `max` are disabled. Arrow keys move between days.
+  Sunday first (since 1.3.12, review C12). Days before `min`, after `max`, or refused by `allowed` (the Repeat dialog's Next, FR-4.1) are disabled. Arrow keys move between days.
 -->
 <script lang="ts">
   import Icon from './Icon.svelte';
@@ -12,6 +12,7 @@
     ref,
     min = null,
     max = null,
+    allowed = null,
     onpick,
   }: {
     /** The selected date, highlighted. */
@@ -22,6 +23,8 @@
     min?: LocalDate | null;
     /** Latest date that can be picked (a deadline, FR-3.6). */
     max?: LocalDate | null;
+    /** Whether a day can be picked, beyond `min` and `max`. */
+    allowed?: ((date: LocalDate) => boolean) | null;
     onpick: (date: LocalDate) => void;
   } = $props();
 
@@ -38,14 +41,17 @@
   const DAY_NAMES = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
   const FULL = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', month: 'long', day: 'numeric' });
 
-  const disabled = (d: LocalDate) => (min !== null && d < min) || (max !== null && d > max);
+  const disabled = (d: LocalDate) =>
+    (min !== null && d < min) || (max !== null && d > max) || (allowed !== null && !allowed(d));
 
   /** Arrow keys move focus by a day or a week, changing month as needed. */
   function onKey(e: KeyboardEvent, d: LocalDate) {
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
     if (!step) return;
     e.preventDefault();
-    const next = addDays(d, step);
+    // Skip days that can't be picked (a repeat's Next takes only its own days), within a year.
+    let next = addDays(d, step);
+    for (let i = 0; allowed !== null && disabled(next) && i < 366; i++) next = addDays(next, step);
     month = monthStart(next);
     requestAnimationFrame(() => grid.querySelector<HTMLButtonElement>(`[data-date="${next}"]`)?.focus());
   }

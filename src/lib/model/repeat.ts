@@ -118,7 +118,7 @@ export function nextAfter(rule: RepeatRule, date: LocalDate, fromStart = false):
 }
 
 /** Whether `date` is one of a fixed schedule's dates. */
-function isOccurrence(rule: RepeatRule, date: LocalDate): boolean {
+export function isOccurrence(rule: RepeatRule, date: LocalDate): boolean {
   if (rule.unit === 'day') return true;
   if (rule.unit === 'week') return rule.weekdays.includes(weekday(date));
   const [y, m] = monthFrom(date, 0);
@@ -129,6 +129,16 @@ function isOccurrence(rule: RepeatRule, date: LocalDate): boolean {
 /** A fixed schedule's first date on or after `ref`, or null. */
 export function firstDate(rule: RepeatRule, ref: LocalDate): LocalDate | null {
   return isOccurrence(rule, ref) ? ref : nextAfter(rule, ref, true);
+}
+
+/**
+ * The Repeat dialog's Next (FR-4.1): the date chosen, if it is `ref` or later
+ * and one of the schedule's dates, so later copies count on from it; else the
+ * schedule's first date on or after `ref`. Null if the schedule has none.
+ */
+export function chosenNext(rule: RepeatRule, chosen: LocalDate | null, ref: LocalDate): LocalDate | null {
+  if (chosen !== null && chosen >= ref && isOccurrence(rule, chosen)) return chosen;
+  return firstDate(rule, ref);
 }
 
 /** Up to `n` dates of a fixed schedule from `start` (included), stopping at its end date. */

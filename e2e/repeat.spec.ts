@@ -44,7 +44,7 @@ test('a task repeats weekly: a copy today, the template next week, pause and sto
   await expect(kind).toHaveValue('afterCompletion');
   await kind.selectOption('week');
   await expect(dialog.getByRole('combobox', { name: 'Weekday' })).toHaveValue(String(new Date().getDay()));
-  await expect(dialog.getByRole('combobox', { name: 'Next' }).locator('option:checked')).toHaveText('Today');
+  await expect(dialog.getByRole('button', { name: 'Next' })).toHaveText('Today');
   await dialog.getByRole('checkbox').check();
   await dialog.getByRole('button', { name: 'OK' }).click();
   await expect(dialog).toBeHidden();
@@ -85,6 +85,59 @@ test('a task repeats weekly: a copy today, the template next week, pause and sto
   await expect(template(page)).toHaveCount(0);
   await expect(copy(page)).toHaveCount(0);
   await expect(rows(page)).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+test('Next can be any day that fits the rule, and later copies count on from it (FR-4.1)', async ({ context, page }) => {
+  await fakeGitHub(context);
+  const errors = watchErrors(page);
+  await connect(page);
+  const nav = page.getByRole('navigation', { name: 'Lists' });
+  await nav.getByRole('button', { name: 'New List' }).click();
+  await page.getByRole('menuitem', { name: 'New Project' }).click();
+  const title = page.getByLabel('Project title');
+  await title.fill('Four-weekly');
+  await title.blur();
+  await addTask(page, 'Water the ferns');
+
+  // Every 4 weeks on today's weekday: next week's day is off the cadence counted from today.
+  const day = (n: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const label = (n: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  };
+  await page.getByText('Water the ferns', { exact: true }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Repeat…' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Repeat' });
+  await dialog.getByRole('combobox', { name: 'Repeat' }).selectOption('week');
+  await dialog.getByRole('spinbutton', { name: 'Every' }).fill('4');
+  await dialog.getByRole('button', { name: 'Next' }).click();
+  const cal = dialog.locator('.cal');
+  // Only the rule's weekday can be picked: tomorrow can't, next week's can.
+  if (!(await cal.locator(`[data-date="${day(7)}"]`).isVisible())) await cal.getByRole('button', { name: 'Next month' }).click();
+  await expect(cal.locator(`[data-date="${day(7)}"]`)).toBeEnabled();
+  if (await cal.locator(`[data-date="${day(8)}"]`).isVisible()) await expect(cal.locator(`[data-date="${day(8)}"]`)).toBeDisabled();
+  await cal.locator(`[data-date="${day(7)}"]`).click();
+  await expect(cal).toBeHidden();
+  await expect(dialog.getByRole('button', { name: 'Next' })).toHaveText(label(7));
+  await dialog.getByRole('button', { name: 'OK' }).click();
+  await expect(dialog).toBeHidden();
+
+  // No copy today; the template waits on the chosen day, and Edit Rule… shows it again.
+  await expect(copy(page)).toHaveCount(0);
+  await expect(template(page)).toHaveCount(1);
+  await repeatMenu(page, 'Edit Rule…');
+  await expect(dialog.getByRole('button', { name: 'Next' })).toHaveText(label(7));
+  // Escape in the calendar closes only the calendar.
+  await dialog.getByRole('button', { name: 'Next' }).click();
+  await page.keyboard.press('Escape');
+  await expect(cal).toBeHidden();
+  await expect(dialog).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -195,7 +248,7 @@ test('a project repeats weekly: a whole copy today, the template with its banner
   await page.getByRole('menuitem', { name: 'Repeat…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Repeat' });
   await dialog.getByRole('combobox', { name: 'Repeat' }).selectOption('week');
-  await expect(dialog.getByRole('combobox', { name: 'Next' }).locator('option:checked')).toHaveText('Today');
+  await expect(dialog.getByRole('button', { name: 'Next' })).toHaveText('Today');
   await dialog.getByRole('button', { name: 'OK' }).click();
   await expect(dialog).toBeHidden();
 

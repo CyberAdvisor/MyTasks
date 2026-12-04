@@ -14,7 +14,7 @@ import { upgradeList } from '../src/lib/db/migrations';
 import { addDays, today, weekday } from '../src/lib/model/dates';
 import { inInbox, inScheduled, inScheduledProject, inToday, inUnscheduled, projectIndex, scheduledGroups, sidebarCounts, visibleTodos, whenMark } from '../src/lib/model/lists';
 import { projectRepeatItems, sidebarMenuItems } from '../src/lib/model/sidebarMenu';
-import { afterCompletionDate, afterCompletionNext, copyId, dueCopy, firstDate, nextAfter, ruleText, upcoming } from '../src/lib/model/repeat';
+import { afterCompletionDate, afterCompletionNext, chosenNext, copyId, dueCopy, firstDate, nextAfter, ruleText, upcoming } from '../src/lib/model/repeat';
 import { isValidRecord } from '../src/lib/sync/validate';
 import { bySortKey } from '../src/lib/model/order';
 import type { RepeatRule } from '../src/lib/model/types';
@@ -97,6 +97,24 @@ describe('dates', () => {
   it('lists upcoming dates up to the end date', () => {
     const r = rule({ unit: 'week', weekdays: [1], endDate: '2026-12-01' });
     expect(upcoming(r, '2026-11-16', 5)).toEqual(['2026-11-16', '2026-11-23', '2026-11-30']);
+  });
+
+  it('takes any Next date that fits the rule, today or later, and counts on from it (FR-4.1)', () => {
+    // Every 4 weeks on Tuesday, seen on Friday, Dec 4: Tuesday, Dec 15 is off the cadence counted from today.
+    const r = rule({ unit: 'week', interval: 4, weekdays: [2] });
+    expect(chosenNext(r, '2026-12-15', '2026-12-04')).toBe('2026-12-15');
+    expect(upcoming(r, '2026-12-15', 3)).toEqual(['2026-12-15', '2027-01-12', '2027-02-09']);
+    // A Wednesday, a past Tuesday or none: the first Tuesday from today.
+    expect(chosenNext(r, '2026-12-16', '2026-12-04')).toBe('2026-12-08');
+    expect(chosenNext(r, '2026-12-01', '2026-12-04')).toBe('2026-12-08');
+    expect(chosenNext(r, null, '2026-12-04')).toBe('2026-12-08');
+    // Monthly on the 15th, every 2 months: any 15th; yearly in March: only March.
+    const monthly = rule({ unit: 'month', interval: 2, days: [{ ordinal: 15, weekday: null }] });
+    expect(chosenNext(monthly, '2027-01-15', '2026-12-04')).toBe('2027-01-15');
+    expect(chosenNext(monthly, '2027-01-14', '2026-12-04')).toBe('2026-12-15');
+    const yearly = rule({ unit: 'year', month: 3, days: [{ ordinal: 1, weekday: null }] });
+    expect(chosenNext(yearly, '2028-03-01', '2026-12-04')).toBe('2028-03-01');
+    expect(chosenNext(yearly, '2027-04-01', '2026-12-04')).toBe('2027-03-01');
   });
 });
 

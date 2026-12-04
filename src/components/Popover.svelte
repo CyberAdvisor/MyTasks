@@ -171,6 +171,8 @@
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        // Not the dialog around it either (the Repeat dialog's Next).
+        e.preventDefault();
         e.stopPropagation();
         open = false;
       }

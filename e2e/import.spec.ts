@@ -18,6 +18,9 @@ test.beforeEach(async ({ page, context }) => {
 
 test('imports the sample after a preview, and one Undo takes it back', async ({ page }) => {
   const errors = watchErrors(page);
+  // Before the sample's dates (its weekly project starts Fri, Dec 4, 2026), so no copy is made on import.
+  await page.clock.setFixedTime(new Date('2026-11-30T09:00:00'));
+  await page.reload();
   // The website's sample, as the build serves it.
   const sample = await (await page.request.get('/assets/import/mytasks-import-sample.csv')).text();
   await pick(page, 'sample.csv', sample);

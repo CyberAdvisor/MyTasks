@@ -4,6 +4,15 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.23.0"></a>
+
+## 1.23.0 — 2026-12-04
+
+### Changed
+
+- A regular repeat's **Next** copy is picked from a calendar, on any day that fits the rule from today on, and later copies count on from it. Before, Next offered only the dates counted from today, so "every 4 weeks on Tuesday" couldn't start on a Tuesday off that count. Days that don't fit are greyed out, in the Repeat dialog and on the iPhone's Next screen.
+- Edit Rule… keeps a repeat's next date whenever it still fits the rule, rather than moving it to the first date counted from today.
+
 <a id="v1.22.1"></a>
 
 ## 1.22.1 — 2026-12-03
