@@ -139,6 +139,16 @@ function readRule(body: string, afterCompletion: boolean): Omit<RepeatColumns, '
   // Rules on set days don't count from completion.
   if (afterCompletion) return null;
 
+  // An interval, then its days, with or without "on": "3 weeks on monday", "other week on fri",
+  // "month on the 15th", "2 months on the 2nd tue", "year on mar 1". The days are read as the
+  // forms below read them, and must be of the interval's kind.
+  const withDays = /^(?:(other|\d+)\s+)?(day|week|month|year)s?\s+(?:on\s+)?(?:the\s+)?(.+)$/.exec(body);
+  if (withDays) {
+    const n = withDays[1] === 'other' ? 2 : withDays[1] ? Number(withDays[1]) : 1;
+    const days = readRule(withDays[3], false);
+    if (n >= 1 && days && days.repeat_unit === UNITS[withDays[2]] && days.repeat_every === '1') return { ...days, repeat_every: String(n) };
+  }
+
   // "weekday" / "workday", "weekend"
   if (body === 'weekday' || body === 'workday') return { ...base, repeat_unit: 'week', repeat_weekdays: 'mon;tue;wed;thu;fri' };
   if (body === 'weekend') return { ...base, repeat_unit: 'week', repeat_weekdays: 'sat;sun' };
@@ -162,6 +172,20 @@ function readRule(body: string, afterCompletion: boolean): Omit<RepeatColumns, '
     if (m >= 0 && d && /^\d+$/.test(d)) return { ...base, repeat_unit: 'year', repeat_month: MONTHS[m], repeat_month_day: d };
   }
   return null;
+}
+
+/**
+ * A regular weekly, monthly or yearly repeat given no day ("every 3 weeks", "monthly") falls on
+ * the day of its first date, `from`: that weekday, that day of the month, or that month and day.
+ * Without one it would have no date to make a copy on.
+ */
+function withFirstDay<R extends Omit<RepeatColumns, 'repeat_first' | 'repeat_ends_on'>>(rule: R, from: LocalDate): R {
+  if (rule.repeat !== 'regularly') return rule;
+  const [, m, d] = from.split('-').map(Number);
+  if (rule.repeat_unit === 'week' && !rule.repeat_weekdays) return { ...rule, repeat_weekdays: DAYS[new Date(`${from}T12:00`).getDay()] };
+  if (rule.repeat_unit === 'month' && !rule.repeat_month_day) return { ...rule, repeat_month_day: String(d) };
+  if (rule.repeat_unit === 'year' && !rule.repeat_month) return { ...rule, repeat_month: MONTHS[m - 1], repeat_month_day: rule.repeat_month_day || String(d) };
+  return rule;
 }
 
 /** A repeat, or null when the text isn't one Import understands. */
@@ -199,7 +223,7 @@ function readRepeat(s: string, ref: LocalDate): RepeatColumns | null {
   const rule = readRule(body.replace(/^(a|an|1)\s/, '1 ').trim(), afterCompletion);
   if (!rule) return null;
   if (afterCompletion && ends) return null;
-  return { ...rule, repeat_first: first, repeat_ends_on: ends };
+  return { ...withFirstDay(rule, first || ref), repeat_first: first, repeat_ends_on: ends };
 }
 
 /** A DATE cell: a repeat, a date, or null when it can't be read. */
