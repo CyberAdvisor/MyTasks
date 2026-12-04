@@ -81,6 +81,7 @@
               class="day"
               class:today={d === ref}
               class:selected={d === value}
+              class:fits={allowed !== null && !disabled(d)}
               data-date={d}
               disabled={disabled(d)}
               aria-label={FULL.format(parseLocalDate(d))}
@@ -148,6 +149,12 @@
   .day.today {
     color: var(--accent-text);
     font-weight: 700;
+  }
+  /* A day the rule allows (the Repeat dialog's Next), tinted so it stands out from the greyed ones. */
+  .day.fits {
+    background: var(--selected-row);
+    color: var(--accent-text);
+    font-weight: 600;
   }
   .day.selected {
     background: var(--accent);

@@ -121,6 +121,9 @@ test('Next can be any day that fits the rule, and later copies count on from it 
   // Only the rule's weekday can be picked: tomorrow can't, next week's can.
   if (!(await cal.locator(`[data-date="${day(7)}"]`).isVisible())) await cal.getByRole('button', { name: 'Next month' }).click();
   await expect(cal.locator(`[data-date="${day(7)}"]`)).toBeEnabled();
+  // The days that fit are tinted, and the calendar extends past the dialog rather than being cut off.
+  await expect(cal.locator(`[data-date="${day(7)}"]`)).toHaveClass(/fits/);
+  await expect(cal.locator('[data-date]').last()).toBeInViewport({ ratio: 1 });
   if (await cal.locator(`[data-date="${day(8)}"]`).isVisible()) await expect(cal.locator(`[data-date="${day(8)}"]`)).toBeDisabled();
   await cal.locator(`[data-date="${day(7)}"]`).click();
   await expect(cal).toBeHidden();

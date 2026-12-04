@@ -218,6 +218,8 @@
 
 <style>
   dialog {
+    /* Next's calendar extends past the dialog's edge rather than being cut off. */
+    overflow: visible;
     border: 0;
     border-radius: 12px;
     padding: 16px 18px 14px;
