@@ -151,12 +151,18 @@ test('Mac', async ({ browser }) => {
   await shot(page, 'finding-priority', [prioRow], { pad: 4 });
   await save.getByRole('button', { name: 'Cancel' }).click();
 
-  // Repeating tasks and projects: Repeat… on one of Today's tasks, at its default (cancelled).
+  // Repeating tasks and projects: Repeat… on one of Today's tasks, set to every 4 weeks on
+  // Tuesday so the Next row (the first copy's date) and its preview show (cancelled).
   await go(page, '#/today', 'Swap Thursday school pickup with Elena');
   await page.getByText('Swap Thursday school pickup with Elena', { exact: true }).first().click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Repeat…' }).click();
   const repeat = page.getByRole('dialog', { name: 'Repeat' });
   await expect(repeat).toBeVisible();
+  await repeat.getByLabel('Repeat', { exact: true }).selectOption('week');
+  await repeat.getByLabel('Every', { exact: true }).fill('4');
+  await repeat.getByLabel('Weekday').selectOption({ label: 'Tuesday' });
+  await expect(repeat.getByRole('button', { name: 'Next' })).toContainText('Tue');
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await shot(page, 'repeating', [repeat], { pad: 0 });
   await repeat.getByRole('button', { name: 'Cancel' }).click();
 
