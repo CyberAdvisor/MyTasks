@@ -4,6 +4,18 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.23.2"></a>
+
+## 1.23.2 — 2026-12-04
+
+### Fixed
+
+- "every!" in a task's title repeats after completion, as the Guide says: "Change the water filter every! 2 weeks" repeats 2 weeks after you complete it. Before, it made a regular repeat every 2 weeks. Todoist imports weren't affected.
+
+### Added
+
+- The Guide's Typing details in a title has an Examples section: a whole title for every kind of date, deadline, reminder, repeat, priority, tag, context and project the app reads, what each one sets, and titles that stay as text.
+
 <a id="v1.23.1"></a>
 
 ## 1.23.1 — 2026-12-04

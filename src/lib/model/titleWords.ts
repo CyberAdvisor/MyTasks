@@ -311,8 +311,12 @@ export function readTitle(title: string, ctx: TitleContext, opts: ReadOptions = 
     }
     // every …: a repeat
     if (w === 'every' && (!template || datesAsText)) {
-      // A time after it is the reminder's, not part of the repeat.
-      const found = longest(i, LONGEST, (ws) => (fields.repeat || ws.some((x) => x === 'at' || TIME_WORD.test(x)) ? null : titleRepeat(ws.join(' '), ctx.ref)));
+      // A time after it is the reminder's, not part of the repeat. A word
+      // loses its trailing "!", so "every!" (after completion) is put back.
+      const head = t.text.toLowerCase() === 'every!' ? 'every!' : 'every';
+      const found = longest(i, LONGEST, (ws) =>
+        fields.repeat || ws.some((x) => x === 'at' || TIME_WORD.test(x)) ? null : titleRepeat([head, ...ws.slice(1)].join(' '), ctx.ref),
+      );
       if (found) {
         if (datesAsText) keepDate(span(i, found.n));
         else {

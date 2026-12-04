@@ -74,6 +74,13 @@ describe('readTitle', () => {
     expect(readTitle('Meet every 2nd tue', ctx()).fields.repeat?.rule.days).toEqual([{ ordinal: 2, weekday: 2 }]);
   });
 
+  it('reads every! as a repeat after completion (conv. 2026-12-04-A)', () => {
+    const r = readTitle('Change the water filter every! 2 weeks', ctx());
+    expect(r.title).toBe('Change the water filter');
+    expect(r.fields.repeat?.rule).toMatchObject({ mode: 'afterCompletion', unit: 'week', interval: 2 });
+    expect(readTitle('Stretch every! day at 7am', ctx()).fields).toMatchObject({ repeat: { rule: { mode: 'afterCompletion', unit: 'day' } }, reminder: '07:00' });
+  });
+
   it('reads on a day, every an interval and at a time together (conv. 2026-12-03-E)', () => {
     const r = readTitle('Water plants every 3 weeks on monday at 9am', ctx());
     expect(r.title).toBe('Water plants');
