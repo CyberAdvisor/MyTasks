@@ -16,6 +16,8 @@ import {
 import { isValidRecord } from '../src/lib/sync/validate';
 import { readRows } from '../src/lib/import/rows';
 import type { RepeatRule } from '../src/lib/model/types';
+import { applyTaskTitle } from '../src/lib/titleEntry';
+import type { TitleReading } from '../src/lib/model/titleWords';
 import { todo, makeTodo } from './helpers';
 import Dexie from 'dexie';
 
@@ -140,6 +142,29 @@ describe('reminders on tasks', () => {
     await repo.setRepeat(pills, rule(), today());
     const copy = (await db.todos.toArray()).find((t) => t.repeatOf === pills)!;
     expect(copy.reminder).toBe(`${today()}T10:00`);
+  });
+
+  it('a time set after the repeat reaches its open copies, a completed copy keeping its own', async () => {
+    const pills = await makeTodo({ title: 'Pills' });
+    await repo.setRepeat(pills, rule(), today());
+    const copy = (await db.todos.toArray()).find((t) => t.repeatOf === pills)!;
+    expect(copy.reminder).toBeNull();
+    await repo.setReminder(pills, `${today()}T09:00`);
+    expect((await db.todos.get(copy.id))!.reminder).toBe(`${today()}T09:00`);
+    await repo.setReminder(pills, `${today()}T10:30`);
+    expect((await db.todos.get(copy.id))!.reminder).toBe(`${today()}T10:30`);
+    await repo.setTodoStatus(copy.id, 'completed');
+    await repo.setReminder(pills, null);
+    expect((await db.todos.get(pills))!.reminder).toBeNull();
+    expect((await db.todos.get(copy.id))!.reminder).toBe(`${today()}T10:30`);
+  });
+
+  it('a title read as a daily repeat with a time gives today\'s copy that time (FR-1.12)', async () => {
+    const id = await repo.createTodo({ title: 'Stretch every day at 9am' });
+    const reading = { title: 'Stretch', fields: { repeat: { rule: rule(), first: today() }, reminder: '09:00' } } as unknown as TitleReading;
+    await applyTaskTitle(id, reading);
+    const copy = (await db.todos.toArray()).find((t) => t.repeatOf === id)!;
+    expect(copy.reminder).toBe(`${today()}T09:00`);
   });
 
   it('stopping the repeat puts the time on the date it keeps', async () => {

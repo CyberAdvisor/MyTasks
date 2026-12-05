@@ -1043,14 +1043,27 @@ export function resetOtherTasks(ids: ID[]): Promise<void> {
 /**
  * Set or clear a task's reminder (FR-3.8). On a repeating task's template, or
  * a task in a repeating project's template, only its time is kept, so each
- * copy reminds at that time on its own day.
+ * copy reminds at that time on its own day. A repeating task's open copies
+ * take the new time at once, so one already made (today's, when the repeat
+ * was set before the time) isn't left without it. One undo step.
  */
 export function setReminder(id: ID, reminder: string | null): Promise<void> {
   return tx(async () => {
     const t = await db.todos.get(id);
     if (!t) return;
     const inTemplate = t.repeat !== null || (t.projectId !== null && !!(await db.projects.get(t.projectId))?.repeat);
-    await patch<Todo>('todos', id, { reminder: inTemplate ? templateReminder(reminder) : reminder });
+    const stored = inTemplate ? templateReminder(reminder) : reminder;
+    await patch<Todo>('todos', id, { reminder: stored });
+    if (!t.repeat) return;
+    const rule = t.repeat;
+    const copies = await db.todos
+      .filter((c) => c.repeatOf === id && c.deletedAt === null && c.trashedAt === null && c.status === 'open')
+      .toArray();
+    for (const c of copies) {
+      // The copy's own day: its deadline when the rule sets one (the start comes earlier), else its start.
+      const day = rule.deadlineDays !== null && c.deadline ? c.deadline : c.startDate;
+      await patch<Todo>('todos', c.id, { reminder: copyReminderOf(stored, day) });
+    }
   });
 }
 
