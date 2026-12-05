@@ -4,6 +4,18 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.25.2"></a>
+
+## 1.25.2 — 2026-12-05
+
+**Update every device.** This version saves your tasks in a new format. A device still on an older version shows "Update needed — reload the app" until it's updated.
+
+### Fixed
+
+- Something deleted for good (Empty Trash, Delete Immediately) could come back, with its content, when another device that hadn't synced the deletion yet changed it afterwards, by hand or through the daily check. A deletion now wins over any change to the same task, project or other item, whenever the change was made. The device whose change was lost lists it as "deleted on another device".
+- Restore from Backup still brings back everything in the backup, including what was deleted for good on another device since the backup was made. A deletion made after the restore wins as usual.
+- The daily check tidies up anything left in something deleted on another device: a task in a deleted heading stays in its project without the heading, a task or project in a deleted area moves out of the area, and a heading in a deleted project or a checklist item of a deleted task is deleted. A task in a deleted project still goes to the Trash.
+
 <a id="v1.25.1"></a>
 
 ## 1.25.1 — 2026-12-05

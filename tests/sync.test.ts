@@ -73,6 +73,22 @@ describe('merging part by part (FR-19.10)', () => {
     const edited = { ...base, notes: 'later note', modifiedAt: at('09:00'), ft: { n: secs('09:00') } };
     const gone = { id: 'm', deletedAt: at('10:00'), modifiedAt: at('10:00') };
     expect(mergePayloads(payload({ todos: [edited] }), payload({ todos: [gone as never] }), at('11:00')).merged.tables.todos[0]).toEqual(gone);
+    // A deletion wins over a later change too, on either side (FR-12.3), and a deletion kept here is pushed.
+    const after = { ...base, notes: 'after', modifiedAt: at('10:30'), ft: { n: secs('10:30') } };
+    const remoteGone = mergePayloads(payload({ todos: [after] }), payload({ todos: [gone as never] }), at('11:00'));
+    expect(remoteGone.merged.tables.todos[0]).toEqual(gone);
+    expect(remoteGone.toApply.tables.todos).toEqual([gone]);
+    const localGone = mergePayloads(payload({ todos: [gone as never] }), payload({ todos: [after] }), at('11:00'));
+    expect(localGone.merged.tables.todos[0]).toEqual(gone);
+    expect(localGone.toApply.tables.todos).toBeUndefined();
+    expect(localGone.pushNeeded).toBe(true);
+    // A record a restore brought back wins over a deletion from before the restore, not one after it (FR-12.8).
+    const restore = [{ key: 'restoredAt', value: at('10:30'), modifiedAt: at('10:30') }];
+    const restored = { ...base, notes: 'restored', modifiedAt: at('10:30'), ft: { n: secs('10:30') } };
+    const before = mergePayloads(payload({ todos: [gone as never] }), payload({ todos: [restored] }, restore), at('11:00'));
+    expect(before.merged.tables.todos[0]).toEqual(restored);
+    const goneAfter = { id: 'm', deletedAt: at('10:45'), modifiedAt: at('10:45') };
+    expect(mergePayloads(payload({ todos: [goneAfter as never] }, restore), payload({ todos: [restored] }, restore), at('11:00')).merged.tables.todos[0]).toEqual(goneAfter);
   });
 
   it('goes by the whole record for copies with no part times, as from before part times', () => {
@@ -132,6 +148,8 @@ describe('merging part by part (FR-19.10)', () => {
     const next = replacement(list, {}, now);
     expect(next.tables.todos[0].ft).toEqual(Object.fromEntries(Object.keys(TODO_PARTS).map((k) => [k, toSeconds(now)])));
     expect(Object.keys(next.tables.projects[0].ft!).sort()).toEqual(Object.keys(PROJECT_PARTS).sort());
+    // The restore's time is kept, so the records it brings back win over older deletions elsewhere.
+    expect(next.settings.find((x) => x.key === 'restoredAt')).toEqual({ key: 'restoredAt', value: now, modifiedAt: now });
   });
 });
 
@@ -178,6 +196,9 @@ describe('the lost-change notice (FR-19.12)', () => {
     const mine = { ...base, notes: 'x', modifiedAt: at('09:00'), ft: { n: secs('09:00') } };
     const gone = { id: 'm', deletedAt: at('10:00'), modifiedAt: at('10:00') };
     expect(lost([mine], [gone])).toEqual([{ kind: 'todo', id: 'm', title: 'Buy milk', what: [], deleted: true }]);
+    // A change made here after the deletion loses too, and is reported the same way (FR-12.3).
+    const later = { ...base, notes: 'y', modifiedAt: at('10:30'), ft: { n: secs('10:30') } };
+    expect(lost([later], [gone])).toEqual([{ kind: 'todo', id: 'm', title: 'Buy milk', what: [], deleted: true }]);
   });
 
   it('reports a replaced checklist item under its task, but not one with the same content', () => {
