@@ -39,5 +39,26 @@
   <li><strong>Printing does nothing on iPhone or iPad.</strong> The installed app can't print there. See <a href="/guide/printing/#iphone">Printing</a>.</li>
 </ul>
 
+<h2 id="fails">When something fails</h2>
+<p>Each time you open My Tasks, come back to it, or pass midnight, it runs a daily check: it sets automatic priorities, makes the next copies of repeating tasks and moves completed items to Completed. If that check fails, or something else goes wrong unexpectedly, a red line appears above the sync line at the bottom of the sidebar, such as <strong>The daily check failed</strong>. Being offline doesn't count; the sync line shows that.</p>
+<details class="platform mac" open>
+  <summary>Mac and PC</summary>
+<ol>
+  <li>Click the red line, or <strong>Details</strong> beside it. A dialog shows what failed, when, the version of My Tasks and the error.</li>
+  <li>To tell me about it, click <strong>Report it</strong>. A new issue opens on GitHub with those details and your browser's name. Read it, add what you were doing if you like, and submit it. You need to be signed in to GitHub; the account you use with My Tasks is fine.</li>
+  <li>Or click <strong>Copy details</strong> and paste them into a post in <a href="https://www.reddit.com/r/mytasksfyi/">r/mytasksfyi</a>.</li>
+  <li>Click <strong>Dismiss</strong> to hide the line.</li>
+</ol>
+</details>
+<details class="platform iphone" open>
+  <summary>iPhone and iPad</summary>
+<ol>
+  <li>On the Home screen, tap the red line above the sync line. The same dialog opens.</li>
+  <li>Tap <strong>Report it</strong>, <strong>Copy details</strong> or <strong>Dismiss</strong>, as on a Mac or PC.</li>
+</ol>
+</details>
+<p>The line clears by itself the next time the check runs without failing. Every problem stays listed in <strong>Settings › About My Tasks › Problems on this device</strong>: the last 20, newest first, with <strong>Copy All</strong> and <strong>Clear</strong>. The list is kept on that device only. It isn't synced, and My Tasks doesn't send it anywhere by itself: it reaches me only if you submit an issue or a post.</p>
+<aside class="note"><strong>Note:</strong> Read what you're about to submit. The details come from My Tasks' own code and errors, but an issue on GitHub is public.</aside>
+
 <h2 id="help">Still stuck?</h2>
 <p>Ask in <a href="https://www.reddit.com/r/mytasksfyi/">r/mytasksfyi</a> on Reddit, or <a href="https://github.com/CyberAdvisor/MyTasks/issues">report a bug on GitHub</a>.</p>

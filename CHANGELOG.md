@@ -4,6 +4,15 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.25.0"></a>
+
+## 1.25.0 — 2026-12-05
+
+### Added
+
+- **Hearing about problems.** When the daily check (at launch, on coming back to the app and at midnight) fails, or something else goes wrong unexpectedly, a red line appears above the sync line in the sidebar, such as "The daily check failed". Clicking it shows what failed, when, the version and the error, with **Copy details**, **Report it** (a new GitHub issue prefilled with those details and the browser's name, which you read and submit yourself) and **Dismiss**. The line clears by itself when the check next succeeds. Being offline isn't counted; the sync line shows that.
+- **Settings › About My Tasks › Problems on this device**: the last 20 problems, newest first, with **Copy All** and **Clear**. Kept on this device only; not synced.
+
 <a id="v1.24.2"></a>
 
 ## 1.24.2 — 2026-12-05

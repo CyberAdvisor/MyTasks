@@ -17,6 +17,8 @@
   import Icon from './components/Icon.svelte';
   import ChoiceDialog from './components/ChoiceDialog.svelte';
   import LostChanges from './components/LostChanges.svelte';
+  import ProblemDialog from './components/ProblemDialog.svelte';
+  import { problems } from './lib/state/problems.svelte';
   import { failureMessages } from './lib/db/failures';
   import Toolbar from './components/Toolbar.svelte';
   import SelectBar from './components/SelectBar.svelte';
@@ -238,6 +240,11 @@
   {#if sync.lost.length}
     <!-- This device's changes replaced by later ones from another device (FR-19.12). -->
     <LostChanges />
+  {/if}
+
+  {#if problems.open && problems.shown}
+    <!-- The sidebar's problem line, opened (FR-25.2). -->
+    <ProblemDialog problem={problems.shown} />
   {/if}
 
   {#if ui.copyNow}
