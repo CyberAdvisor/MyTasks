@@ -17,5 +17,5 @@ test('the logo loads on Setup, and the tab icon is the same file', async ({ page
 
   const href = new URL((await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href'))!, page.url()).href;
   expect(href).toBe(src);
-  expect(await (await request.get(href)).text()).toContain('#0B1240');
+  expect(await (await request.get(href)).text()).toContain('#2F5DA8');
 });

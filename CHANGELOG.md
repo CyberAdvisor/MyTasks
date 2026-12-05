@@ -4,6 +4,14 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.24.0"></a>
+
+## 1.24.0 — 2026-12-05
+
+### Changed
+
+- **A new logo:** a white tick box, the same shape as a task's checkbox, with a check in it, on a blue tile. It's the app icon, the logo at the top of the sidebar and on Setup, the browser tab's icon and the website's logo. An installed app may keep its old icon until it's removed and installed again.
+
 <a id="v1.23.2"></a>
 
 ## 1.23.2 — 2026-12-04
