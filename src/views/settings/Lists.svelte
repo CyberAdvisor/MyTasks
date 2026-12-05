@@ -152,8 +152,9 @@
     <span>Set P2 by default for tasks added to Today</span>
   </label>
   <p class="help">
-    These rules only fill in a priority you have not chosen yourself. Turning a switch off keeps the
-    priorities it already set.
+    These rules only fill in a priority you have not chosen yourself. While Set P2 by default is on,
+    choosing None for a task in Today gives it P2. Turning a switch off keeps the priorities it already
+    set.
   </p>
 </section>
 
