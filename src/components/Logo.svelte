@@ -1,5 +1,5 @@
-<!-- The app logo (design doc Part 5: FR-V.5): a white fist, outlined in blue,
-     gripping a yellow check, on a navy tile. It is public/favicon.svg itself,
+<!-- The app logo (design doc Part 5: FR-V.5): a white tick box, shaped like
+     the app's checkbox, with a white check in it, on a blue tile. It is public/favicon.svg itself,
      the file every app icon is made from, shown as an image so the drawing
      lives in one place; it looks the same in Light and Dark. -->
 <script lang="ts">

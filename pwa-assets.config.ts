@@ -1,11 +1,11 @@
 // App icons (FR-0.1), made at build time by vite-plugin-pwa from the logo.
-// The logo is the fist gripping a check on a navy tile (design doc Part 5,
-// FR-V.5); replacing
+// The logo is a white tick box with a check in it on a blue tile (design doc
+// Part 5, FR-V.5); replacing
 // public/favicon.svg replaces every icon.
 import { defineConfig } from '@vite-pwa/assets-generator/config';
 
 /** Icons drawn on a full square fill it with the logo tile's navy, not white. */
-export const ICON_FILL = '#0B1240';
+export const ICON_FILL = '#2F5DA8';
 const fill = { resizeOptions: { background: ICON_FILL } };
 
 export default defineConfig({

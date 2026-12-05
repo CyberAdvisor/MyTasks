@@ -1,6 +1,6 @@
 /**
- * The logo (FR-V.5): a white fist, outlined in blue, gripping a yellow check
- * on a navy tile. public/favicon.svg is the only drawing: every app icon is
+ * The logo (FR-V.5): a white tick box, shaped like the app's checkbox, with a
+ * white check in it, on a blue tile. public/favicon.svg is the only drawing: every app icon is
  * made from it, the app shows it as an image (Logo.svelte), and so does
  * every page of the website, with no trace of the earlier logos.
  */
@@ -12,12 +12,12 @@ import logo from '../src/components/Logo.svelte?raw';
 
 /** Every page of the website, by path. */
 const pages = import.meta.glob<string>('../site/**/*.html', { query: '?raw', import: 'default', eager: true });
-/** The earlier logos' colours: the teal MT monogram, the coral monogram and the blue placeholder. */
-const OLD = /0f5b52|cfefe8|17776b|e6f7f3|712b13|f5c4b3|993c1d|faece7|2f6fdb/i;
+/** The earlier logos' colours: the fist on navy, the teal MT monogram, the coral monogram and the blue placeholder. */
+const OLD = /0b1240|26338a|2b1fa6|ffcc00|0f5b52|cfefe8|17776b|e6f7f3|712b13|f5c4b3|993c1d|faece7|2f6fdb/i;
 
 describe('logo', () => {
-  it('the icon file draws the fist and check in the logo colours, one version for both appearances', () => {
-    for (const colour of ['#0B1240', '#26338A', '#2B1FA6', '#FFCC00', '#FFFFFF']) expect(favicon).toContain(colour);
+  it('the icon file draws the tick box and check in the logo colours, one version for both appearances', () => {
+    for (const colour of ['#2F5DA8', '#FFFFFF']) expect(favicon).toContain(colour);
     expect(favicon).not.toContain('prefers-color-scheme');
     expect(favicon).not.toMatch(OLD);
   });
@@ -26,8 +26,8 @@ describe('logo', () => {
     expect(favicon.length).toBeLessThan(32_000);
   });
 
-  it('icons drawn on a full square are filled with the tile navy', () => {
-    expect(ICON_FILL).toBe('#0B1240');
+  it('icons drawn on a full square are filled with the tile blue', () => {
+    expect(ICON_FILL).toBe('#2F5DA8');
   });
 
   it('the app shows the icon file itself, and keeps no logo colour tokens', () => {
