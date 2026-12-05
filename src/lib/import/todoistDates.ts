@@ -17,8 +17,11 @@
  *   ("every! 3 days"); with "starting …" and "ending …" / "until …"
  *
  * A time of day ("at 4pm", "16:00") is dropped: tasks have no times.
+ *
+ * A month and day with no year is the one nearest today, for an export; a
+ * task's title (FR-1.12) asks for the next one instead, as typed dates do.
  */
-import { parseTypedDate } from '../model/typedDate';
+import { nextOccurrence, parseTypedDate } from '../model/typedDate';
 import { toLocalDate } from '../model/dates';
 import type { LocalDate } from '../model/types';
 
@@ -36,6 +39,13 @@ export interface RepeatColumns {
 
 /** What a DATE cell holds: one date, or a repeat. */
 export type TodoistDate = { date: LocalDate } | { repeat: RepeatColumns };
+
+/**
+ * How a month and day with no year is read: `nearest` today (an export, where
+ * an overdue date stays in this year), or the `next` one, this year or next
+ * (a task's title, as typed dates are read, FR-3.2).
+ */
+export type NoYear = 'nearest' | 'next';
 
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -88,7 +98,7 @@ function clean(text: string): string {
 }
 
 /** One date: "Nov 26", "26 Nov 2027", "2026-11-26T…", or a typed date (FR-3.2). */
-export function readTodoistDay(text: string, ref: LocalDate): LocalDate | null {
+export function readTodoistDay(text: string, ref: LocalDate, noYear: NoYear = 'nearest'): LocalDate | null {
   const s = clean(text).replace(/,/g, ' ').replace(/\s+/g, ' ');
   if (!s) return null;
   const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
@@ -100,7 +110,8 @@ export function readTodoistDay(text: string, ref: LocalDate): LocalDate | null {
   if (parts) {
     const m = monthIndex(parts.month);
     if (m < 0) return null;
-    return parts.year ? makeDate(Number(parts.year), m + 1, Number(parts.day)) : nearest(m + 1, Number(parts.day), ref);
+    if (parts.year) return makeDate(Number(parts.year), m + 1, Number(parts.day));
+    return noYear === 'next' ? nextOccurrence(m + 1, Number(parts.day), ref) : nearest(m + 1, Number(parts.day), ref);
   }
   return parseTypedDate(s, ref);
 }
@@ -189,20 +200,20 @@ function withFirstDay<R extends Omit<RepeatColumns, 'repeat_first' | 'repeat_end
 }
 
 /** A repeat, or null when the text isn't one Import understands. */
-function readRepeat(s: string, ref: LocalDate): RepeatColumns | null {
+function readRepeat(s: string, ref: LocalDate, noYear: NoYear): RepeatColumns | null {
   let rest = s;
   let ends = '';
   let first = '';
   const until = /\s(?:ending|until|end)\s(.+)$/.exec(rest);
   if (until) {
-    const d = readTodoistDay(until[1], ref);
+    const d = readTodoistDay(until[1], ref, noYear);
     if (!d) return null;
     ends = d;
     rest = rest.slice(0, until.index);
   }
   const starting = /\s(?:starting|from|starts)\s(.+)$/.exec(rest);
   if (starting) {
-    const d = readTodoistDay(starting[1], ref);
+    const d = readTodoistDay(starting[1], ref, noYear);
     if (!d) return null;
     // A start already past means the next date from today, as in the app.
     first = d > ref ? d : '';
@@ -227,13 +238,13 @@ function readRepeat(s: string, ref: LocalDate): RepeatColumns | null {
 }
 
 /** A DATE cell: a repeat, a date, or null when it can't be read. */
-export function readTodoistDate(text: string, ref: LocalDate): TodoistDate | null {
+export function readTodoistDate(text: string, ref: LocalDate, noYear: NoYear = 'nearest'): TodoistDate | null {
   const s = clean(text);
   if (!s) return null;
   if (/^(every|daily|weekly|monthly|yearly|annually)\b/.test(s)) {
-    const repeat = readRepeat(s, ref);
+    const repeat = readRepeat(s, ref, noYear);
     return repeat ? { repeat } : null;
   }
-  const date = readTodoistDay(s, ref);
+  const date = readTodoistDay(s, ref, noYear);
   return date ? { date } : null;
 }

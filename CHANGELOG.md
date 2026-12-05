@@ -4,6 +4,14 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.25.3"></a>
+
+## 1.25.3 — 2026-12-05
+
+### Fixed
+
+- A repeat typed in a task's title with "starting", "ending" or "until" and a month and day but no year now uses the next such date, as other typed dates do. Before, a date more than about six months ahead was read as the one already past, so "every week starting jun 10" started today, and "every week ending jun 10" ended in the past. Importing from Todoist reads its dates as before.
+
 <a id="v1.25.2"></a>
 
 ## 1.25.2 — 2026-12-05

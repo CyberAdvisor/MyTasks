@@ -44,7 +44,7 @@ function makeDate(y: number, m: number, d: number): LocalDate | null {
 const fullYear = (y: string) => (y.length === 2 ? 2000 + Number(y) : Number(y));
 
 /** Month and day with no year: this year, or next year if already past. */
-function nextOccurrence(m: number, d: number, ref: LocalDate): LocalDate | null {
+export function nextOccurrence(m: number, d: number, ref: LocalDate): LocalDate | null {
   const y = Number(ref.slice(0, 4));
   const date = makeDate(y, m, d);
   return date !== null && date >= ref ? date : makeDate(y + 1, m, d);

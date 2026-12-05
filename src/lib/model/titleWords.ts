@@ -192,9 +192,12 @@ function titleProject(
   return null;
 }
 
-/** The repeat a phrase starting "every" describes, as a rule and its first date. */
+/**
+ * The repeat a phrase starting "every" describes, as a rule and its first date.
+ * A "starting" or "ending" date with no year is the next one, as typed dates are.
+ */
 function titleRepeat(text: string, ref: LocalDate): { rule: RepeatRule; first: LocalDate | null } | null {
-  const read = readTodoistDate(text, ref);
+  const read = readTodoistDate(text, ref, 'next');
   if (!read || !('repeat' in read)) return null;
   const c = read.repeat;
   const fixed = c.repeat === 'regularly';
