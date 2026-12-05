@@ -23,7 +23,7 @@ import type {
 } from '../model/types';
 
 /** The current schema version; synced lists record it (FR-19.4). */
-export const SCHEMA_VERSION = 18;
+export const SCHEMA_VERSION = 19;
 
 export class MyTasksDB extends Dexie {
   areas!: Table<Area, string>;
@@ -126,6 +126,8 @@ export class MyTasksDB extends Dexie {
     });
     // Version 18: the synced setting showCompletedInToday, Today's starting Hide / Show (FR-16.9); no record changes.
     this.version(18).stores({});
+    // Version 19: the synced setting restoredAt, the last restore's time (FR-12.8); no record changes.
+    this.version(19).stores({});
   }
 }
 

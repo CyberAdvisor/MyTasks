@@ -411,6 +411,41 @@ describe('restore (FR-12.8)', () => {
     expect(await titles()).toEqual(['new on B, not synced', 'one', 'two']);
   });
 
+  it('brings back what another device had deleted, while a deletion still wins over a later edit (FR-12.8, FR-12.3)', async () => {
+    // A: two tasks and a backup of them; then a third task, synced; B joins.
+    const configA = await connected('one', 'two');
+    const backup = readBackup(await buildBackup());
+    await repo.createTodo({ title: 'three' });
+    await syncOnce(configA);
+    let stateA = await readLocal();
+    await newDevice();
+    const configB = await joinList('good', configA.gistId, PASS, ACK);
+    let stateB = await readLocal();
+    // A deletes two for good; B syncs that deletion, but not what follows.
+    await loadDevice(stateA, configA);
+    await repo.deleteTodoForever(await idOf('two'));
+    await syncOnce(configA);
+    stateA = await readLocal();
+    await loadDevice(stateB, configB);
+    const markB = await syncOnce(configB);
+    stateB = await readLocal();
+    // A deletes three for good, then restores the backup: one and two, not three.
+    await loadDevice(stateA, configA);
+    await repo.deleteTodoForever(await idOf('three'));
+    await syncOnce(configA);
+    sync.connected(configA);
+    expect(await sync.restore(backup.list)).toBe('synced');
+    expect(await titles()).toEqual(['one', 'two']);
+
+    // B still holds two's deletion and hasn't synced three's. It edits three, then syncs:
+    // the restore wins over B's older deletion of two; three's deletion wins over B's later edit.
+    await loadDevice(stateB, configB);
+    await repo.updateTodoText(await idOf('three'), { title: 'three, edited on B' });
+    await syncOnce({ ...configB, lastSync: markB });
+    expect(await titles()).toEqual(['one', 'two']);
+    expect(await gistTitles(configA)).toEqual(['one', 'two']);
+  });
+
   it('puts settings back as the backup had them, and the rest to their defaults', async () => {
     const config = await connected('x');
     await repo.setSetting('autoP1', false);

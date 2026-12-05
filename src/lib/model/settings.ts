@@ -36,6 +36,11 @@ export interface AppSettings {
   unscheduledLimit: number | null;
   /** FR-19.14: this gist's name and colour; a null name shows as Default (`gistName`). */
   gistLabel: GistLabel;
+  /**
+   * FR-12.8: when this gist was last restored from a backup, or null. A record
+   * the restore brought back wins over a deletion made before it (sync/payload.ts).
+   */
+  restoredAt: string | null;
 }
 
 /** A gist's colours (FR-19.14), in the order the colour picker shows them. */
@@ -90,6 +95,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showCalendarEvents: true,
   unscheduledLimit: 3,
   gistLabel: { name: null, colour: 'grey' },
+  restoredAt: null,
 };
 
 const GROUPINGS: TodayGrouping[] = ['none', 'project', 'priority', 'context'];
@@ -125,6 +131,7 @@ export function readSettings(rows: SettingEntry[]): AppSettings {
       ? (stored.get('unscheduledLimit') as number | null)
       : DEFAULT_SETTINGS.unscheduledLimit,
     gistLabel: cleanGistLabel(stored.get('gistLabel')),
+    restoredAt: typeof stored.get('restoredAt') === 'string' ? (stored.get('restoredAt') as string) : null,
   };
 }
 

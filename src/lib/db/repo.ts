@@ -161,31 +161,51 @@ async function applyAutoRules(id: ID): Promise<void> {
 }
 
 /**
- * An open task whose project has been deleted goes to the Trash, out of the
- * project, so Put Back sends it to the Inbox (FR-12.3). It happens when a
- * device that hadn't synced a project's deletion changed one of its tasks
- * afterwards: the later change wins the merge, so the task comes back while
- * the project stays deleted. A repeating task in the Trash makes no copies.
+ * Tidy up records left pointing at a deleted one. It happens when a device
+ * that hadn't synced a deletion added or moved something into the deleted
+ * record afterwards. Each is put where the deleting action would have put it:
+ * - an open task whose project is gone goes to the Trash, out of the project,
+ *   so Put Back sends it to the Inbox (FR-12.3); a repeating task in the Trash
+ *   makes no copies;
+ * - a task whose heading is gone stays in its project without it, as Delete
+ *   Heading does;
+ * - a task or project whose area is gone moves out of the area, as Delete Area
+ *   does when it keeps its contents (FR-2.5);
+ * - a heading whose project is gone, and a checklist item whose task is gone,
+ *   are deleted.
  */
-async function trashOrphans(at: string): Promise<void> {
-  const projects = new Map((await db.projects.toArray()).map((p) => [p.id, p]));
-  const gone = (id: ID | null) => id !== null && (!projects.has(id) || !!projects.get(id)!.deletedAt);
-  const orphans = (await db.todos.toArray()).filter(
-    (t) => !t.deletedAt && !t.trashedAt && t.status === 'open' && gone(t.projectId),
-  );
-  if (!orphans.length) return;
-  await db.todos.bulkUpdate(
-    orphans.map((t) => ({
-      key: t.id,
-      changes: {
-        trashedAt: at,
-        projectId: null,
-        headingId: null,
-        start: normalizeStart({ start: t.start, startDate: t.startDate, areaId: t.areaId, projectId: null }),
-        modifiedAt: at,
-      },
-    })),
-  );
+async function tidyOrphans(at: string): Promise<void> {
+  const live = async (entity: 'projects' | 'areas' | 'headings' | 'todos') =>
+    new Set((await db.table(entity).toArray()).filter((r: BaseRecord) => !r.deletedAt).map((r: BaseRecord) => r.id));
+  const [projects, areas, headings, todos] = await Promise.all([live('projects'), live('areas'), live('headings'), live('todos')]);
+  const gone = (ids: Set<ID>, id: ID | null) => id !== null && !ids.has(id);
+
+  const taskChanges = (await db.todos.toArray())
+    .filter((t) => !t.deletedAt)
+    .flatMap((t) => {
+      if (!t.trashedAt && t.status === 'open' && gone(projects, t.projectId)) {
+        const start = normalizeStart({ start: t.start, startDate: t.startDate, areaId: t.areaId, projectId: null });
+        return [{ key: t.id, changes: { trashedAt: at, projectId: null, headingId: null, start, modifiedAt: at } }];
+      }
+      const changes: Partial<Todo> = {};
+      if (gone(headings, t.headingId)) changes.headingId = null;
+      if (gone(areas, t.areaId)) {
+        changes.areaId = null;
+        changes.start = normalizeStart({ start: t.start, startDate: t.startDate, areaId: null, projectId: t.projectId });
+      }
+      return Object.keys(changes).length ? [{ key: t.id, changes: { ...changes, modifiedAt: at } }] : [];
+    });
+  if (taskChanges.length) await db.todos.bulkUpdate(taskChanges);
+
+  const projectChanges = (await db.projects.toArray())
+    .filter((p) => !p.deletedAt && gone(areas, p.areaId))
+    .map((p) => ({ key: p.id, changes: { areaId: null, modifiedAt: at } }));
+  if (projectChanges.length) await db.projects.bulkUpdate(projectChanges);
+
+  const orphanHeadings = (await db.headings.toArray()).filter((h) => !h.deletedAt && gone(projects, h.projectId));
+  await bury('headings', orphanHeadings.map((h) => h.id), at);
+  const orphanItems = (await db.checklistItems.toArray()).filter((c) => !c.deletedAt && gone(todos, c.todoId));
+  await bury('checklistItems', orphanItems.map((c) => c.id), at);
 }
 
 /**
@@ -235,7 +255,7 @@ export function sweepRules(): Promise<void> {
     const settings = await loadSettings();
     const ref = today();
     const at = nowIso();
-    await trashOrphans(at);
+    await tidyOrphans(at);
     await makeDueCopies(ref);
     const todos = (await db.todos.toArray()).filter((t) => t.deletedAt === null);
     const projects = (await db.projects.toArray()).filter((p) => p.deletedAt === null);

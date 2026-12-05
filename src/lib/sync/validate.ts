@@ -219,6 +219,7 @@ const SETTING_VALUES: Record<string, Rule> = {
       name: orNull((n) => typeof n === 'string' && isGistName(n)),
       colour: oneOf(...GIST_COLOURS),
     }),
+  restoredAt: orNull(timestamp),
 };
 
 /** The settings the checks accept: exactly the ones that sync (SYNCED_SETTINGS in payload.ts). */

@@ -49,6 +49,7 @@ export const SYNCED_SETTINGS: SettingKey[] = [
   'showCalendarEvents',
   'unscheduledLimit',
   'gistLabel',
+  'restoredAt',
 ];
 
 /** The decrypted contents of the gist; also the body of a backup file (backup.ts). */
@@ -123,24 +124,49 @@ function same(a: unknown, b: unknown): boolean {
 }
 
 /**
- * Merge records keyed by `keyOf`, the later `modifiedAt` winning. On a tie
- * with different content the remote copy wins, so every device settles on
- * the same version. With `combine` (tasks and projects, FR-19.10), the
- * winner then takes each part the other copy changed later; a record so
- * combined is written on this device and pushed.
+ * Whether a deletion decides between `r` and `l`: true when `r` wins, false
+ * when `l` wins, undefined when neither or both are deleted. Empty Trash and
+ * Delete Immediately are final (FR-12.3), so a deletion wins over any change,
+ * even a later one, except a record a restore brought back (FR-12.8): one
+ * changed at or after `restoredAt` wins over a deletion from before it.
  */
-function mergeRows<T extends { modifiedAt?: string }>(
+function byDeletion<T extends { modifiedAt?: string; deletedAt?: string | null }>(
+  r: T,
+  l: T,
+  restoredAt: string | null,
+): boolean | undefined {
+  if (!!r.deletedAt === !!l.deletedAt) return undefined;
+  const [gone, kept] = r.deletedAt ? [r, l] : [l, r];
+  const restored = !!restoredAt && !later(restoredAt, kept.modifiedAt) && later(restoredAt, gone.modifiedAt);
+  return (gone === r) !== restored;
+}
+
+/**
+ * Merge records keyed by `keyOf`. A deletion wins over a change (`byDeletion`);
+ * otherwise the later `modifiedAt` wins. On a tie with different content the
+ * remote copy wins, so every device settles on the same version. With
+ * `combine` (tasks and projects, FR-19.10), the winner then takes each part
+ * the other copy changed later; a record so combined is written on this
+ * device and pushed. A local copy that won only by the deletion rule is
+ * pushed too, so the gist gets the deletion (or the restored record).
+ */
+function mergeRows<T extends { modifiedAt?: string; deletedAt?: string | null }>(
   local: T[],
   remote: T[],
   keyOf: (r: T) => string,
   combine?: (winner: T, other: T) => T,
+  restoredAt: string | null = null,
 ): { merged: T[]; fromRemote: T[]; localNewer: boolean } {
   const byKey = new Map(local.map((r) => [keyOf(r), r]));
   const fromRemote: T[] = [];
   let combined = false;
+  let keptByDeletion = false;
   for (const r of remote) {
     const l = byKey.get(keyOf(r));
-    const remoteWins = !l || later(r.modifiedAt, l.modifiedAt) || (r.modifiedAt === l.modifiedAt && !same(r, l));
+    const decided = l ? byDeletion(r, l, restoredAt) : undefined;
+    if (decided === false && !later(l!.modifiedAt, r.modifiedAt)) keptByDeletion = true;
+    const remoteWins =
+      !l || (decided ?? (later(r.modifiedAt, l.modifiedAt) || (r.modifiedAt === l.modifiedAt && !same(r, l))));
     const winner = remoteWins ? r : l;
     const m = l && combine ? combine(winner, remoteWins ? l : r) : winner;
     if (m === l) continue;
@@ -151,6 +177,7 @@ function mergeRows<T extends { modifiedAt?: string }>(
   const remoteByKey = new Map(remote.map((r) => [keyOf(r), r]));
   const localNewer =
     combined ||
+    keptByDeletion ||
     local.some((l) => {
       const r = remoteByKey.get(keyOf(l));
       return !r || (later(l.modifiedAt, r.modifiedAt) && byKey.get(keyOf(l)) === l);
@@ -185,17 +212,18 @@ interface SideResult<T> {
  * sides. Rows to write here are the gist's newer ones and this device's own
  * corrected winners, each recorded in `seen` with the time this device had.
  */
-function mergeSide<T extends { modifiedAt?: string }>(
+function mergeSide<T extends { modifiedAt?: string; deletedAt?: string | null }>(
   localRows: T[],
   remoteRows: T[],
   keyOf: (r: T) => string,
   now: string,
   seen: Map<object, string | undefined>,
   combine?: (winner: T, other: T) => T,
+  restoredAt: string | null = null,
 ): SideResult<T> {
   const local = notAfter(localRows, now);
   const remote = notAfter(remoteRows, now);
-  const m = mergeRows(local.rows, remote.rows, keyOf, combine);
+  const m = mergeRows(local.rows, remote.rows, keyOf, combine, restoredAt);
   const before = new Map(localRows.map((r) => [keyOf(r), r.modifiedAt]));
   for (const r of m.fromRemote) seen.set(r, before.get(keyOf(r)));
   // This device's corrected copies that won: save the correction here too.
@@ -232,6 +260,17 @@ export function isAway(lastSyncedAt: string | null | undefined, now: string): bo
 }
 
 /**
+ * The time of the latest restore either side knows of (the synced setting
+ * `restoredAt`, FR-12.8), no later than `now`; null when neither has one.
+ */
+function lastRestore(local: SettingEntry[], remote: SettingEntry[], now: string): string | null {
+  const times = [...local, ...remote]
+    .filter((s) => s.key === 'restoredAt' && typeof s.value === 'string')
+    .map((s) => (later(s.value as string, now) ? now : (s.value as string)));
+  return times.reduce<string | null>((a, b) => (a && !later(b, a) ? a : b), null);
+}
+
+/**
  * Merge this device's copy with the gist's. Deleted records on both sides
  * are reduced to tombstones first, and times later than `now`, on either
  * side, count as `now`. Every correction is pushed, so the gist itself is
@@ -241,6 +280,7 @@ export function mergePayloads(local: Payload, remote: Payload, now = nowIso()): 
   const tables = {} as Record<EntityName, BaseRecord[]>;
   const seen = new Map<object, string | undefined>();
   const toApply: RemoteChanges = { tables: {}, settings: [], seen };
+  const restoredAt = lastRestore(local.settings, remote.settings, now);
   let pushNeeded = false;
   for (const t of SYNCED_TABLES) {
     // Old tombstones go from both sides; when the gist had any, it is cleaned by a push.
@@ -248,7 +288,7 @@ export function mergePayloads(local: Payload, remote: Payload, now = nowIso()): 
     const theirs = remote.tables[t].filter((r) => !isOldTombstone(r, now));
     const parts = partsOf(t);
     const combine = parts ? (w: BaseRecord, o: BaseRecord) => mergeParts(parts, w, o, toSeconds(now)) : undefined;
-    const m = mergeSide(mine.map(tombstone), theirs.map(tombstone), (r) => r.id, now, seen, combine);
+    const m = mergeSide(mine.map(tombstone), theirs.map(tombstone), (r) => r.id, now, seen, combine, restoredAt);
     tables[t] = m.merged;
     if (m.toApply.length) toApply.tables[t] = m.toApply;
     pushNeeded ||= m.pushNeeded || remote.tables[t].some(keepsContent) || theirs.length < remote.tables[t].length;
@@ -285,7 +325,9 @@ export function replacement(backup: Payload, known: Partial<Record<EntityName, s
     tables[t] = [...rows, ...gone.map((id) => ({ id, deletedAt: now, modifiedAt: now }) as BaseRecord)];
   }
   const fromBackup = new Map(backup.settings.map((s) => [s.key, s]));
-  const settings = SYNCED_SETTINGS.map((key) => ({ key, value: fromBackup.get(key)?.value ?? DEFAULT_SETTINGS[key], modifiedAt: now }));
+  // The restore's own time is kept as restoredAt, so records it brings back win over older deletions.
+  const value = (key: SettingKey) => (key === 'restoredAt' ? now : (fromBackup.get(key)?.value ?? DEFAULT_SETTINGS[key]));
+  const settings = SYNCED_SETTINGS.map((key) => ({ key, value: value(key), modifiedAt: now }));
   return { app: 'mytasks', schema: backup.schema, tables, settings };
 }
 

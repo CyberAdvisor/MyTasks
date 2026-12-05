@@ -192,6 +192,33 @@ describe('copies', () => {
     expect(await copiesOf(id)).toEqual([]);
   });
 
+  it('tidies up whatever else points at a deleted record, as the deleting action would have', async () => {
+    const gone = async (table: 'areas' | 'headings' | 'projects' | 'todos', id: string) => {
+      const at = new Date().toISOString();
+      await db.table(table).put({ id, deletedAt: at, modifiedAt: at });
+    };
+    const areaId = await repo.createArea('Gone area');
+    const inArea = await repo.createProject({ title: 'Kept project', areaId });
+    const looseTask = await makeTodo({ title: 'In the area', areaId });
+    const headingId = await repo.createHeading(inArea, 'Gone heading');
+    const underHeading = await makeTodo({ title: 'Under the heading', projectId: inArea, headingId });
+    const goneProject = await repo.createProject({ title: 'Gone project' });
+    const orphanHeading = await repo.createHeading(goneProject, 'Left behind');
+    const goneTask = await makeTodo({ title: 'Gone task' });
+    const [item] = await repo.addChecklistItems(goneTask, ['Left behind']);
+    await gone('areas', areaId);
+    await gone('headings', headingId);
+    await gone('projects', goneProject);
+    await gone('todos', goneTask);
+
+    await repo.sweepRules();
+    expect((await db.projects.get(inArea))!.areaId).toBeNull();
+    expect(await db.todos.get(looseTask)).toMatchObject({ areaId: null, trashedAt: null });
+    expect(await db.todos.get(underHeading)).toMatchObject({ projectId: inArea, headingId: null, trashedAt: null });
+    expect((await db.headings.get(orphanHeading))!.deletedAt).not.toBeNull();
+    expect((await db.checklistItems.get(item))!.deletedAt).not.toBeNull();
+  });
+
   it('makes the task a template, with today’s copy in Today and the template on next week', async () => {
     const id = await weeklyToday();
     const [copy] = await copiesOf(id);
