@@ -4,6 +4,14 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.25.1"></a>
+
+## 1.25.1 — 2026-12-05
+
+### Fixed
+
+- A repeating task's reminder time didn't reach a copy already made. Setting the time after the repeat, in the task's card or by typing a title such as "Stretch every day at 9am", left today's copy without it, and changing the time later left open copies on the old one. Every open copy now takes the time on its own day, as soon as it's set or changed. A completed copy keeps its own.
+
 <a id="v1.25.0"></a>
 
 ## 1.25.0 — 2026-12-05
