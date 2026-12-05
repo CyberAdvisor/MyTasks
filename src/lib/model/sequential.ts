@@ -18,9 +18,13 @@ interface SequentialRule {
   contextId: ID | null;
 }
 
-/** The rule for a project, or null when it carries no listed tag. */
+/**
+ * The rule for a project, or null when it carries no listed tag. A deleted
+ * project's tombstone has no tags, so it has no rule.
+ */
 export function sequentialRule(project: Pick<Project, 'tagIds'>, rows: SequentialTag[]): SequentialRule | null {
-  const listed = rows.filter((r) => project.tagIds.includes(r.tagId));
+  const tagIds = project.tagIds ?? [];
+  const listed = rows.filter((r) => tagIds.includes(r.tagId));
   if (!listed.length) return null;
   const set = listed.map((r) => r.priority).filter((p): p is Priority => p !== null);
   return { priority: set.length ? (Math.min(...set) as Priority) : null, contextId: listed[0].contextId };
