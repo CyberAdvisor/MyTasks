@@ -171,6 +171,27 @@ describe('copies', () => {
     return id;
   }
 
+  it('a repeating task whose project was deleted goes to the Trash, and the sweep still runs', async () => {
+    // As after an Empty Trash on one device and a later change to the task on another,
+    // with a tag listed under Sequential Projects (FR-17.1), so the rules read a project's tags.
+    const tagId = await repo.createTag('Sequential');
+    await repo.setSetting('sequentialTags', [{ tagId, priority: null, contextId: null }]);
+    const projectId = await repo.createProject({ title: 'Gone' });
+    const id = await makeTodo({ title: 'Weekly review', projectId });
+    await repo.setRepeat(id, rule({ unit: 'week', weekdays: [weekday(today())] }), addDays(today(), 7));
+    const at = new Date().toISOString();
+    await db.projects.put({ id: projectId, deletedAt: at, modifiedAt: at } as never);
+    await db.todos.update(id, { startDate: today() }); // its copy has come due
+    const other = await repo.createTodo({ title: 'Fill up tires', startDate: addDays(today(), 1) });
+    await db.todos.update(other, { startDate: today() }); // as if a day had passed
+
+    await repo.sweepRules();
+    expect((await db.todos.get(other))!.priority).toBe(2); // the sweep ran to the end
+    expect(await db.todos.get(id)).toMatchObject({ projectId: null, headingId: null });
+    expect((await db.todos.get(id))!.trashedAt).not.toBeNull();
+    expect(await copiesOf(id)).toEqual([]);
+  });
+
   it('makes the task a template, with today’s copy in Today and the template on next week', async () => {
     const id = await weeklyToday();
     const [copy] = await copiesOf(id);

@@ -4,6 +4,14 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.24.2"></a>
+
+## 1.24.2 — 2026-12-05
+
+### Fixed
+
+- The daily check (at launch, on coming back to the app and at midnight) stopped with an error when a repeating task's project had been deleted and the task had come back because another device changed it before syncing the deletion. Nothing in the check ran: no P2 for tasks new in Today, no automatic P1, no move of completed items. It now runs, and an open task whose project was deleted goes to the Trash, out of the project, so Put Back sends it to the Inbox.
+
 <a id="v1.24.1"></a>
 
 ## 1.24.1 — 2026-12-05

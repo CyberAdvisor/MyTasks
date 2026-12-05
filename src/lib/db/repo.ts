@@ -142,16 +142,50 @@ function autoChanges(t: Todo, ref: LocalDate, settings: AppSettings, project?: P
   return when || priority || 'prioritySource' in none ? { ...none, ...when, ...priority } : null;
 }
 
+/** A project that hasn't been deleted, or undefined: a deleted one is only a tombstone. A read helper. */
+async function liveProject(id: ID | null): Promise<Project | undefined> {
+  const p = id ? await db.projects.get(id) : undefined;
+  return p && !p.deletedAt ? p : undefined;
+}
+
 /** Apply the automatic rules to one to-do after a change. */
 async function applyAutoRules(id: ID): Promise<void> {
   const t = await db.todos.get(id);
   // A repeating task's template is never in Today and takes no automatic priority; its copies do.
   if (!t || t.repeat) return;
-  const project = t.projectId ? await db.projects.get(t.projectId) : undefined;
+  const project = await liveProject(t.projectId);
   // Nor do the tasks of a repeating project's template (FR-4.6).
   if (project?.repeat) return;
   const changes = autoChanges(t, today(), await loadSettings(), project);
   if (changes) await patch<Todo>('todos', id, changes);
+}
+
+/**
+ * An open task whose project has been deleted goes to the Trash, out of the
+ * project, so Put Back sends it to the Inbox (FR-12.3). It happens when a
+ * device that hadn't synced a project's deletion changed one of its tasks
+ * afterwards: the later change wins the merge, so the task comes back while
+ * the project stays deleted. A repeating task in the Trash makes no copies.
+ */
+async function trashOrphans(at: string): Promise<void> {
+  const projects = new Map((await db.projects.toArray()).map((p) => [p.id, p]));
+  const gone = (id: ID | null) => id !== null && (!projects.has(id) || !!projects.get(id)!.deletedAt);
+  const orphans = (await db.todos.toArray()).filter(
+    (t) => !t.deletedAt && !t.trashedAt && t.status === 'open' && gone(t.projectId),
+  );
+  if (!orphans.length) return;
+  await db.todos.bulkUpdate(
+    orphans.map((t) => ({
+      key: t.id,
+      changes: {
+        trashedAt: at,
+        projectId: null,
+        headingId: null,
+        start: normalizeStart({ start: t.start, startDate: t.startDate, areaId: t.areaId, projectId: null }),
+        modifiedAt: at,
+      },
+    })),
+  );
 }
 
 /**
@@ -160,7 +194,7 @@ async function applyAutoRules(id: ID): Promise<void> {
  * caused it, so unchecking that task can take it back (FR-17.5).
  */
 async function release(projectId: ID, releasedBy: ID | null): Promise<void> {
-  const project = await db.projects.get(projectId);
+  const project = await liveProject(projectId);
   if (!project || project.repeat) return;
   const settings = await loadSettings();
   const rule = sequentialRule(project, settings.sequentialTags);
@@ -201,6 +235,7 @@ export function sweepRules(): Promise<void> {
     const settings = await loadSettings();
     const ref = today();
     const at = nowIso();
+    await trashOrphans(at);
     await makeDueCopies(ref);
     const todos = (await db.todos.toArray()).filter((t) => t.deletedAt === null);
     const projects = (await db.projects.toArray()).filter((p) => p.deletedAt === null);
