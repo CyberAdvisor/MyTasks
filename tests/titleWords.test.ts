@@ -94,6 +94,9 @@ describe('readTitle', () => {
     // An interval with no day falls on its first date's day: today, or the day it starts.
     expect(readTitle('Review every 3 weeks', ctx()).fields.repeat).toMatchObject({ rule: { interval: 3, weekdays: [5] }, first: '2026-11-27' });
     expect(readTitle('Review every 2 weeks starting dec 7', ctx()).fields.repeat).toMatchObject({ rule: { weekdays: [1] }, first: '2026-12-07' });
+    // A start or end with no year is the next such date, even over six months ahead.
+    expect(readTitle('Review every week starting jun 10', ctx()).fields.repeat).toMatchObject({ rule: { weekdays: [4] }, first: '2027-06-10' });
+    expect(readTitle('Review every week ending jun 10', ctx()).fields.repeat?.rule.endDate).toBe('2027-06-10');
   });
 
   it('reads everything in one title', () => {
