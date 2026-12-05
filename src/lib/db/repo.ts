@@ -320,6 +320,8 @@ export function setPriority(id: ID, priority: Priority | null): Promise<void> {
     // None chosen for a task outside Today is no choice: it holds only in Today (FR-14.15).
     const source = priority === null && t && !inToday(t, today()) ? null : 'user';
     await patch<Todo>('todos', id, { priority, prioritySource: source, priorityBeforeAuto: null });
+    // None chosen in Today becomes P2 at once while Default P2 is on (FR-14.15).
+    if (priority === null) await applyAutoRules(id);
   });
 }
 

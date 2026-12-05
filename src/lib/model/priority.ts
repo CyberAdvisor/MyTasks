@@ -20,8 +20,9 @@ type PriorityFields = Pick<Todo, 'priority' | 'prioritySource' | 'priorityBefore
 
 /**
  * A priority of None the user chose (FR-14.2). It holds only while the task
- * is in Today: once the task is elsewhere, or enters Today again, it counts
- * as no choice and the automatic rules may give it one (FR-14.15).
+ * is in Today, and only while Default P2 is off: once the task is elsewhere,
+ * or enters Today again, it counts as no choice and the automatic rules may
+ * give it one (FR-14.15).
  */
 export function choseNone(todo: Pick<Todo, 'priority' | 'prioritySource'>): boolean {
   return todo.prioritySource === 'user' && todo.priority === null;
@@ -51,10 +52,15 @@ export function priorityRules(
   settings: AppSettings,
   projectPriority: Priority | null = null,
 ): PriorityFields | null {
-  if (!isOpen(todo) || todo.prioritySource === 'user') return null;
+  if (!isOpen(todo)) return null;
+  // While Default P2 is on, a None chosen for a task in Today isn't kept: it
+  // counts as no choice, so the task gets P2 (FR-14.15). Any other priority
+  // the user chose is never changed (FR-14.2).
+  const noneGivesP2 = choseNone(todo) && settings.defaultP2 && enteredToday(todo, ref);
+  if (todo.prioritySource === 'user' && !noneGivesP2) return null;
 
   let priority = todo.priority;
-  let source = todo.prioritySource;
+  let source = noneGivesP2 ? null : todo.prioritySource;
   let before = todo.priorityBeforeAuto;
 
   // FR-14.10: a to-do entering Today with no priority gets P2, or its

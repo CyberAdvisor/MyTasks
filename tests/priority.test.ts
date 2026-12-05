@@ -50,9 +50,11 @@ describe('automatic priority rules', () => {
     expect(priorityRules(wasNone, REF, ON)).toEqual({ priority: null, prioritySource: null, priorityBeforeAuto: null });
   });
 
-  it('never changes a user priority, including a chosen "None"', () => {
+  it('never changes a priority the user chose; a chosen "None" in Today only while Default P2 is off', () => {
     expect(priorityRules(todo({ deadline: REF, priority: 4, prioritySource: 'user' }), REF, ON)).toBeNull();
-    expect(priorityRules(todo({ startDate: REF, priority: null, prioritySource: 'user' }), REF, ON)).toBeNull();
+    const none = todo({ startDate: REF, priority: null, prioritySource: 'user' });
+    expect(priorityRules(none, REF, { ...ON, defaultP2: false })).toBeNull();
+    expect(priorityRules(none, REF, ON)).toEqual({ priority: 2, prioritySource: 'auto', priorityBeforeAuto: null });
   });
 
   it('freezes closed tasks and leaves priorities when a rule is off', () => {
@@ -115,12 +117,30 @@ describe('priority operations', () => {
     expect((await row(id)).priority).toBe(2);
   });
 
-  it('a None chosen in Today holds there; elsewhere, or entering Today again, it is no choice (FR-14.15)', async () => {
+  it('a None chosen in Today becomes P2 while Default P2 is on; other choices stay (FR-14.15)', async () => {
+    const none = await repo.createTodo({ title: 'None', startDate: today() });
+    await repo.setPriority(none, null);
+    expect(await row(none)).toMatchObject({ priority: 2, prioritySource: 'auto' });
+    // One left from before this rule: the sweep gives it P2 too.
+    const old = await repo.createTodo({ title: 'Old', startDate: today() });
+    await db.todos.update(old, { priority: null, prioritySource: 'user' });
+    await repo.sweepRules();
+    expect(await row(old)).toMatchObject({ priority: 2, prioritySource: 'auto' });
+    // A priority other than None is kept.
+    const p4 = await repo.createTodo({ title: 'P4', startDate: today() });
+    await repo.setPriority(p4, 4);
+    await repo.sweepRules();
+    expect(await row(p4)).toMatchObject({ priority: 4, prioritySource: 'user' });
+  });
+
+  it('a None chosen in Today holds there while Default P2 is off; elsewhere, or entering Today again, it is no choice (FR-14.15)', async () => {
+    await repo.setSetting('defaultP2', false);
     // Chosen in Today: kept through the sweep, no P2.
     const inToday = await repo.createTodo({ title: 'In Today', startDate: today() });
     await repo.setPriority(inToday, null);
     await repo.sweepRules();
     expect(await row(inToday)).toMatchObject({ priority: null, prioritySource: 'user' });
+    await repo.setSetting('defaultP2', true);
     // A new start date enters Today afresh: P2.
     await repo.setWhen(inToday, { kind: 'today' });
     expect((await row(inToday)).priority).toBe(2);

@@ -4,6 +4,14 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.24.1"></a>
+
+## 1.24.1 — 2026-12-05
+
+### Changed
+
+- While **Set P2 by default for tasks added to Today** is on (Settings › Lists and priorities), a task in Today always has a priority: choosing None for it gives it P2 straight away, and a task already in Today with None gets P2 at the next check. A priority you choose, P1 to P5, is never changed. With the switch off, None keeps a task in Today without a priority, as before.
+
 <a id="v1.24.0"></a>
 
 ## 1.24.0 — 2026-12-05
