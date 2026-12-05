@@ -9,6 +9,8 @@ import { install } from './lib/pwa/install.svelte';
 import { update } from './lib/pwa/update.svelte';
 import { failureKind } from './lib/db/failures';
 import { ui } from './lib/state/ui.svelte';
+import { problems } from './lib/state/problems.svelte';
+import { isHarmless, isNetworkError } from './lib/model/problems';
 import { rowLimit } from './lib/state/rowLimit.svelte';
 import { blockZoom } from './lib/pwa/noZoom';
 import { adoptOldTheme } from './lib/state/theme';
@@ -34,9 +36,16 @@ if (isFramed()) {
   // Saves are started without waiting (`void repo.x()`), so a failure from any
   // command lands here: an add refused at the task limit (NFR-7), storage full,
   // or another database failure (review C1). Say why, once; log the rest as before.
+  // Anything else unexpected is logged on this device and shown in the
+  // sidebar (FR-25.2), except a request that didn't get through, which the
+  // sync line already covers.
   window.addEventListener('unhandledrejection', (e) => {
     const kind = failureKind(e.reason);
-    if (kind === 'other') return;
+    if (kind === 'other') {
+      if (!isNetworkError(e.reason)) problems.record('error', e.reason);
+      e.preventDefault();
+      return;
+    }
     if (kind === 'limit') {
       e.preventDefault();
       ui.limitRefused = { count: e.reason.count, adding: e.reason.adding };
@@ -45,6 +54,12 @@ if (isFramed()) {
     console.error('Save failed', e.reason);
     e.preventDefault();
     ui.saveFailed ??= kind; // one message at a time; a second failure doesn't stack another
+  });
+
+  // An error thrown and not caught anywhere (FR-25.2).
+  window.addEventListener('error', (e) => {
+    if (isHarmless(e.message ?? '') || isNetworkError(e.error)) return;
+    problems.record('error', e.error ?? e.message);
   });
 
   // Print every row of a long list, not just those drawn so far (NFR-7).

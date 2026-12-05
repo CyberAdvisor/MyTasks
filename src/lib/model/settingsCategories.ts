@@ -10,7 +10,7 @@ export const SETTINGS_CATEGORIES = [
   { id: 'lists', name: 'Lists and priorities', summary: 'Completed, Unscheduled, priorities' },
   { id: 'tags', name: 'Tags and contexts', summary: 'Tags, Contexts' },
   { id: 'calendar', name: 'Calendar and reminders', summary: 'Events from the Mac helper' },
-  { id: 'about', name: 'About My Tasks', summary: 'Website, Guide, the book' },
+  { id: 'about', name: 'About My Tasks', summary: 'Website, Guide, problems on this device' },
 ] as const;
 
 export type SettingsCategory = (typeof SETTINGS_CATEGORIES)[number]['id'];

@@ -344,7 +344,7 @@
         {
           "slug": "troubleshooting",
           "title": "Troubleshooting",
-          "summary": "What each message means, and what to do: sync errors, an expired token, a changed passphrase.",
+          "summary": "What each message means, and what to do: sync errors, an expired token, a changed passphrase, a failed check.",
           "replaces": {
             "troubleshooting": ""
           },

@@ -27,6 +27,7 @@ import { liveQuery } from 'dexie';
 import { derived, readable, type Readable } from 'svelte/store';
 import { db } from '../db/database';
 import { sweepCompleted, sweepRules } from '../db/repo';
+import { runJob } from './problems.svelte';
 import { clearChangeLog } from '../db/history';
 import { dropOldTombstones } from '../sync/local';
 import { msUntilMidnight, today } from '../model/dates';
@@ -117,8 +118,9 @@ export const settings: Readable<AppSettings> = readable<AppSettings>(DEFAULT_SET
  */
 export async function returnCheck(): Promise<void> {
   await sync.settled();
-  await sweepRules().catch((e) => console.error('Rules sweep failed', e));
-  await sweepCompleted().catch((e) => console.error('Completed sweep failed', e));
+  // A failure is logged and shown in the sidebar until the job next succeeds (FR-25.2).
+  await runJob('rules', sweepRules);
+  await runJob('completed', sweepCompleted);
 }
 
 /** Today's local date, updated at midnight and on coming back to the app (FR-3.5). */

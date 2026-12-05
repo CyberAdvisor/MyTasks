@@ -8,6 +8,8 @@
   file (as the last sync left it), whichever comes first, a line above says
   how near the gist's limits it is (NFR-7), with a link to the Guide's
   section on making room.
+  Above them all, the latest problem on this device (FR-25.2), such as "The
+  daily check failed", in red; clicking it opens its details.
   Clicking the bottom line (its icon and text) syncs now, as Settings › Sync
   Now does (Michael, 2026-11-18); not while a sync is running.
 -->
@@ -21,6 +23,8 @@
   import { roomFix, roomWarning } from '../lib/model/limits';
   import { notesChars } from '../lib/notes/sync';
   import { siteUrl } from '../lib/website';
+  import { problems } from '../lib/state/problems.svelte';
+  import { problemTitle } from '../lib/model/problems';
 
   /** Shown at the right of the bottom line. */
   let { children }: { children?: Snippet } = $props();
@@ -47,6 +51,12 @@
 </script>
 
 <div class="sync" role="status">
+  {#if problems.shown}
+    <button type="button" class="message problem" onclick={() => (problems.open = true)}>
+      <Icon name="alert" size={13} color="var(--danger)" />
+      <span>{problemTitle(problems.shown.where)} <span class="fix">Details</span></span>
+    </button>
+  {/if}
   {#if room}
     <a
       href={notesFix ? hrefFor({ kind: 'settings', section: 'notes' }) : siteUrl('guideTaskLimit')}
@@ -98,6 +108,16 @@
     line-height: 1.4;
     color: inherit;
     text-decoration: none;
+  }
+  /* The problem line is a button that reads as the other lines. */
+  .problem {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    color: var(--danger);
   }
   /* Line the icon up with the first line of text. */
   .message > :global(svg) {
