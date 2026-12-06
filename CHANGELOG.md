@@ -4,6 +4,16 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.26.2"></a>
+
+## 1.26.2 — 2026-12-06
+
+Only the calendar helper's setup text and the Guide change.
+
+### Changed
+
+- Adding tasks with Siri now assumes you make My Tasks your default Reminders list, so "Remind me to buy milk" is all you say, and "Remind me every Monday…" brings a repeat across. The Guide's [Adding tasks with Siri](https://mytasks.fyi/guide/siri/) says where the setting is, and how to keep a reminder out of My Tasks by naming another list; the helper's setup says the same. The book is updated to match.
+
 <a id="v1.26.1"></a>
 
 ## 1.26.1 — 2026-12-06
