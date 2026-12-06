@@ -789,14 +789,21 @@ def waiting(state: dict) -> dict:
 # Setup.
 
 
-def choose_list(ask=input, js=run_js) -> dict | None:
+def choose_list(ask=input, js=run_js, current: dict | None = None) -> dict | None:
     """
-    Setup's question: which list gets the reminders. A number picks one, Enter
-    uses (or makes) "My Tasks", 0 leaves reminders off (None).
+    Setup's question: which list gets the reminders. A number picks one, 0
+    leaves reminders off (None), and Enter keeps the list the helper already
+    uses (`current`: {list, title}), or on a first setup uses (or makes)
+    "My Tasks Reminders". It only sets the list: what's already in any list
+    is left for the user.
     """
     lists = js({'action': 'lists'})['lists']
+    kept = next((entry for entry in lists if current and entry['id'] == current.get('list')), None)
     same = next((entry for entry in lists if entry['title'] == DEFAULT_LIST), None)
-    enter = f'Enter to use your list "{DEFAULT_LIST}"' if same else f'Enter to make a new list named "{DEFAULT_LIST}"'
+    if kept:
+        enter = f'Enter to keep your list "{kept["title"]}"'
+    else:
+        enter = f'Enter to use your list "{DEFAULT_LIST}"' if same else f'Enter to make a new list named "{DEFAULT_LIST}"'
     print('\nReminders: each task with a reminder can get one in Apple Reminders, in one list for all your gists.')
     print(f'Keep it apart from "{CAPTURE_LIST}", which is only for what you add with Siri.')
     print('Your Reminders lists:')
@@ -807,6 +814,8 @@ def choose_list(ask=input, js=run_js) -> dict | None:
         if answer == '0':
             return None
         if not answer:
+            if kept:
+                return {'list': kept['id'], 'title': kept['title']}
             return {'list': same['id'], 'title': DEFAULT_LIST} if same else {'list': None, 'title': DEFAULT_LIST}
         if answer.isdigit() and 1 <= int(answer) <= len(lists):
             chosen = lists[int(answer) - 1]
@@ -835,9 +844,9 @@ def choose_capture(helper: dict, gists: list, ask=input, js=run_js) -> dict | No
     helper's own list (`helper`: {list, title}) is chosen. `gists`: the set-up
     gists [{id, name}]. Nothing already in Reminders is renamed, moved or
     deleted: a helper list called "My Tasks" is named with what to do, and
-    capture stays off. Makes "My Tasks" when it's missing. Returns {list,
-    title, gist, seen} (seen: the ids already in the list the user chose not
-    to add), or None for off.
+    capture stays off. Makes "My Tasks" when it's missing. Only sets the
+    lists: whatever is in "My Tasks" comes in. Returns {list, title, gist,
+    seen} (seen: always empty; kept for the helper's record), or None for off.
     """
     print(f'\nAdding tasks with Siri: make "{CAPTURE_LIST}" your default Reminders list, say "Remind me to buy milk",')
     print('and the helper adds it to My Tasks\' Inbox,')
@@ -857,14 +866,6 @@ def choose_capture(helper: dict, gists: list, ask=input, js=run_js) -> dict | No
     else:
         list_id = js({'action': 'create-list', 'title': CAPTURE_LIST})['id']
         print(f'Made the list "{CAPTURE_LIST}".')
-    waiting_now = js({'action': 'capture-read', 'list': list_id})['open']
-    seen = []
-    if waiting_now:
-        n = len(waiting_now)
-        answer = ask(f'{n} {"reminder is" if n == 1 else "reminders are"} already in the Reminders list "{CAPTURE_LIST}": '
-                     f'add {"it" if n == 1 else "them"} to your My Tasks Inbox? (y/N): ')
-        if answer.strip().lower() not in ('y', 'yes'):
-            seen = [r['id'] for r in waiting_now]
     gist = gists[0]
     if len(gists) > 1:
         print('Which gist do the tasks you add with Siri go into?')
@@ -875,4 +876,4 @@ def choose_capture(helper: dict, gists: list, ask=input, js=run_js) -> dict | No
             if answer.isdigit() and 1 <= int(answer) <= len(gists):
                 gist = gists[int(answer) - 1]
                 break
-    return {'list': list_id, 'title': CAPTURE_LIST, 'gist': gist['id'], 'seen': seen}
+    return {'list': list_id, 'title': CAPTURE_LIST, 'gist': gist['id'], 'seen': []}

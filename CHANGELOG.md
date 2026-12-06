@@ -4,6 +4,20 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.26.3"></a>
+
+## 1.26.3 — 2026-12-06
+
+Only the calendar helper changes: copy its two files again (or download them, as in the Guide's setup steps) and restart it.
+
+### Fixed
+
+- Running the helper's setup again and pressing Return at the Reminders list question switched an existing helper to a new list, "My Tasks Reminders". Return now keeps the list the helper already uses; only a first setup makes "My Tasks Reminders".
+
+### Changed
+
+- Setup only sets the lists. It no longer asks about reminders already in My Tasks (whatever is in that list comes in), and it leaves reminders in other lists for you to sort out.
+
 <a id="v1.26.2"></a>
 
 ## 1.26.2 — 2026-12-06
