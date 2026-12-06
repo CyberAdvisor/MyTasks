@@ -1179,7 +1179,7 @@ def cmd_setup() -> int:
         raise HelperError(NO_REMINDERS_FILE)
     before_config = load_json(CONFIG_FILE) or {}
     try:
-        choice = reminders.choose_list(ask=ask)
+        choice = reminders.choose_list(ask=ask, current=before_config.get('reminders'))
         if choice:
             choice = reminders.make_list(choice)
         capture = reminders.choose_capture(choice, [{'id': g['id'], 'name': g['name']} for g in opened], ask=ask) if choice else None

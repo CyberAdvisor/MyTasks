@@ -475,6 +475,19 @@ class Setup(unittest.TestCase):
             self.assertIn('a number from the list above, Enter to make a new list named "My Tasks Reminders", or 0 for none', self.prompts[0])
         self.assertEqual(rm.make_list(choice, js=fake), {'list': 'L9', 'title': 'My Tasks Reminders'})  # made only now
 
+    def test_setup_again_keeps_the_list_on_enter(self):
+        fake = FakeReminders()
+        fake.lists['L3'] = 'Reminders'
+        mine = {'list': 'L3', 'title': 'Reminders'}
+        with mock.patch('builtins.print'):
+            self.assertEqual(rm.choose_list(self.ask(''), js=fake, current=mine), mine)  # Enter keeps it
+            self.assertIn('Enter to keep your list "Reminders"', self.prompts[0])
+            self.assertEqual(rm.choose_list(self.ask('1'), js=fake, current=mine), {'list': LIST, 'title': 'My Tasks Reminders'})
+            self.assertEqual(len(self.prompts), 1)  # only the list is asked
+            gone = {'list': 'GONE', 'title': 'Old'}  # a list deleted since: as a first setup
+            self.assertEqual(rm.choose_list(self.ask(''), js=fake, current=gone), {'list': LIST, 'title': 'My Tasks Reminders'})
+        self.assertEqual(fake.ops, [])  # nothing touched in any list
+
     def test_adding_tasks_with_siri(self):
         fake = FakeReminders()
         gists = [{'id': 'g1', 'name': 'Home'}, {'id': 'g2', 'name': 'Work'}]
@@ -482,16 +495,13 @@ class Setup(unittest.TestCase):
         with mock.patch('builtins.print'):
             self.assertIsNone(rm.choose_capture(helper, gists, self.ask(''), js=fake))  # No by default
             self.assertNotIn('L9', fake.lists)
-            got = rm.choose_capture(helper, gists, self.ask('y', '3', '2'), js=fake)  # made, empty: no question about it
+            got = rm.choose_capture(helper, gists, self.ask('y', '3', '2'), js=fake)
         self.assertEqual(fake.lists['L9'], 'My Tasks')
         self.assertEqual(got, {'list': 'L9', 'title': 'My Tasks', 'gist': 'g2', 'seen': []})
-        old = fake.siri('Already there', list_id='L9')
+        fake.siri('Already there', list_id='L9')
         with mock.patch('builtins.print'):
-            got = rm.choose_capture(helper, gists[:1], self.ask('y', ''), js=fake)  # one gist: not asked
-        self.assertIn('1 reminder is already in the Reminders list "My Tasks": add it to your My Tasks Inbox? (y/N): ', self.prompts)
-        self.assertEqual(got, {'list': 'L9', 'title': 'My Tasks', 'gist': 'g1', 'seen': [old]})
-        with mock.patch('builtins.print'):
-            self.assertEqual(rm.choose_capture(helper, gists[:1], self.ask('y', 'y'), js=fake)['seen'], [])
+            got = rm.choose_capture(helper, gists[:1], self.ask('y'), js=fake)  # one gist: not asked; nothing asked about what's there
+        self.assertEqual((got['seen'], len(self.prompts)), ([], 1))
 
     def test_a_helper_list_called_my_tasks_is_named_not_renamed(self):
         fake = FakeReminders()
