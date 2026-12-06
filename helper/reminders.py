@@ -816,7 +816,7 @@ def choose_capture(helper: dict, gists: list, ask=input, js=run_js) -> dict | No
     title, gist, seen} (seen: the ids already in the list the user chose not
     to add), or None for off.
     """
-    print(f'\nAdding tasks with Siri: say "Add buy milk to {CAPTURE_LIST}", and the helper adds it to My Tasks\' Inbox,')
+    print(f'\nAdding tasks with Siri: say "Add buy milk to my {CAPTURE_LIST} list", and the helper adds it to My Tasks\' Inbox,')
     print(f'then deletes the reminder from "{CAPTURE_LIST}". A reminder with a time keeps it, in the helper\'s own list.')
     print(LISTS_GUIDE)
     if ask(f'Add tasks with Siri from the Reminders list "{CAPTURE_LIST}"? (y/N): ').strip().lower() not in ('y', 'yes'):

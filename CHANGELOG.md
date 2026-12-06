@@ -10,7 +10,7 @@ Versions follow [Semantic Versioning](https://semver.org). The first change to t
 
 ### Added
 
-- Adding tasks with Siri. Say "Add buy milk to My Tasks" to Siri on your iPhone, iPad, Apple Watch, Mac or HomePod, and it comes into your Inbox: Siri adds a reminder to the Reminders list My Tasks, and the calendar helper on your Mac brings it in, then deletes the reminder. A date becomes the start date, a time the task's reminder, and a repeat a repeating task; with none of these, "on", "every" and "at" in the title are read. My Tasks says "Added from Reminders", with Undo. Mac only, and minutes, not seconds. See [Adding tasks with Siri](https://mytasks.fyi/guide/siri/).
+- Adding tasks with Siri. Say "Add buy milk to my My Tasks list" to Siri on your iPhone, iPad, Apple Watch, Mac or HomePod, and it comes into your Inbox: Siri adds a reminder to the Reminders list My Tasks, and the calendar helper on your Mac brings it in, then deletes the reminder. A date becomes the start date, a time the task's reminder, and a repeat a repeating task (Siri sets one with "Remind me every…", in your default list); with none of these, "on", "every" and "at" in the title are read. My Tasks says "Added from Reminders", with Undo. Mac only, and minutes, not seconds. See [Adding tasks with Siri](https://mytasks.fyi/guide/siri/).
 - Settings › Calendar and reminders says when tasks added with Siri come into the open gist, and the sidebar's red line says "Tasks from Siri aren't coming in" when the helper hasn't run for a day, or there's no room for more tasks.
 
 ### Changed
