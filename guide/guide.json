@@ -184,7 +184,8 @@
           },
           "related": [
             "calendar-events",
-            "title-words"
+            "title-words",
+            "siri"
           ]
         },
         {
@@ -196,7 +197,18 @@
           },
           "related": [
             "reminders",
-            "daily-notes"
+            "daily-notes",
+            "siri"
+          ]
+        },
+        {
+          "slug": "siri",
+          "title": "Adding tasks with Siri",
+          "summary": "Say \"Add buy milk to My Tasks\" to Siri, and it comes into your Inbox, through Apple Reminders and the helper on your Mac.",
+          "replaces": {},
+          "related": [
+            "reminders",
+            "calendar-events"
           ]
         },
         {

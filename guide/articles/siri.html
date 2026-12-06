@@ -1,0 +1,46 @@
+<h2 id="how">How it works</h2>
+<p>My Tasks can't hear Siri itself, so tasks you say come in through Apple Reminders. You say "Add buy milk to my My Tasks list", and Siri adds a reminder to a Reminders list named <strong>My Tasks</strong>. The calendar helper on your Mac reads that list, sends what's waiting, encrypted, to your tasks in your GitHub account, and My Tasks adds each one to your <strong>Inbox</strong> at its next sync. Once a task is in, the helper deletes its reminder from the list, so My Tasks is only ever an input tray.</p>
+<p>It works wherever Siri does: your iPhone, iPad, Apple Watch, Mac, HomePod and car. Sharing a page to Reminders from Safari, into the list My Tasks, works too: the link goes into the task's notes.</p>
+<aside class="note"><strong>Note:</strong> it's Mac only for now, and it takes minutes, not seconds: you need a Mac running the helper, awake, with reminders on. A task arrives after the helper's next reading (every 1 to 60 minutes, as chosen in its setup; 15 by default), iCloud, and My Tasks' next sync. A shorter interval brings tasks in sooner, and while your Mac sleeps nothing comes in: setup can keep it awake (see <a href="/guide/calendar-events/#setup">Calendar events</a>).</aside>
+
+<h2 id="lists">Three lists, each with one job</h2>
+<ul>
+  <li><strong>Your own reminders</strong>, such as Reminders: the helper never touches them.</li>
+  <li><strong>My Tasks</strong>: only what you add with Siri, waiting to come into My Tasks. Don't keep anything else there: whatever is in it comes in as a task.</li>
+  <li><strong>The helper's own list</strong>, such as My Tasks Reminders: the reminders of your tasks in My Tasks, which ring at their time. Ticking one completes its task (see <a href="/guide/reminders/#tick">Reminders</a>).</li>
+</ul>
+<p>Reminders lets you choose a default list. If you choose My Tasks, everything you tell Siri with "Remind me…" comes in as a task, repeats included. Keep your usual list as the default, and say "add … to my My Tasks list", to keep the two apart.</p>
+
+<h2 id="setup">Set it up</h2>
+<ol>
+  <li>Set up the calendar helper, or run its setup again, as in <a href="/guide/calendar-events/#setup">Calendar events</a>. With a Reminders list chosen for your tasks' reminders, setup then asks <strong>Add tasks with Siri from the Reminders list "My Tasks"? (y/N)</strong>: type <kbd>y</kbd> and press <kbd>Return</kbd>.</li>
+  <li>If you have no list named My Tasks, setup makes it. If it has reminders in it already, setup asks whether to add them too; <kbd>Return</kbd> leaves them where they are.</li>
+  <li>If you have several sets of tasks (the helper says gist), setup asks which one the tasks go into.</li>
+  <li>Start the helper again with the shortcut, so it uses the new settings.</li>
+</ol>
+<p>Setup changes nothing already in Reminders: it renames, moves and deletes nothing. If the helper's own list is the one named My Tasks, setup says so and leaves adding tasks off: rename that list in Reminders (for example to My Tasks Reminders), then run setup again and choose it for reminders. If you choose a different list for reminders, setup lists the task reminders left in the old one, for you to delete there; the helper makes them again in the new list.</p>
+<p>Once it's on, <strong>Settings › Calendar and reminders</strong>, under <strong>Calendar Events</strong>, says "Adding tasks: from the Reminders list "My Tasks", into this gist." Only one Mac takes tasks in: if another Mac already does, setup says which.</p>
+
+<h2 id="say">What to say</h2>
+<ul>
+  <li>"Add buy milk to my My Tasks list": the task Buy milk, in the Inbox.</li>
+  <li>"Add pay rent on Friday to my My Tasks list": Pay rent, with Friday as its start date, so it shows in Scheduled, then Today.</li>
+  <li>"Add call the dentist tomorrow at 9 AM to my My Tasks list": the start date tomorrow, and a reminder at 9:00 AM.</li>
+</ul>
+<p>Say "my My Tasks list" in full: the shorter "to My Tasks" can land in your default list instead.</p>
+<p><strong>Repeats:</strong> with "Add…", Siri sets only the next date: "Add take out the trash every Monday at 7 PM to my My Tasks list" gives next Monday at 7:00 PM, once. Siri sets a repeat when you say "Remind me every Monday at 7 PM to take out the trash", which goes to your default list; so it comes in as a repeating task when My Tasks is your default list.</p>
+<p>The title comes in as Siri wrote it, capitals included; check it in the Inbox. Siri leaves a person's name out of the title after "call" or "message" (it links the contact instead), so say "call the dentist" rather than "call Sam", or fix the title afterwards.</p>
+
+<h2 id="read">What comes across</h2>
+<ul>
+  <li><strong>The title</strong>, and <strong>the notes</strong>, with any link added to them.</li>
+  <li><strong>The date</strong>, as the start date. Every task comes into the Inbox; one with a date shows in Today or Scheduled on its day, as any task with a date does.</li>
+  <li><strong>The time</strong>, as the task's reminder. The reminder Siri made is deleted, and the helper makes the task's own reminder in its list, at the same time.</li>
+  <li><strong>The repeat</strong>, as a repeating task, when it's one My Tasks can make. A reminder whose repeat My Tasks can't make, and a reminder for when you arrive or leave somewhere, stay in the list, untouched.</li>
+  <li>When Siri set no date or repeat, "on", "every" and "at" in the title are read, as in <a href="/guide/title-words/">Typing details in a title</a>. Nothing else is: a priority, tags, a context or a project stay in the title as you said them.</li>
+</ul>
+<p>A reminder you tick or delete before it comes in is left out.</p>
+
+<h2 id="undo">Undo</h2>
+<p>When tasks come in, My Tasks says <strong>Added from Reminders: Buy milk</strong>, or how many were added, with <strong>Undo</strong>. Undo takes them back, and they don't come in again: the helper deletes their reminders at its next reading, as for any task that came in.</p>
+<aside class="note"><strong>Note:</strong> if your Mac's helper hasn't run for a day, a red line at the bottom of the sidebar says <strong>Tasks from Siri aren't coming in</strong>. Start it again with the shortcut. The same line says when there's no room for more tasks; the reminders wait in the list until there is.</aside>

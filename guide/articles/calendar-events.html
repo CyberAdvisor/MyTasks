@@ -29,12 +29,16 @@ python3 -m pip install --user cryptography</code></pre>
       <li>the passphrase of each of your sets of tasks (the helper says gist), asked for by its name (<kbd>Return</kbd> skips one; a passphrase you've already typed is tried on the next ones first);</li>
       <li>the calendars to show in each set of tasks (<kbd>Return</kbd> for all, or 0 for none);</li>
       <li>how many months ahead besides this one, for all of them (1 to 6; <kbd>Return</kbd> for 4);</li>
-      <li>the Reminders list for your tasks' reminders: a number for one of your lists, <kbd>Return</kbd> for a list named My Tasks (made if you don't have one), or 0 to leave reminders off.</li>
+      <li>how many minutes between readings (1 to 60; <kbd>Return</kbd> for 15). The fewer the minutes, the sooner tasks you add with Siri reach My Tasks, and new or changed reminder times reach Reminders;</li>
+      <li>whether to keep your Mac awake while the helper runs (<kbd>Return</kbd> for no; see the note below);</li>
+      <li>the Reminders list for your tasks' reminders: a number for one of your lists, <kbd>Return</kbd> for a list named My Tasks Reminders (made if you don't have one), or 0 to leave reminders off;</li>
+      <li>with a Reminders list chosen, whether to add tasks with Siri from the list My Tasks (<kbd>Return</kbd> for no). See <a href="/guide/siri/">Adding tasks with Siri</a>.</li>
     </ul>
     If macOS asks whether Terminal may access your calendars or your reminders, click <strong>Allow</strong>. Your token and passphrases are kept in your Mac's Keychain. At the end, setup prints a start line: copy it.</li>
-  <li>Open <strong>Shortcuts</strong>, create a new shortcut named <strong>My Tasks Calendar</strong>, add the <strong>Run Shell Script</strong> action, and paste the start line into it. The line ends in <code>--every 15</code>: the helper reads your calendars every 15 minutes (5 to 60) and writes only when something changed.</li>
+  <li>Open <strong>Shortcuts</strong>, create a new shortcut named <strong>My Tasks Calendar</strong>, add the <strong>Run Shell Script</strong> action, and paste the start line into it. The line ends in <code>start</code>: the helper reads every so many minutes, as you chose in setup, and writes only when something changed. To change how often, run setup again, then run the shortcut.</li>
   <li>Run the shortcut. The first time, macOS asks whether Shortcuts may access your calendars and, with a Reminders list chosen, your reminders: click <strong>Allow</strong> each time. The helper then keeps running in the background.</li>
 </ol>
+<aside class="note"><strong>Note:</strong> the helper runs only while your Mac is awake. While it sleeps, new events, tasks you add with Siri and new or changed reminder times wait until it wakes; reminders already in Reminders still ring. To keep it awake, answer yes to setup's question: the display still turns off, but a laptop with its lid closed still sleeps, and on battery it uses more power. Or change your Mac's own sleep settings.</aside>
 <aside class="tip"><strong>Tip:</strong> so the helper starts again after your Mac restarts, add an automation in Shortcuts: <strong>Automation › Time of Day</strong>, daily, running My Tasks Calendar. Running it while the helper is already running just replaces it. The same three lines also update a helper you already have.</aside>
 
 <h2 id="check">Check that it's working</h2>
@@ -53,4 +57,4 @@ python3 -m pip install --user cryptography</code></pre>
 <p>The switch is for the set of tasks that's open, and the same on all your devices. To change which calendars a set shows, run the helper's setup again.</p>
 
 <h2 id="again">When to run setup again</h2>
-<p>Run <code>python3 calendar_sync.py setup</code> again, in the helper's folder, if you change a passphrase in My Tasks, add a gist (another set of tasks), or want different calendars or a different Reminders list. Until you do, the helper doesn't write to tasks whose passphrase changed, and their Settings › Calendar and reminders says so; your other sets keep getting events.</p>
+<p>Run <code>python3 calendar_sync.py setup</code> again, in the helper's folder, if you change a passphrase in My Tasks, add a gist (another set of tasks), or want different calendars, a different Reminders list, or to switch adding tasks with Siri on or off. Until you do, the helper doesn't write to tasks whose passphrase changed, and their Settings › Calendar and reminders says so; your other sets keep getting events.</p>

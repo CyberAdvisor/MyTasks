@@ -6,9 +6,10 @@
  * from the chip, and is set again with the keyboard command and a preset.
  * A new task's card has the field too (FR-1.1).
  * A reminder ticked in Reminders completes its task, with Undo (FR-21.11).
+ * A reminder added with Siri comes into the Inbox, with Undo (FR-21.12).
  */
 import { expect, test, type Page } from '@playwright/test';
-import { addCalendar, addTask, addTicks, connect, gistTaskId, openList, synced, watchErrors, openSettings } from './app';
+import { addCalendar, addInbox, addTask, addTicks, connect, gistTaskId, openList, synced, watchErrors, openSettings } from './app';
 import { fakeGitHub } from './fakeGitHub';
 import { toLocalDate } from '../src/lib/model/dates';
 
@@ -131,5 +132,34 @@ test('A reminder ticked in Reminders completes its task, and Undo keeps it open'
   await synced(page);
   await expect(row.getByRole('checkbox')).not.toBeChecked();
   await expect(page.getByText('Completed in Reminders: Call the dentist')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test('A reminder added with Siri comes into the Inbox, and Undo takes it back for good', async ({ context, page }) => {
+  const gh = await fakeGitHub(context);
+  const errors = watchErrors(page);
+  await connect(page);
+  await openList(page, 'Inbox');
+  await synced(page);
+  const row = page.locator('main li.row', { hasText: 'Buy milk' });
+
+  // The helper wrote what waits in "My Tasks"; the next sync adds it, says so, and Settings names the list.
+  const id = '0193a4b2-7c11-7000-8000-000000000042';
+  const today = toLocalDate(new Date());
+  await addCalendar(gh, { format: 1, from: today, to: today, calendars: [], events: [], reminders: true });
+  await addInbox(gh, [{ id, title: 'Buy milk', notes: '', at: new Date(Date.now() - 60_000).toISOString() }]);
+  await page.getByText(/^Synced /).click();
+  await expect(page.getByText('Added from Reminders: Buy milk')).toBeVisible();
+  await expect(row).toBeVisible();
+  expect(await gistTaskId(gh, 'Buy milk')).toBe(id); // the helper sees it taken in by its id
+
+  // Undo takes it back; the file, read again at the next sync, doesn't bring it back.
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(row).toHaveCount(0);
+  await page.reload();
+  await synced(page);
+  await expect(row).toHaveCount(0);
+  await openSettings(page, 'calendar');
+  await expect(page.getByText('Adding tasks: from the Reminders list “My Tasks”, into this gist.')).toBeVisible();
   expect(errors).toEqual([]);
 });

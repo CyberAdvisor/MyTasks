@@ -198,9 +198,14 @@ export async function findGists(token: string): Promise<GistRef[]> {
 /** The daily notes (FR-24.1), written by the app beside the tasks. */
 export const NOTES_FILE = 'notes.json';
 
-/** The calendar helper's files in the same gist, written only by the Mac helper: events (FR-21.2) and ticks (FR-21.11). */
+/**
+ * The calendar helper's files in the same gist, written only by the Mac
+ * helper: events (FR-21.2), ticks (FR-21.11) and reminders added with Siri
+ * (FR-21.12).
+ */
 const CALENDAR_FILE = 'calendar.json';
 const TICKS_FILE = 'ticks.json';
+const INBOX_FILE = 'inbox.json';
 
 /** A gist file as the API describes it. */
 interface GistFile {
@@ -216,6 +221,7 @@ export interface GistFiles {
   notes: string | null;
   calendar: string | null;
   ticks: string | null;
+  inbox: string | null;
 }
 
 /**
@@ -255,20 +261,21 @@ async function readCapped(res: Response): Promise<string> {
 }
 
 /**
- * The My Tasks file, the daily notes and the helper's calendar and ticks files
- * in a gist, from one request (the other files cost no extra request unless
+ * The My Tasks file, the daily notes and the helper's calendar, ticks and
+ * inbox files in a gist, from one request (the other files cost no extra request unless
  * they're long).
  */
 export async function readGistFiles(token: string, id: string): Promise<GistFiles> {
   const gist = await request('GET', `/gists/${id}`, token, json<{ files?: Record<string, GistFile | undefined> }>);
   const tasks = await fullText(gist.files?.[GIST_FILE]);
   // Only read the other files when the tasks file is there: no tasks file is a sync error anyway.
-  if (tasks === null) return { tasks, notes: null, calendar: null, ticks: null };
+  if (tasks === null) return { tasks, notes: null, calendar: null, ticks: null, inbox: null };
   return {
     tasks,
     notes: await fullText(gist.files?.[NOTES_FILE]),
     calendar: await fullText(gist.files?.[CALENDAR_FILE]),
     ticks: await fullText(gist.files?.[TICKS_FILE]),
+    inbox: await fullText(gist.files?.[INBOX_FILE]),
   };
 }
 

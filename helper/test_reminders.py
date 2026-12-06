@@ -1,10 +1,11 @@
 """
-Tests for reminders.py (FR-21.10, FR-21.11), with a made-up Reminders list in memory
+Tests for reminders.py (FR-21.10 to FR-21.12), with a made-up Reminders list in memory
 in place of EventKit, and calendar_sync.py's fake GitHub; nothing touches a
 real Reminders list, Keychain or gist.
 helper/testdata/ticks-envelope.json is a ticks.json written with a fixed IV:
 test_ticks_fixture checks the helper still writes exactly that file, and
-tests/ticks.test.ts checks the app opens it.
+tests/ticks.test.ts checks the app opens it; helper/testdata/inbox-envelope.json
+the same for inbox.json and tests/inbox.test.ts.
 Run: python3 -m unittest discover helper (the PR check's build job runs them).
 """
 import datetime as dt
@@ -21,8 +22,13 @@ import reminders as rm  # noqa: E402
 from test_calendar_sync import IV, PASSPHRASE, SALT, TODAY, FakeGitHub, event, raw  # noqa: E402
 
 LIST = 'L1'
-SETTINGS = {'list': LIST, 'title': 'My Tasks'}
+SETTINGS = {'list': LIST, 'title': 'My Tasks Reminders'}
+CAPTURE = 'C1'  # the list "My Tasks", for what's added with Siri
+CAPTURING = {'list': CAPTURE, 'title': 'My Tasks', 'gist': 'g1'}
 TICKS_FIXTURE = os.path.join(os.path.dirname(__file__), 'testdata', 'ticks-envelope.json')
+INBOX_FIXTURE = os.path.join(os.path.dirname(__file__), 'testdata', 'inbox-envelope.json')
+SIRI = 'C7E1A0B2-3D4F-4A5B-8C6D-7E8F9A0B1C2D'  # a reminder's iCloud-wide id, and the task id made from it,
+SIRI_TASK = '4d27ccbe-a5f8-871c-9652-5072de589c14'  # also checked in tests/inbox.test.ts
 TEMPLATE = '0193a4b2-7c11-7000-8000-000000000001'  # a template id, and its copy for 2026-11-27 as the app makes it
 COPY = '6f55af28-0313-854e-b4ba-7a14201cb326'  # copyId(TEMPLATE, '2026-11-27'), also checked in tests/ticks.test.ts
 T0, T1, T2, T3 = ('2026-11-25T17:00:00.000Z', '2026-11-25T17:05:00.000Z', '2026-11-25T17:10:00.000Z',
@@ -33,7 +39,7 @@ class FakeReminders:
     """REMINDERS_JS's answers, from lists of reminders kept in memory."""
 
     def __init__(self):
-        self.lists = {LIST: 'My Tasks', 'L2': 'Groceries'}
+        self.lists = {LIST: 'My Tasks Reminders', 'L2': 'Groceries'}
         self.items = {}  # id: {list, title, notes, due, rule, urgent, completed, at}
         self.made = 0
         self.ops = []  # every change asked for, in order
@@ -45,6 +51,13 @@ class FakeReminders:
         rid = f'R{self.made}'
         self.items[rid] = {'list': list_id, 'title': title, 'notes': '', 'due': due, 'rule': rule, 'urgent': False,
                            'completed': False, 'at': None}
+        return rid
+
+    def siri(self, title, due=None, rules=(), notes='', url='', location=False, ext=None, created=T0, list_id=CAPTURE):
+        """A reminder added with Siri to the capture list."""
+        rid = self.add(title, due, list_id=list_id)
+        self.items[rid].update(ext=ext if ext is not None else f'X{rid}', rules=list(rules), notes=notes, url=url,
+                               location=location, created=created)
         return rid
 
     def tick(self, rid, at):
@@ -59,8 +72,8 @@ class FakeReminders:
         r['due'] = day.isoformat() + r['due'][10:]
         return done
 
-    def open(self):
-        return {rid: r for rid, r in self.items.items() if r['list'] == LIST and not r['completed']}
+    def open(self, list_id=LIST):
+        return {rid: r for rid, r in self.items.items() if r['list'] == list_id and not r['completed']}
 
     def __call__(self, request):
         action = request['action']
@@ -69,9 +82,15 @@ class FakeReminders:
         if action == 'create-list':
             self.lists['L9'] = request['title']
             return {'status': rm.FULL_ACCESS, 'id': 'L9'}
+        if action == 'capture-read':
+            return {'status': rm.FULL_ACCESS, 'open': [
+                {'id': rid, 'ext': r.get('ext', ''), 'title': r['title'], 'notes': r['notes'], 'url': r.get('url', ''),
+                 'due': r['due'], 'location': r.get('location', False), 'rules': r.get('rules', []), 'created': r.get('created', '')}
+                for rid, r in self.open(request['list']).items()]}
         if action == 'read':
             answer = {'status': rm.FULL_ACCESS, 'open': [
-                {'id': rid, 'title': r['title'], 'due': r['due'], 'repeats': bool(r['rule'])} for rid, r in self.open().items()]}
+                {'id': rid, 'title': r['title'], 'due': r['due'], 'repeats': bool(r['rule'])}
+                for rid, r in self.open(request.get('list', LIST)).items()]}
             if request.get('since'):
                 answer['done'] = [{'id': rid, 'title': r['title'], 'due': r['due'], 'at': r['at']}
                                   for rid, r in self.items.items()
@@ -340,6 +359,83 @@ class Ticks(unittest.TestCase):
         self.assertEqual(rm.copy_id(TEMPLATE, '2026-11-27'), COPY)
 
 
+def weekly(*days, week=0, **kw):
+    """An EKRecurrenceRule as REMINDERS_JS reads it: weekly on `days` (1 Sunday to 7 Saturday)."""
+    base = {'frequency': 1, 'interval': 1, 'weekdays': [{'day': d, 'week': week} for d in days], 'monthDays': [],
+            'months': [], 'other': 0, 'endCount': 0, 'endDate': None}
+    base.update(kw)
+    return base
+
+
+class Capture(unittest.TestCase):
+    """Adding tasks with Siri (FR-21.12): the capture list read into inbox.json's entries."""
+
+    def setUp(self):
+        self.list = FakeReminders()
+        self.state = {}
+
+    def capture(self, *todos):
+        return rm.capture(CAPTURING, tasks(*todos), self.state, js=self.list)
+
+    def test_rules_read_back(self):
+        due = '2026-12-07T19:00'  # a Monday
+        self.assertIsNone(rm.repeat_rule([], due))
+        self.assertEqual(rm.repeat_rule([weekly(2)], due), rule(unit='week', weekdays=[1]))  # Siri's "every Monday"
+        self.assertEqual(rm.repeat_rule([weekly()], '2026-12-09'), rule(unit='week', weekdays=[3]))  # no days: the due date's
+        self.assertEqual(rm.repeat_rule([weekly(frequency=0, interval=3)], due), rule(unit='day', interval=3))
+        self.assertEqual(rm.repeat_rule([weekly(frequency=2, monthDays=[15])], due),
+                         rule(unit='month', days=[{'ordinal': 15, 'weekday': None}]))
+        self.assertEqual(rm.repeat_rule([weekly(3, week=2, frequency=2)], due), rule(unit='month', days=[{'ordinal': 2, 'weekday': 2}]))
+        self.assertEqual(rm.repeat_rule([weekly(frequency=2, monthDays=[-1])], due), rule(unit='month', days=[{'ordinal': -1, 'weekday': None}]))
+        self.assertEqual(rm.repeat_rule([weekly(frequency=3)], due), rule(unit='year', days=[{'ordinal': 7, 'weekday': None}], month=12))
+        self.assertEqual(rm.repeat_rule([weekly(2, endCount=5)], due), rule(unit='week', weekdays=[1], endCount=5))
+        self.assertEqual(rm.repeat_rule([weekly(2, endDate='2027-01-31')], due), rule(unit='week', weekdays=[1], endDate='2027-01-31'))
+        for odd in ([weekly(2), weekly(3)], [weekly(2, other=1)], [weekly(2, week=1)], [weekly(2, frequency=2)],
+                    [weekly(frequency=3, months=[3, 6])], [weekly(frequency=0, monthDays=[1])]):
+            self.assertIs(rm.repeat_rule(odd, due), False)
+        self.assertIs(rm.repeat_rule([weekly(2)], None), False)  # a repeat with no date
+
+    def test_entries_for_whats_waiting(self):
+        a = self.list.siri('Buy milk', created=T1)
+        self.list.siri('Call', '2026-12-07T08:00', notes='Sam', url='https://example.com/x', created=T0)
+        self.list.siri('Take out the trash', '2026-12-07T19:00', rules=[weekly(2)], created=T2)
+        self.list.siri('Pay rent', '2026-12-11', created=T3)
+        self.list.siri('At home', location=True)
+        self.list.siri('Odd repeat', '2026-12-07', rules=[weekly(2, other=1)])
+        self.list.add('The helper\'s own', '2026-12-07T08:00')  # another list: never read
+        got = self.capture()
+        self.assertEqual([e['title'] for e in got], ['Call', 'Buy milk', 'Take out the trash', 'Pay rent'])  # oldest first
+        call, milk, trash, rent = got
+        self.assertEqual(milk, {'id': rm.capture_id({'id': a, 'ext': f'X{a}'}), 'title': 'Buy milk', 'notes': '', 'at': T1})
+        self.assertEqual((call['notes'], call['date'], call['time']), ('Sam\nhttps://example.com/x', '2026-12-07', '08:00'))
+        self.assertEqual((trash['time'], trash['repeat']), ('19:00', rule(unit='week', weekdays=[1])))
+        self.assertEqual((rent['date'], 'time' in rent), ('2026-12-11', False))
+        self.assertEqual(self.list.ops, [])  # nothing taken in yet, nothing deleted
+
+    def test_taken_in_or_deleted_in_the_gist_deletes_the_reminder(self):
+        milk = self.list.siri('Buy milk', ext=SIRI)
+        rent = self.list.siri('Pay rent')
+        kept = self.list.siri('Call Sam')
+        rent_id = rm.capture_id({'id': rent, 'ext': f'X{rent}'})
+        self.assertEqual(sorted(e['title'] for e in rm.capture(CAPTURING, None, self.state, js=self.list)),
+                         ['Buy milk', 'Call Sam', 'Pay rent'])  # the gist not read: nothing deleted
+        got = self.capture(task(SIRI_TASK, 'Buy milk', None), {'id': rent_id, 'deletedAt': T1, 'modifiedAt': T1})
+        self.assertEqual([e['title'] for e in got], ['Call Sam'])
+        self.assertEqual(sorted(self.list.open(CAPTURE)), [kept])
+        self.assertNotIn(milk, self.list.items)
+
+    def test_reminders_seen_at_setup_are_left_alone(self):
+        old = self.list.siri('Already there')
+        self.state['captureSeen'] = [old, 'gone']
+        self.assertEqual(self.capture(), [])
+        self.assertEqual(self.state['captureSeen'], [old])  # one no longer in the list is forgotten
+        self.assertIn(old, self.list.open(CAPTURE))
+
+    def test_capture_ids_match_the_app(self):
+        self.assertEqual(rm.capture_id({'id': 'local', 'ext': SIRI}), SIRI_TASK)
+        self.assertEqual(rm.capture_id({'id': SIRI, 'ext': ''}), SIRI_TASK)  # no iCloud id: the local one
+
+
 class Setup(unittest.TestCase):
     def ask(self, *answers):
         replies = iter(answers)
@@ -349,14 +445,53 @@ class Setup(unittest.TestCase):
     def test_choosing_the_list(self):
         fake = FakeReminders()
         with mock.patch('builtins.print'):
-            self.assertEqual(rm.choose_list(self.ask(''), js=fake), {'list': LIST, 'title': 'My Tasks'})  # Enter: the one already there
-            self.assertIn('Enter to use your list "My Tasks"', self.prompts[0])
+            self.assertEqual(rm.choose_list(self.ask(''), js=fake), {'list': LIST, 'title': 'My Tasks Reminders'})  # Enter: the one already there
+            self.assertIn('Enter to use your list "My Tasks Reminders"', self.prompts[0])
             self.assertEqual(rm.choose_list(self.ask('9', '2'), js=fake), {'list': 'L2', 'title': 'Groceries'})
             self.assertIsNone(rm.choose_list(self.ask('0'), js=fake))
             del fake.lists[LIST]
             choice = rm.choose_list(self.ask(''), js=fake)
-            self.assertIn('a number from the list above, Enter to make a new list named "My Tasks", or 0 for none', self.prompts[0])
-        self.assertEqual(rm.make_list(choice, js=fake), {'list': 'L9', 'title': 'My Tasks'})  # made only now
+            self.assertIn('a number from the list above, Enter to make a new list named "My Tasks Reminders", or 0 for none', self.prompts[0])
+        self.assertEqual(rm.make_list(choice, js=fake), {'list': 'L9', 'title': 'My Tasks Reminders'})  # made only now
+
+    def test_adding_tasks_with_siri(self):
+        fake = FakeReminders()
+        gists = [{'id': 'g1', 'name': 'Home'}, {'id': 'g2', 'name': 'Work'}]
+        helper = {'list': LIST, 'title': 'My Tasks Reminders'}
+        with mock.patch('builtins.print'):
+            self.assertIsNone(rm.choose_capture(helper, gists, self.ask(''), js=fake))  # No by default
+            self.assertNotIn('L9', fake.lists)
+            got = rm.choose_capture(helper, gists, self.ask('y', '3', '2'), js=fake)  # made, empty: no question about it
+        self.assertEqual(fake.lists['L9'], 'My Tasks')
+        self.assertEqual(got, {'list': 'L9', 'title': 'My Tasks', 'gist': 'g2', 'seen': []})
+        old = fake.siri('Already there', list_id='L9')
+        with mock.patch('builtins.print'):
+            got = rm.choose_capture(helper, gists[:1], self.ask('y', ''), js=fake)  # one gist: not asked
+        self.assertIn('1 reminder is already in "My Tasks": add them to My Tasks too? (y/N): ', self.prompts)
+        self.assertEqual(got, {'list': 'L9', 'title': 'My Tasks', 'gist': 'g1', 'seen': [old]})
+        with mock.patch('builtins.print'):
+            self.assertEqual(rm.choose_capture(helper, gists[:1], self.ask('y', 'y'), js=fake)['seen'], [])
+
+    def test_a_helper_list_called_my_tasks_is_named_not_renamed(self):
+        fake = FakeReminders()
+        fake.lists[LIST] = 'My Tasks'
+        before = dict(fake.lists)
+        with mock.patch('builtins.print') as shown:
+            self.assertIsNone(rm.choose_capture({'list': LIST, 'title': 'My Tasks'}, [{'id': 'g1', 'name': 'Home'}],
+                                                self.ask('y'), js=fake))
+        said = ' '.join(str(c.args[0]) for c in shown.call_args_list)
+        self.assertIn('In Reminders, rename that list', said)
+        self.assertEqual(fake.lists, before)  # nothing renamed or made
+        self.assertEqual(fake.ops, [])
+
+    def test_a_new_helper_list_names_what_to_delete_in_the_old_one(self):
+        fake = FakeReminders()
+        state = {}
+        rm.sync(SETTINGS, {'g1': tasks(task(), task('t2', 'Pay rent', '2026-11-27T10:00'))}, state, js=fake)
+        fake.add('Mine, not the helper\'s', '2026-11-26T08:00')
+        self.assertEqual(rm.left_behind(SETTINGS, state, js=fake), ['Call Sam', 'Pay rent'])
+        self.assertEqual(len(fake.open()), 3)  # nothing deleted for them
+        self.assertEqual(rm.left_behind(SETTINGS, {}, js=fake), [])
 
     def test_access_messages(self):
         for status, words in ((rm.NOT_ASKED, "prompt wasn't answered"), (2, 'Privacy & Security > Reminders')):
@@ -409,7 +544,8 @@ class WithTheCalendar(unittest.TestCase):
         self.assertIsNone(self.state['remindersError'])
         with mock.patch.object(cs, 'running_pid', return_value=None):
             lines = cs.status_lines(self.config, self.state, self.pairing)
-        self.assertIn(f'Reminders: in the list "My Tasks", last change {self.pairing["lastSync"]}.', lines)
+        self.assertIn(f'Reminders: in the list "My Tasks Reminders", last change {self.pairing["lastSync"]}.', lines)
+        self.assertIn('Adding tasks with Siri: off. Run setup again to switch it on.', lines)
         self.assertTrue(any(line.endswith(', 1 reminder') for line in lines))
         del self.config['reminders']
         self.sync()
@@ -440,6 +576,64 @@ class WithTheCalendar(unittest.TestCase):
         env = cs.seal(self.keys['g1'], SALT, json.dumps(payload, separators=(',', ':')), '2026-11-25T17:10:00.000Z',
                       iv=IV, app=cs.TICKS_APP)
         with open(TICKS_FIXTURE, encoding='utf-8') as f:
+            self.assertEqual(json.load(f), env)
+
+    def inbox(self):
+        env = cs.parse_envelope(self.gh.gists['g1'][cs.INBOX_FILE], cs.INBOX_APP)
+        return json.loads(cs.unseal(self.keys['g1'], env))
+
+    def test_inbox_json_carries_whats_waiting_and_changes_daily(self):
+        self.sync()
+        self.assertNotIn(cs.INBOX_FILE, self.gh.gists['g1'])  # capture off: no file
+        self.config['capture'] = CAPTURING
+        milk = self.list.siri('Buy milk', ext=SIRI)
+        with mock.patch.object(cs, 'this_mac', return_value='Michaels-Mini'):
+            self.sync()
+            first = self.inbox()
+            self.assertEqual({k: first[k] for k in ('format', 'list', 'mac', 'day')},
+                             {'format': 1, 'list': 'My Tasks', 'mac': 'Michaels-Mini', 'day': TODAY.isoformat()})
+            self.assertEqual([e['id'] for e in first['entries']], [SIRI_TASK])
+            written = self.gh.gists['g1'][cs.INBOX_FILE]
+            self.sync()
+            self.assertEqual(self.gh.gists['g1'][cs.INBOX_FILE], written)  # unchanged: not written again
+            cs.sync_once(self.config, self.keys, self.gh, self.state, read=lambda days: raw(event()),
+                         today=TODAY + dt.timedelta(days=1), reminder_state=self.pairing, remind=self.list)
+            self.assertEqual(self.inbox()['day'], (TODAY + dt.timedelta(days=1)).isoformat())  # written daily
+            with mock.patch.object(cs, 'running_pid', return_value=None):
+                lines = cs.status_lines(self.config, self.state, self.pairing)
+            self.assertIn('Adding tasks with Siri: from the list "My Tasks" into Home, 1 reminder waiting.', lines)
+            env = cs.seal(self.keys['g1'], SALT, json.dumps(tasks(task(), task(SIRI_TASK, 'Buy milk', None))), T1)
+            self.gh.gists['g1'][cs.TASKS_FILE] = json.dumps(dict(env, app='mytasks'))  # the app took it in
+            self.sync()
+        self.assertNotIn(milk, self.list.items)
+        self.assertEqual(self.inbox()['entries'], [])
+        self.assertIsNone(self.state['captureError'])
+
+    def test_another_mac_taking_captures_in(self):
+        gist = {'id': 'g1', 'passphrase': PASSPHRASE}
+        self.assertIsNone(cs.other_mac(self.gh, gist, TODAY))  # no file yet
+        self.config['capture'] = CAPTURING
+        with mock.patch.object(cs, 'this_mac', return_value='Office-Mac'):
+            self.sync()
+        with mock.patch.object(cs, 'this_mac', return_value='Michaels-Mini'):
+            self.assertEqual(cs.other_mac(self.gh, gist, TODAY), 'Office-Mac')
+            self.assertIsNone(cs.other_mac(self.gh, gist, TODAY + dt.timedelta(days=cs.OTHER_MAC_DAYS + 1)))  # stopped long ago
+        with mock.patch.object(cs, 'this_mac', return_value='Office-Mac'):
+            self.assertIsNone(cs.other_mac(self.gh, gist, TODAY))  # this Mac itself
+
+    def test_inbox_fixture(self):
+        """The shared file: the helper still writes it byte for byte."""
+        payload = {'format': 1, 'list': 'My Tasks', 'mac': 'Michaels-Mini', 'day': '2026-12-06', 'entries': [
+            {'id': SIRI_TASK, 'title': 'Buy milk', 'notes': '', 'at': T0},
+            {'id': rm.capture_id({'id': 'R2', 'ext': 'E2'}), 'title': 'Take out the trash', 'notes': 'https://example.com',
+             'at': T1, 'date': '2026-12-07', 'time': '19:00', 'repeat': rule(unit='week', weekdays=[1])}]}
+        env = cs.seal(self.keys['g1'], SALT, json.dumps(payload, separators=(',', ':')), '2026-12-06T17:10:00.000Z',
+                      iv=IV, app=cs.INBOX_APP)
+        if os.environ.get('WRITE_FIXTURES'):
+            with open(INBOX_FIXTURE, 'w', encoding='utf-8') as f:
+                json.dump(env, f, indent=2)
+                f.write('\n')
+        with open(INBOX_FIXTURE, encoding='utf-8') as f:
             self.assertEqual(json.load(f), env)
 
     def test_a_reminders_problem_leaves_the_calendar_alone(self):

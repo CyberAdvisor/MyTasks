@@ -1995,36 +1995,61 @@ export async function importExisting(): Promise<Existing> {
  * reached deadline, the priority rules) run on the rest, as for a new task.
  */
 export function importRows(rows: ImportRow[]): Promise<ImportPlan> {
+  return tx(() => addRows(rows, uuidv7));
+}
+
+/**
+ * Add tasks taken in from Reminders (FR-21.12): one row and id each, the id
+ * made by the helper from its reminder's, so a task already here (or its
+ * deletion's record) is skipped and two devices make one record. Built as
+ * Import builds rows, in one transaction and one undo step; refused with
+ * TaskLimitError, changing nothing, past the task limit. Returns the titles
+ * added, in order.
+ */
+export function addCaptured(entries: { row: ImportRow; id: ID }[]): Promise<string[]> {
   return tx(async () => {
-    const ref = today();
-    const plan = buildPlan(rows, await importExisting(), ref, nowIso(), uuidv7);
-    const a = plan.add;
-    await ensureRoom(a.todos.length);
-    await db.areas.bulkAdd(a.areas);
-    await db.tags.bulkAdd(a.tags);
-    await db.contexts.bulkAdd(a.contexts);
-    await db.projects.bulkAdd(a.projects);
-    await db.headings.bulkAdd(a.headings);
-    await db.todos.bulkAdd(a.todos);
-    await db.checklistItems.bulkAdd(a.checklistItems);
-    for (const p of plan.tagPatches) await patch<Area | Project>(p.entity, p.id, { tagIds: p.tagIds });
-    const settings = await loadSettings();
-    const projects = new Map(a.projects.map((p) => [p.id, p]));
-    for (const t of a.todos) {
-      if (t.status !== 'open') continue;
-      if (t.repeat) {
-        await makeDueCopy(t, ref);
-        continue;
-      }
-      const project = t.projectId ? (projects.get(t.projectId) ?? (await db.projects.get(t.projectId))) : undefined;
-      if (project?.repeat) continue; // a template's tasks take no automatic rules; its copies' do (FR-4.6)
-      const changes = autoChanges(t, ref, settings, project);
-      if (changes) await patch<Todo>('todos', t.id, changes);
-    }
-    // A repeating project whose first copy is due gets it now, with its tasks (FR-4.6).
-    for (const p of a.projects) if (p.repeat) await makeDueProjectCopy(p, ref);
-    return plan;
+    const fresh: { row: ImportRow; id: ID }[] = [];
+    for (const e of entries) if (!(await db.todos.get(e.id)) && !fresh.some((f) => f.id === e.id)) fresh.push(e);
+    if (!fresh.length) return [];
+    const ids = fresh.map((e) => e.id);
+    const plan = await addRows(
+      fresh.map((e) => e.row),
+      () => ids.shift() ?? uuidv7(),
+    );
+    return plan.add.todos.map((t) => t.title);
   });
+}
+
+/** Import's body (FR-12.6), inside the caller's transaction: build the plan with `newId` and add it. */
+async function addRows(rows: ImportRow[], newId: () => ID): Promise<ImportPlan> {
+  const ref = today();
+  const plan = buildPlan(rows, await importExisting(), ref, nowIso(), newId);
+  const a = plan.add;
+  await ensureRoom(a.todos.length);
+  await db.areas.bulkAdd(a.areas);
+  await db.tags.bulkAdd(a.tags);
+  await db.contexts.bulkAdd(a.contexts);
+  await db.projects.bulkAdd(a.projects);
+  await db.headings.bulkAdd(a.headings);
+  await db.todos.bulkAdd(a.todos);
+  await db.checklistItems.bulkAdd(a.checklistItems);
+  for (const p of plan.tagPatches) await patch<Area | Project>(p.entity, p.id, { tagIds: p.tagIds });
+  const settings = await loadSettings();
+  const projects = new Map(a.projects.map((p) => [p.id, p]));
+  for (const t of a.todos) {
+    if (t.status !== 'open') continue;
+    if (t.repeat) {
+      await makeDueCopy(t, ref);
+      continue;
+    }
+    const project = t.projectId ? (projects.get(t.projectId) ?? (await db.projects.get(t.projectId))) : undefined;
+    if (project?.repeat) continue; // a template's tasks take no automatic rules; its copies' do (FR-4.6)
+    const changes = autoChanges(t, ref, settings, project);
+    if (changes) await patch<Todo>('todos', t.id, changes);
+  }
+  // A repeating project whose first copy is due gets it now, with its tasks (FR-4.6).
+  for (const p of a.projects) if (p.repeat) await makeDueProjectCopy(p, ref);
+  return plan;
 }
 
 // ---------------------------------------------------------------------------

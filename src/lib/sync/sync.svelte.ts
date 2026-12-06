@@ -35,6 +35,7 @@ import { exclusive } from './lock';
 import { onReturn } from '../pwa/onReturn';
 import { receiveCalendar, showSavedCalendar } from '../calendar/calendar';
 import { receiveTicks } from '../reminders/ticks';
+import { receiveInbox } from '../reminders/inbox';
 import { adoptNotes, prepareNotesRestore, rewriteNotes, writeRestoredNotes } from '../notes/sync';
 import { applyNotes, deleteNotesDb } from '../notes/store';
 import type { DayNote } from '../notes/model';
@@ -249,6 +250,7 @@ export class SyncEngine {
                 (file) => receiveCalendar(config, file),
                 (lost) => this.noteLost(lost),
                 (file) => receiveTicks(config, file),
+                (file) => receiveInbox(config, file),
               ),
             quiet,
           ),

@@ -7,6 +7,7 @@ import { expect, type Page } from '@playwright/test';
 import { sampleBackup } from './sampleData';
 import type { FakeGitHub } from './fakeGitHub';
 import { deriveKey, seal, unseal, type Envelope, type EnvelopeApp } from '../src/lib/sync/crypto';
+import { toLocalDate } from '../src/lib/model/dates';
 
 export const TOKEN = 'good';
 export const PASSPHRASE = 'correct horse battery';
@@ -167,6 +168,11 @@ export function addCalendar(gh: FakeGitHub, calendar: object, updated = new Date
 /** Put ticks.json in the faked gist, as the Mac helper writes it for reminders ticked in Reminders (FR-21.11). */
 export function addTicks(gh: FakeGitHub, ticks: { task: string; at: string; day?: string }[], updated = new Date()): Promise<void> {
   return addHelperFile(gh, 'ticks.json', 'mytasks-ticks', { format: 1, ticks }, updated);
+}
+
+/** Put inbox.json in the faked gist, as the Mac helper writes it for reminders added with Siri (FR-21.12). */
+export function addInbox(gh: FakeGitHub, entries: object[], updated = new Date()): Promise<void> {
+  return addHelperFile(gh, 'inbox.json', 'mytasks-inbox', { format: 1, list: 'My Tasks', mac: 'Mini', day: toLocalDate(updated), entries }, updated);
 }
 
 /** The id of the task titled `title` in the faked gist's task list, once a sync has uploaded it. */

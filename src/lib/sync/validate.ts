@@ -239,4 +239,4 @@ export function isValidSetting(x: unknown): x is SettingEntry {
 }
 
 /** The field checks other files reuse: the Reminders ticks file (FR-21.11). */
-export { id as isId, timestamp as isTimestamp, date as isLocalDate };
+export { id as isId, timestamp as isTimestamp, date as isLocalDate, repeatRule as isRepeatRule };
