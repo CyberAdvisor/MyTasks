@@ -4,6 +4,22 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.26.1"></a>
+
+## 1.26.1 — 2026-12-06
+
+Only the calendar helper changes: copy its two files again (or download them, as in the Guide's setup steps) and run the shortcut.
+
+### Fixed
+
+- Tasks' reminders could be missing after setup changed the helper's Reminders list while the helper was still running: the running helper saved its pairing for the old list over the new one, and the new list's reminders were taken as deleted. The pairing now names its list, and one kept for another list is set aside, so the reminders are made at the next reading. Setup also stops a running helper before saving. After this update, a task's reminder you deleted in Reminders may be made once more.
+
+### Changed
+
+- Setup no longer lists reminders left in another list: it touches and mentions only the helper's own list and My Tasks.
+- `status` shows how many minutes setup chose between readings.
+- Setup's question on reminders already in the list My Tasks now reads "… already in the Reminders list "My Tasks": add it to your My Tasks Inbox?"
+
 <a id="v1.26.0"></a>
 
 ## 1.26.0 — 2026-12-06
@@ -16,7 +32,7 @@ Versions follow [Semantic Versioning](https://semver.org). The first change to t
 ### Changed
 
 - The calendar helper's setup asks how many minutes between readings (1 to 60; 15 by default; fewer means tasks from Siri and reminder times come across sooner) and whether to keep your Mac awake while it runs; the start line it prints no longer carries the minutes, so running setup again and the shortcut changes them.
-- The calendar helper: download it again and run its setup to add tasks with Siri. A new setup now suggests "My Tasks Reminders" for your tasks' reminders, keeping "My Tasks" for what you add with Siri. Setup changes nothing already in Reminders; if you choose a new list for reminders, it lists the task reminders left in the old one for you to delete.
+- The calendar helper: download it again and run its setup to add tasks with Siri. A new setup now suggests "My Tasks Reminders" for your tasks' reminders, keeping "My Tasks" for what you add with Siri. Setup changes nothing already in Reminders.
 
 <a id="v1.25.3"></a>
 

@@ -359,6 +359,9 @@ class Commands(unittest.TestCase):
         with mock.patch.object(cs, 'running_pid', return_value=None):
             lines = cs.status_lines({'gists': [], 'awake': True}, {})
         self.assertIn('Keeping this Mac awake while running.', lines)
+        self.assertIn('Set up to read every 15 minutes.', lines)  # Enter at setup
+        with mock.patch.object(cs, 'running_pid', return_value=None):
+            self.assertIn('Set up to read every 3 minutes.', cs.status_lines({'gists': [], 'every': 3}, {}))
 
     def test_keychain_value_goes_on_standard_input_quoted(self):
         kept = {'args': []}

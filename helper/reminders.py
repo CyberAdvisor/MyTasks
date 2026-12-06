@@ -497,6 +497,8 @@ def sync(settings: dict, lists: dict, state: dict, js=run_js, now: str | None = 
     `now` (an ISO time) is for tests. How many changes were made.
     """
     now = now or utc_now()
+    if state.get('list') != settings['list']:
+        set_aside(state, settings['list'])
     items = state.setdefault('items', {})
     read = set(lists)
     mine = {k: e for k, e in items.items() if k.split(':', 1)[0] in read}
@@ -536,6 +538,27 @@ def sync(settings: dict, lists: dict, state: dict, js=run_js, now: str | None = 
 
 # ---------------------------------------------------------------------------
 # Ticks in Reminders, sent back to complete tasks (FR-21.11).
+
+
+def set_aside(state: dict, list_id: str) -> None:
+    """
+    Fit a pairing to the list it's used with. One kept for another list
+    (written during setup by a helper still running, say) is set aside
+    whole: the list's reminders are matched again by title and time
+    (`plan`), the rest made, and the ticks' count starts again. One with no
+    list named (from 1.26.0 or earlier) keeps its pairs and ticks, but
+    forgets which reminders were ticked or deleted in Reminders, so a
+    pairing written for another list can't stop this one's reminders being
+    made. What's waiting in the capture list is kept either way.
+    """
+    items = state.get('items') or {}
+    if state.get('list'):
+        items = {}
+        state.pop('ticksSince', None)
+    else:
+        items = {k: e for k, e in items.items() if not e.get('done')}
+    state['items'] = items
+    state['list'] = list_id
 
 
 def utc_now() -> str:
@@ -837,7 +860,8 @@ def choose_capture(helper: dict, gists: list, ask=input, js=run_js) -> dict | No
     seen = []
     if waiting_now:
         n = len(waiting_now)
-        answer = ask(f'{n} {"reminder is" if n == 1 else "reminders are"} already in "{CAPTURE_LIST}": add them to My Tasks too? (y/N): ')
+        answer = ask(f'{n} {"reminder is" if n == 1 else "reminders are"} already in the Reminders list "{CAPTURE_LIST}": '
+                     f'add {"it" if n == 1 else "them"} to your My Tasks Inbox? (y/N): ')
         if answer.strip().lower() not in ('y', 'yes'):
             seen = [r['id'] for r in waiting_now]
     gist = gists[0]
@@ -851,20 +875,3 @@ def choose_capture(helper: dict, gists: list, ask=input, js=run_js) -> dict | No
                 gist = gists[int(answer) - 1]
                 break
     return {'list': list_id, 'title': CAPTURE_LIST, 'gist': gist['id'], 'seen': seen}
-
-
-def left_behind(old: dict, state: dict, js=run_js) -> list:
-    """
-    When setup changes the helper's own list: the titles of the task reminders
-    it made that are still open in the old list (`old`: {list, title}), for the
-    user to delete there. Nothing is moved or deleted for them.
-    """
-    ids = {e['id'] for e in (state.get('items') or {}).values() if e.get('id') and not e.get('done')}
-    if not ids:
-        return []
-    try:
-        answer = js({'action': 'read', 'list': old['list']})
-    except RemindersError:
-        return []
-    return sorted(r['title'] for r in answer.get('open') or [] if r['id'] in ids)
-

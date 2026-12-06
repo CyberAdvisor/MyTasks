@@ -977,6 +977,7 @@ def status_lines(config: dict, state: dict, reminder_state=None) -> list:
         lines.append('Keeping this Mac awake while running.')
     months = config_months(config)
     lines.append(f'Reading this month and {months} {"month" if months == 1 else "months"} ahead.')
+    lines.append(f'Set up to read every {plural(config.get("every") or DEFAULT_EVERY, "minute")}.')
     settings = config.get('reminders')
     if settings:
         line = f'Reminders: in the list "{settings["title"]}", last change {(reminder_state or {}).get("lastSync") or "never"}.'
@@ -1182,9 +1183,6 @@ def cmd_setup() -> int:
         if choice:
             choice = reminders.make_list(choice)
         capture = reminders.choose_capture(choice, [{'id': g['id'], 'name': g['name']} for g in opened], ask=ask) if choice else None
-        old = before_config.get('reminders')
-        leftover = (reminders.left_behind(old, load_json(REMINDERS_STATE_FILE) or {})
-                    if old and old.get('list') != (choice or {}).get('list') else [])
     except reminders.RemindersError as e:
         raise HelperError(str(e)) from None
     if capture:
@@ -1212,11 +1210,14 @@ def cmd_setup() -> int:
                 gh.delete(was['gist'], INBOX_FILE)  # so the app stops expecting captures there
         except HelperError:
             pass
+    stopped = stop()  # a helper still running would save its old pairing over the new one
     save_json(CONFIG_FILE, config)
     save_json(STATE_FILE, {})  # the next start writes calendar.json at once
     reminder_state = load_json(REMINDERS_STATE_FILE) or {}
     if not choice or choice['list'] != before.get('list'):
         reminder_state = {}  # a new list starts with no pairing
+    if choice:
+        reminder_state['list'] = choice['list']
     if capture:
         reminder_state['captureSeen'] = capture['seen']
     save_json(REMINDERS_STATE_FILE, reminder_state)
@@ -1224,18 +1225,13 @@ def cmd_setup() -> int:
           + ', '.join(f'{g["name"]} ({len(g["calendars"])} calendars)' for g in opened) + '.')
     print(f'Reminders: in the list "{choice["title"]}".' if choice else 'Reminders: off.')
     print(f'Adding tasks with Siri: from the list "{capture["title"]}" into {gist["name"]}.' if capture else 'Adding tasks with Siri: off.')
-    if leftover:
-        print(f'\nThe helper now uses "{choice["title"] if choice else "no list"}". These task reminders are still in "{old["title"]}",')
-        print('where the helper no longer looks after them. Delete them there yourself:')
-        for title in leftover:
-            print(f'  - {title}')
     if len(opened) < len(gists):
         print(f'Skipped: {len(gists) - len(opened)} gists. Run setup again to include them.')
     print(f'Reading every {every} {"minute" if every == 1 else "minutes"}' + (', keeping this Mac awake while it runs.' if awake else '.'))
     print('Start it with:')
     print(f'  {sys.executable} "{os.path.abspath(__file__)}" start')
-    if running_pid():
-        print('The helper is running with the old settings: start it again to use these.')
+    if stopped:
+        print('The helper was running, so setup stopped it: start it again (the shortcut) to use these settings.')
     return 0
 
 
