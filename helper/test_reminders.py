@@ -207,6 +207,27 @@ class Reminders(unittest.TestCase):
         self.assertEqual(len(self.list.open()), 2)
         self.assertEqual(rm.counts(self.state), {'g1': 1, 'g2': 1})
 
+    def test_a_pairing_kept_for_another_list_is_set_aside(self):
+        # Written by a helper still running with the old list during setup: none of its reminders is in this one.
+        self.state = {'list': 'OLD', 'ticksSince': T0, 'captureSeen': ['C9'],
+                      'items': {'g1:t1': {'id': 'OLD1', 'kind': 'once', 'title': 'Call Sam', 'notes': '', 'due': '2026-11-26T09:00',
+                                          'rule': None, 'value': '2026-11-26T09:00', 'done': True}}}
+        self.sync(task())
+        self.assertEqual([r['title'] for r in self.list.open().values()], ['Call Sam'])  # made here after all
+        self.assertEqual((self.state['list'], self.state['captureSeen']), (LIST, ['C9']))
+        self.assertNotEqual(self.state['ticksSince'], T0)  # counting starts again from this run
+
+    def test_a_pairing_with_no_list_named_forgets_only_what_it_took_as_deleted(self):
+        self.sync(task(), task('t2', 'Pay rent', '2026-11-27T10:00'))
+        rid = next(e['id'] for k, e in self.state['items'].items() if k == 'g1:t2')
+        del self.list.items[rid]
+        self.sync(task(), task('t2', 'Pay rent', '2026-11-27T10:00'))  # deleted in Reminders: not made again
+        self.assertEqual(len(self.list.open()), 1)
+        del self.state['list']  # as 1.26.0 left it
+        self.sync(task(), task('t2', 'Pay rent', '2026-11-27T10:00'))
+        self.assertEqual(sorted(r['title'] for r in self.list.open().values()), ['Call Sam', 'Pay rent'])  # no second Call Sam
+        self.assertEqual(self.state['list'], LIST)
+
     def test_reminders_in_other_lists_are_left_alone(self):
         self.list.add('Call Sam', '2026-11-26T09:00', list_id='L2')
         self.sync(task())
@@ -467,7 +488,7 @@ class Setup(unittest.TestCase):
         old = fake.siri('Already there', list_id='L9')
         with mock.patch('builtins.print'):
             got = rm.choose_capture(helper, gists[:1], self.ask('y', ''), js=fake)  # one gist: not asked
-        self.assertIn('1 reminder is already in "My Tasks": add them to My Tasks too? (y/N): ', self.prompts)
+        self.assertIn('1 reminder is already in the Reminders list "My Tasks": add it to your My Tasks Inbox? (y/N): ', self.prompts)
         self.assertEqual(got, {'list': 'L9', 'title': 'My Tasks', 'gist': 'g1', 'seen': [old]})
         with mock.patch('builtins.print'):
             self.assertEqual(rm.choose_capture(helper, gists[:1], self.ask('y', 'y'), js=fake)['seen'], [])
@@ -484,14 +505,6 @@ class Setup(unittest.TestCase):
         self.assertEqual(fake.lists, before)  # nothing renamed or made
         self.assertEqual(fake.ops, [])
 
-    def test_a_new_helper_list_names_what_to_delete_in_the_old_one(self):
-        fake = FakeReminders()
-        state = {}
-        rm.sync(SETTINGS, {'g1': tasks(task(), task('t2', 'Pay rent', '2026-11-27T10:00'))}, state, js=fake)
-        fake.add('Mine, not the helper\'s', '2026-11-26T08:00')
-        self.assertEqual(rm.left_behind(SETTINGS, state, js=fake), ['Call Sam', 'Pay rent'])
-        self.assertEqual(len(fake.open()), 3)  # nothing deleted for them
-        self.assertEqual(rm.left_behind(SETTINGS, {}, js=fake), [])
 
     def test_access_messages(self):
         for status, words in ((rm.NOT_ASKED, "prompt wasn't answered"), (2, 'Privacy & Security > Reminders')):
