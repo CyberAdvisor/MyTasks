@@ -204,7 +204,7 @@
         {
           "slug": "siri",
           "title": "Adding tasks with Siri",
-          "summary": "Say \"Add buy milk to my My Tasks list\" to Siri, and it comes into your Inbox, through Apple Reminders and the helper on your Mac.",
+          "summary": "Make My Tasks your default Reminders list, say \"Remind me to buy milk\" to Siri, and it comes into your Inbox, through the helper on your Mac.",
           "replaces": {},
           "related": [
             "reminders",
