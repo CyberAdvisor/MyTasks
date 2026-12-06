@@ -43,9 +43,19 @@ calendar is read. REMINDERS_JS answers one request at a time:
     {"action": "read", "list": id, "since": iso?}
                                            the list's open reminders, and with
                                            "since", those completed since then
+    {"action": "capture-read", "list": id} the capture list's open reminders,
+                                           with their notes, link and repeats
     {"action": "apply", "list": id, "ops": [...]}
 
 and prints JSON with the access status.
+
+Adding tasks with Siri (FR-21.12): with capture set up, each run also reads
+the list "My Tasks" (never the helper's own list), turns each open reminder
+into an entry for inbox.json (`capture`), and deletes the reminders whose
+tasks are in the gist, or were deleted there. A task's id is made from its
+reminder's iCloud-wide id (`capture_id`), so the gist says which reminders
+have been taken in, whatever happened to the pairing. Location reminders and
+repeats My Tasks can't express are left in the list untouched.
 """
 from __future__ import annotations
 
@@ -57,7 +67,8 @@ import subprocess
 NOT_ASKED = 0  # EKAuthorizationStatusNotDetermined
 FULL_ACCESS = 3  # EKAuthorizationStatusFullAccess
 TIMEOUT = 90  # seconds: up to 60 waiting for an answer to macOS's prompt, then the work
-DEFAULT_LIST = 'My Tasks'
+DEFAULT_LIST = 'My Tasks Reminders'  # the helper's own list, for tasks' reminders
+CAPTURE_LIST = 'My Tasks'  # the list Siri adds to, for input only (FR-21.12)
 UNTITLED = 'Untitled task'
 
 AT = re.compile(r'^\d{4}-\d\d-\d\dT\d\d:\d\d$')  # a task's reminder: a local date and time
@@ -158,6 +169,41 @@ function entry(r) {
   return { id: text(r.calendarItemIdentifier), title: text(r.title), due: dueOf(r), repeats: !!r.hasRecurrenceRules };
 }
 
+// A reminder in the capture list ("My Tasks"), with what adding it as a
+// task needs: its repeat rules as numbers, and whether it's a location one.
+function localDay(d) {
+  const t = new Date(Number(d.timeIntervalSince1970) * 1000);
+  return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+}
+function nums(v) { return list(v).map((n) => Number(ObjC.unwrap(n))); }
+function captured(r) {
+  const rules = list(r.recurrenceRules).map((rr) => {
+    const end = rr.recurrenceEnd;
+    return {
+      frequency: Number(rr.frequency),
+      interval: Number(rr.interval),
+      weekdays: list(rr.daysOfTheWeek).map((d) => ({ day: Number(d.dayOfTheWeek), week: Number(d.weekNumber) })),
+      monthDays: nums(rr.daysOfTheMonth),
+      months: nums(rr.monthsOfTheYear),
+      other: list(rr.setPositions).length + list(rr.weeksOfTheYear).length + list(rr.daysOfTheYear).length,
+      endCount: end.isNil() ? 0 : Number(end.occurrenceCount),
+      endDate: end.isNil() || end.endDate.isNil() ? null : localDay(end.endDate),
+    };
+  });
+  const location = list(r.alarms).some((a) => !a.structuredLocation.isNil() || Number(a.proximity) !== 0);
+  return {
+    id: text(r.calendarItemIdentifier),
+    ext: text(r.calendarItemExternalIdentifier),
+    title: text(r.title),
+    notes: text(r.notes),
+    url: r.URL.isNil() ? '' : text(r.URL.absoluteString),
+    due: dueOf(r),
+    location: location,
+    rules: rules,
+    created: r.creationDate.isNil() ? '' : isoTime(r.creationDate),
+  };
+}
+
 function findList(store, id) {
   return list(store.calendarsForEntityType(REMINDER)).find((c) => text(c.calendarIdentifier) === id) || null;
 }
@@ -230,6 +276,10 @@ function run() {
   }
   const cal = findList(store, req.list);
   if (!cal) { out.missingList = true; return JSON.stringify(out); }
+  if (req.action === 'capture-read') {
+    out.open = openReminders(store, cal).map(captured);
+    return JSON.stringify(out);
+  }
   if (req.action === 'read') {
     out.open = openReminders(store, cal).map(entry);
     if (req.since) out.done = completedSince(store, cal, req.since);
@@ -554,6 +604,125 @@ def ticks_for(state: dict, gist_id: str) -> list:
     return sorted(out, key=lambda t: (t['at'], t['task']))
 
 
+# ---------------------------------------------------------------------------
+# Adding tasks with Siri (FR-21.12).
+
+
+WEEK, MONTH, YEAR = 1, 2, 3  # EKRecurrenceFrequency
+UNIT = {0: 'day', 1: 'week', 2: 'month', 3: 'year'}
+
+
+def repeat_rule(rules: list, due: str | None):
+    """
+    A reminder's repeat (its EKRecurrenceRules, as REMINDERS_JS reads them) as
+    a task's RepeatRule (src/lib/model/types.ts), on a fixed schedule: None
+    when it doesn't repeat, False when My Tasks can't express it (several
+    rules, set positions, weeks or days of the year, a weekly rule with week
+    numbers, a monthly or yearly weekday with no week, several months). A rule
+    with no days takes them from the due date, as Reminders does.
+    """
+    if not rules:
+        return None
+    if len(rules) > 1 or not due:
+        return False
+    r = rules[0]
+    unit = UNIT.get(r.get('frequency'))
+    if unit is None or r.get('other'):
+        return False
+    day = dt.date.fromisoformat(due[:10])
+    weekdays, days, month = [], [], None
+    marks = r.get('weekdays') or []
+    month_days = r.get('monthDays') or []
+    if unit == 'day':
+        if marks or month_days:
+            return False
+    elif unit == 'week':
+        if month_days or any(m['week'] for m in marks):
+            return False
+        weekdays = sorted({m['day'] - 1 for m in marks}) or [(day.weekday() + 1) % 7]
+    else:
+        if any(not m['week'] for m in marks):
+            return False
+        days = [{'ordinal': n, 'weekday': None} for n in month_days]
+        days += [{'ordinal': m['week'], 'weekday': m['day'] - 1} for m in marks]
+        days = days or [{'ordinal': day.day, 'weekday': None}]
+        if unit == 'year':
+            months = r.get('months') or [day.month]
+            if len(months) > 1:
+                return False
+            month = months[0]
+    for d in days:
+        if not (d['ordinal'] == -1 or 1 <= d['ordinal'] <= (5 if d['weekday'] is not None else 31)):
+            return False
+    if not all(0 <= w <= 6 for w in weekdays) or any(d['weekday'] is not None and not 0 <= d['weekday'] <= 6 for d in days):
+        return False
+    return {
+        'mode': 'fixed', 'unit': unit, 'interval': max(1, int(r.get('interval') or 1)),
+        'weekdays': weekdays, 'days': days if unit in ('month', 'year') else [], 'month': month,
+        'endCount': r.get('endCount') or None, 'endDate': r.get('endDate') or None,
+        'made': 0, 'deadlineDays': None, 'paused': False,
+    }
+
+
+def capture_id(reminder: dict) -> str:
+    """The task id for a captured reminder, from its iCloud-wide id (its local one if it has none)."""
+    return hashed_id(f'reminder|{reminder.get("ext") or reminder["id"]}')
+
+
+def capture_entry(r: dict) -> dict | None:
+    """
+    One open reminder in the capture list as inbox.json holds it: {id, title,
+    notes, at, date?, time?, repeat?}; its link goes into the notes. None for
+    a location reminder or a repeat My Tasks can't express: left untouched.
+    """
+    if r.get('location'):
+        return None
+    rule = repeat_rule(r.get('rules') or [], r.get('due'))
+    if rule is False:
+        return None
+    notes = r.get('notes') or ''
+    url = r.get('url') or ''
+    if url and url not in notes:
+        notes = f'{notes}\n{url}' if notes else url
+    entry = {'id': capture_id(r), 'title': r.get('title') or '', 'notes': notes, 'at': r.get('created') or ''}
+    due = r.get('due')
+    if due:
+        entry['date'] = due[:10]
+        if len(due) > 10:
+            entry['time'] = due[11:16]
+    if rule:
+        entry['repeat'] = rule
+    return entry
+
+
+def capture(settings: dict, payload: dict | None, state: dict, js=run_js) -> list:
+    """
+    One pass over the capture list (`settings`: {list, title, gist}): delete
+    the reminders already taken in (their task, or its deletion's record, is in
+    the gist's `payload`), and return the rest as inbox.json's entries, oldest
+    first. Reminders noted as seen at setup (state['captureSeen']) are left
+    alone. With no payload (the gist couldn't be read) nothing is deleted.
+    """
+    answer = js({'action': 'capture-read', 'list': settings['list']})
+    open_list = answer['open']
+    seen = set(state.get('captureSeen') or [])
+    state['captureSeen'] = sorted(seen & {r['id'] for r in open_list})
+    known = records(payload, 'todos') if payload is not None else {}
+    ops, entries = [], []
+    for r in open_list:
+        if r['id'] in seen:
+            continue
+        if capture_id(r) in known:
+            ops.append({'op': 'delete', 'id': r['id']})
+            continue
+        entry = capture_entry(r)
+        if entry:
+            entries.append(entry)
+    if ops:
+        js({'action': 'apply', 'list': settings['list'], 'ops': ops})
+    return sorted(entries, key=lambda e: (e['at'], e['id']))
+
+
 def fnv(text: str, seed: int) -> int:
     """32-bit FNV-1a from `seed`, as fnv in src/lib/model/repeat.ts."""
     h = seed & 0xFFFFFFFF
@@ -565,7 +734,11 @@ def fnv(text: str, seed: int) -> int:
 
 def copy_id(template_id: str, date: str) -> str:
     """The id of the copy a repeating task makes for `date`: copyId in src/lib/model/repeat.ts."""
-    key = f'{template_id}|{date}'
+    return hashed_id(f'{template_id}|{date}')
+
+
+def hashed_id(key: str) -> str:
+    """A UUID-shaped id made from `key`, as copyId makes one."""
     h = ''.join(f'{fnv(key, seed):08x}' for seed in (0x811C9DC5, 0x01000193, 0x9E3779B9, 0x85EBCA6B))
     variant = format((int(h[16], 16) & 0x3) | 0x8, 'x')
     return f'{h[0:8]}-{h[8:12]}-8{h[13:16]}-{variant}{h[17:20]}-{h[20:32]}'
@@ -602,6 +775,7 @@ def choose_list(ask=input, js=run_js) -> dict | None:
     same = next((entry for entry in lists if entry['title'] == DEFAULT_LIST), None)
     enter = f'Enter to use your list "{DEFAULT_LIST}"' if same else f'Enter to make a new list named "{DEFAULT_LIST}"'
     print('\nReminders: each task with a reminder can get one in Apple Reminders, in one list for all your gists.')
+    print(f'Keep it apart from "{CAPTURE_LIST}", which is only for what you add with Siri.')
     print('Your Reminders lists:')
     for i, entry in enumerate(lists, 1):
         print(f'  {i}. {entry["title"]}')
@@ -622,3 +796,75 @@ def make_list(choice: dict, js=run_js) -> dict:
     if choice['list']:
         return choice
     return dict(choice, list=js({'action': 'create-list', 'title': choice['title']})['id'])
+
+
+LISTS_GUIDE = (
+    'Three Reminders lists, each with one job:\n'
+    '  - your own reminders (such as "Reminders"): the helper never touches them;\n'
+    f'  - "{CAPTURE_LIST}": only what you add with Siri, waiting to go into My Tasks;\n'
+    f'  - the helper\'s own list (such as "{DEFAULT_LIST}"): your tasks\' reminders from My Tasks.'
+)
+
+
+def choose_capture(helper: dict, gists: list, ask=input, js=run_js) -> dict | None:
+    """
+    Setup's question on adding tasks with Siri (FR-21.12), asked once the
+    helper's own list (`helper`: {list, title}) is chosen. `gists`: the set-up
+    gists [{id, name}]. Nothing already in Reminders is renamed, moved or
+    deleted: a helper list called "My Tasks" is named with what to do, and
+    capture stays off. Makes "My Tasks" when it's missing. Returns {list,
+    title, gist, seen} (seen: the ids already in the list the user chose not
+    to add), or None for off.
+    """
+    print(f'\nAdding tasks with Siri: say "Add buy milk to {CAPTURE_LIST}", and the helper adds it to My Tasks\' Inbox,')
+    print(f'then deletes the reminder from "{CAPTURE_LIST}". A reminder with a time keeps it, in the helper\'s own list.')
+    print(LISTS_GUIDE)
+    if ask(f'Add tasks with Siri from the Reminders list "{CAPTURE_LIST}"? (y/N): ').strip().lower() not in ('y', 'yes'):
+        return None
+    if helper['title'] == CAPTURE_LIST:
+        print(f'The helper\'s own list is called "{CAPTURE_LIST}", so it can\'t also take in what you add with Siri.')
+        print(f'In Reminders, rename that list (for example to "{DEFAULT_LIST}"), then run setup again and choose it')
+        print('for reminders. Adding tasks with Siri stays off until then.')
+        return None
+    lists = js({'action': 'lists'})['lists']
+    found = next((entry for entry in lists if entry['title'] == CAPTURE_LIST), None)
+    if found:
+        list_id = found['id']
+    else:
+        list_id = js({'action': 'create-list', 'title': CAPTURE_LIST})['id']
+        print(f'Made the list "{CAPTURE_LIST}".')
+    waiting_now = js({'action': 'capture-read', 'list': list_id})['open']
+    seen = []
+    if waiting_now:
+        n = len(waiting_now)
+        answer = ask(f'{n} {"reminder is" if n == 1 else "reminders are"} already in "{CAPTURE_LIST}": add them to My Tasks too? (y/N): ')
+        if answer.strip().lower() not in ('y', 'yes'):
+            seen = [r['id'] for r in waiting_now]
+    gist = gists[0]
+    if len(gists) > 1:
+        print('Which gist do the tasks you add with Siri go into?')
+        for i, g in enumerate(gists, 1):
+            print(f'  {i}. {g["name"]}')
+        while True:
+            answer = ask(f'A number from 1 to {len(gists)}: ').strip()
+            if answer.isdigit() and 1 <= int(answer) <= len(gists):
+                gist = gists[int(answer) - 1]
+                break
+    return {'list': list_id, 'title': CAPTURE_LIST, 'gist': gist['id'], 'seen': seen}
+
+
+def left_behind(old: dict, state: dict, js=run_js) -> list:
+    """
+    When setup changes the helper's own list: the titles of the task reminders
+    it made that are still open in the old list (`old`: {list, title}), for the
+    user to delete there. Nothing is moved or deleted for them.
+    """
+    ids = {e['id'] for e in (state.get('items') or {}).values() if e.get('id') and not e.get('done')}
+    if not ids:
+        return []
+    try:
+        answer = js({'action': 'read', 'list': old['list']})
+    except RemindersError:
+        return []
+    return sorted(r['title'] for r in answer.get('open') or [] if r['id'] in ids)
+

@@ -1,0 +1,16 @@
+{
+  "app": "mytasks-inbox",
+  "format": 1,
+  "updatedAt": "2026-12-06T17:10:00.000Z",
+  "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 600000,
+    "salt": "AAECAwQFBgcICQoLDA0ODw=="
+  },
+  "cipher": {
+    "name": "AES-GCM",
+    "iv": "ZGVmZ2hpamtsbW5v"
+  },
+  "data": "8cLp7c5mmRGj4yzJUX/Vq7C0j6dARRQekcc6mlNrweE43y9hZxdKl9Qo14bsxmL7SjvMEfJ2RMukM4Cd4FSFCCNEe82en7jrMHwBi1fkjr+sgAQQ3sUdLg7Ox1aEWpbGOl/od/2PiZh3+I2RScF0yhmi2+j8gfgoC+JCadk4nTScCymD/aTI4eO6wtnsQOhkrB/VB91sCEH1Az6q23LEk4r/R1K3IPOiLoAtsA4AgGH8+ptq4KhNS54N7T0oyXeIM5rBN4C5hMsnuZXlSl0/7QzPP/yx/V7yTffPjF6XCkGeLoW/QSGDqMgAklEDY/S4UvP6XT5bcKtI4KSeQtD3JRzABGFWX4WOqBSs8jQeiv+jRQs8I+xdX2hKeXNCFFMQN9bNmane71kuqMO0zB91yEAyIGUMH5Ub3d3wMIdtW6rQtmUwRsgP94WrGBoBq07nau8jI8X3yKWfgORMbuLQTiN3pFGCtpufknLm/39kpyfe+/0uEnBHOUME9RtJSdccw6mNVfwOg0eouAdW6jmFUwWfn0bpPtBo061a9sWDGaLJ7esruBR1Tmw4choKJum21tv2tA+qJxMZt+wt2VWmvaA+GhjYCAdpGeYn/H5QVupzSh5jQ73rnsrgqfl3IVR+oHI16N0HCU8+LNBtrfyI/5CsgfTPsjQc/RXdoXXIh6pgwqFMz/pCOtkTiieh1HaAwyGaa6x8jtJVptL6MqqtBBI="
+}

@@ -37,7 +37,7 @@ export const MIN_PASSPHRASE = 12;
  * the calendar (calendar.json, FR-21.2) or the reminders ticked in Reminders
  * (ticks.json, FR-21.11).
  */
-export type EnvelopeApp = 'mytasks' | 'mytasks-notes' | 'mytasks-calendar' | 'mytasks-ticks';
+export type EnvelopeApp = 'mytasks' | 'mytasks-notes' | 'mytasks-calendar' | 'mytasks-ticks' | 'mytasks-inbox';
 
 /** A gist file's contents: plain metadata around the encrypted list or calendar. */
 export interface Envelope {

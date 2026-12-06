@@ -332,14 +332,33 @@ class Syncing(unittest.TestCase):
 
 
 class Commands(unittest.TestCase):
-    def test_every_is_whole_minutes_from_5_to_60(self):
-        self.assertEqual(cs.every_minutes('5'), 5)
+    def test_every_is_whole_minutes_from_1_to_60(self):
+        self.assertEqual(cs.every_minutes('1'), 1)
         self.assertEqual(cs.every_minutes('60'), 60)
-        for bad in ('4', '61', '1.5', 'x'):
+        for bad in ('0', '61', '1.5', 'x'):
             with self.assertRaises(Exception):
                 cs.every_minutes(bad)
         with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            cs.main(['start', '--every', '2'])
+            cs.main(['start', '--every', '0'])
+
+    def test_setup_asks_how_often_and_whether_to_keep_the_mac_awake(self):
+        answers = iter(['', '1', '0', '2', '', 'y', 'n'])
+        ask = lambda prompt: next(answers)
+        with mock.patch('sys.stdout', io.StringIO()) as out:
+            self.assertEqual(cs.pick_every(ask), cs.DEFAULT_EVERY)  # Enter
+            self.assertEqual(cs.pick_every(ask), 1)
+            self.assertEqual(cs.pick_every(ask), 2)  # 0 is asked again
+            self.assertEqual([cs.pick_awake(ask) for _ in range(3)], [False, True, False])  # off unless yes
+        self.assertIn('fewer minutes means sooner', out.getvalue())
+
+    def test_keeping_the_mac_awake_lasts_as_long_as_the_helper(self):
+        popen = mock.Mock()
+        cs.keep_awake(popen)
+        self.assertEqual(popen.call_args.args[0], ['caffeinate', '-i', '-w', str(os.getpid())])
+        self.assertIsNone(cs.keep_awake(mock.Mock(side_effect=FileNotFoundError)))  # no caffeinate: carries on
+        with mock.patch.object(cs, 'running_pid', return_value=None):
+            lines = cs.status_lines({'gists': [], 'awake': True}, {})
+        self.assertIn('Keeping this Mac awake while running.', lines)
 
     def test_keychain_value_goes_on_standard_input_quoted(self):
         kept = {'args': []}

@@ -4,6 +4,20 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.26.0"></a>
+
+## 1.26.0 — 2026-12-06
+
+### Added
+
+- Adding tasks with Siri. Say "Add buy milk to My Tasks" to Siri on your iPhone, iPad, Apple Watch, Mac or HomePod, and it comes into your Inbox: Siri adds a reminder to the Reminders list My Tasks, and the calendar helper on your Mac brings it in, then deletes the reminder. A date becomes the start date, a time the task's reminder, and a repeat a repeating task; with none of these, "on", "every" and "at" in the title are read. My Tasks says "Added from Reminders", with Undo. Mac only, and minutes, not seconds. See [Adding tasks with Siri](https://mytasks.fyi/guide/siri/).
+- Settings › Calendar and reminders says when tasks added with Siri come into the open gist, and the sidebar's red line says "Tasks from Siri aren't coming in" when the helper hasn't run for a day, or there's no room for more tasks.
+
+### Changed
+
+- The calendar helper's setup asks how many minutes between readings (1 to 60; 15 by default; fewer means tasks from Siri and reminder times come across sooner) and whether to keep your Mac awake while it runs; the start line it prints no longer carries the minutes, so running setup again and the shortcut changes them.
+- The calendar helper: download it again and run its setup to add tasks with Siri. A new setup now suggests "My Tasks Reminders" for your tasks' reminders, keeping "My Tasks" for what you add with Siri. Setup changes nothing already in Reminders; if you choose a new list for reminders, it lists the task reminders left in the old one for you to delete.
+
 <a id="v1.25.3"></a>
 
 ## 1.25.3 — 2026-12-05

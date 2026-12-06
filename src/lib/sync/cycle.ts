@@ -165,7 +165,8 @@ async function localWithoutOldTombstones(): Promise<Payload> {
  *
  * The gist's calendar file (FR-21.2), read in the same request, is handed
  * to `onCalendar` before the tasks are, and its ticks file (FR-21.11) to
- * `onTicks` after them; neither fails the sync. The daily notes (FR-24.1)
+ * `onTicks` after them, then its inbox file (FR-21.12) to `onInbox`; none
+ * fails the sync. The daily notes (FR-24.1)
  * are synced after the tasks, with a mark of their own in the tasks' mark.
  *
  * (GitHub's version tag, sent with If-None-Match, would also skip the
@@ -177,17 +178,21 @@ export async function syncOnce(
   onCalendar: (file: string | null) => Promise<void> = async () => {},
   onLost: (lost: LostChange[]) => void = () => {},
   onTicks: (file: string | null) => Promise<void> = async () => {},
+  onInbox: (file: string | null) => Promise<void> = async () => {},
 ): Promise<SyncMark> {
   // Away too long: records deleted elsewhere may have lost their tombstones,
   // so merging could bring them back. Wait for Replace With Gist.
   if (isAway(config.lastSyncedAt, nowIso())) throw new SyncError('away');
-  const { tasks: text, notes: notesFile, calendar, ticks } = await readGistFiles(config.token, config.gistId);
+  const { tasks: text, notes: notesFile, calendar, ticks, inbox } = await readGistFiles(config.token, config.gistId);
   if (text !== null) await onCalendar(calendar);
   const mark = await syncTasks(config, text, onLost);
   const notes = await syncNotes(config, notesFile, config.lastSync?.notes, config.lastSync?.readAt ?? config.lastSyncedAt ?? undefined, onLost);
   // Ticks in Reminders (FR-21.11) are applied after the merge, so a task
   // reopened on another device since the tick is seen as reopened.
   await onTicks(ticks);
+  // Reminders added with Siri (FR-21.12), after the merge too, so a task
+  // already taken in on another device, or deleted there, is seen.
+  await onInbox(inbox);
   // The tasks' mark may carry the last sync's notes mark: replace it.
   const { notes: _old, ...rest } = mark;
   return notes ? { ...rest, notes } : rest;
