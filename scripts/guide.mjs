@@ -72,7 +72,7 @@ function load(root) {
     csp: home.match(/<meta http-equiv="Content-Security-Policy" content="[^"]*">/)[0],
     header: block(home, '<!-- Shared header', '</header>'),
     footer: block(home, '<!-- Shared footer', '</footer>'),
-    counter: home.match(/<img class="count" src="([^"?]+)\?p=/)[1],
+    counter: home.match(/<script async src="\/assets\/count\.js"[^>]*><\/script>/)[0],
     oldIds: guide.oldIds,
   };
 }
@@ -105,10 +105,10 @@ ${site.header}
 `;
 }
 
-/** The end of every Guide page: its page-view counter, the shared footer, then its scripts. */
-function foot(site, path, scripts) {
+/** The end of every Guide page: the page-view counter, the shared footer, then its scripts. */
+function foot(site, scripts) {
   return `
-<img class="count" src="${site.counter}?p=${path}" alt="" width="1" height="1">
+${site.counter}
 ${site.footer}
 ${scripts.map((src) => `<script src="${src}"></script>`).join('\n')}
 </body>
@@ -171,7 +171,7 @@ ${related.length ? `<div class="related"><p class="side-title">Related</p><ul>${
 </article>
 </div>
 </main>
-${foot(site, article.url, ['/assets/guide.js'])}`;
+${foot(site, ['/assets/guide.js'])}`;
 }
 
 /** The hub, /guide/. */
@@ -217,7 +217,7 @@ ${cards}
 </div>
 <p class="before">Before you start, please read the <a href="/limitations/">risks and limitations</a>.</p>
 </main>
-${foot(site, '/guide/', ['/guide/guide-data.js', '/assets/guide.js'])}`;
+${foot(site, ['/guide/guide-data.js', '/assets/guide.js'])}`;
 }
 
 /** The search index and the old links' forwarding map, as a script file. */
@@ -253,7 +253,7 @@ function movedPage(site) {
 <p class="lede">The one-page Guide is now a set of short articles, one for each task. A link to one of its sections opens the article that replaced it.</p>
 <p><a href="/guide/">Open the Guide ›</a></p>
 </main>
-${foot(site, '/guide/all/', ['/guide/guide-data.js', '/assets/guide.js'])}`;
+${foot(site, ['/guide/guide-data.js', '/assets/guide.js'])}`;
 }
 
 /** Every file the Guide's sources make, by path under site/. */

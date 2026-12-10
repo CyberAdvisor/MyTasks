@@ -33,9 +33,10 @@ export const CSP = Object.entries(DIRECTIVES)
   .join('; ');
 
 /**
- * The website's page-view counter (GoatCounter): each website page shows its
- * 1×1 image, `${COUNTER_HOST}/count?p=<the page's path>`. An image runs no
- * code and sets no cookies; the app has no counter.
+ * The website's page-view counter (GoatCounter). Each website page loads the
+ * site's own copy of GoatCounter's script (site/assets/count.js), which sends
+ * the view to `${COUNTER_HOST}/count`, with sendBeacon or, failing that, an
+ * image. It sets no cookies; the app has no counter.
  */
 export const COUNTER_HOST = 'https://mytasksfyi.goatcounter.com';
 
@@ -44,7 +45,8 @@ export const COUNTER_HOST = 'https://mytasksfyi.goatcounter.com';
  * app's: its own scripts and styles only, no inline styles, and no
  * connections at all. Nothing from another site runs on the website: it shares
  * the app's origin, and so its storage (the token, the keys and the tasks).
- * The one thing from elsewhere is the counter's image.
+ * The one exception is the counter: it may send to, and show an image from,
+ * COUNTER_HOST; its script is the site's own copy.
  * Each page carries it in a meta tag; tests/website.test.ts checks every page.
  */
 const SITE_DIRECTIVES: Record<string, string[]> = {
@@ -52,7 +54,7 @@ const SITE_DIRECTIVES: Record<string, string[]> = {
   'script-src': ["'self'"],
   'style-src': ["'self'"],
   'img-src': ["'self'", COUNTER_HOST],
-  'connect-src': ["'none'"],
+  'connect-src': [COUNTER_HOST],
   'object-src': ["'none'"],
   'base-uri': ["'none'"],
   'form-action': ["'none'"],

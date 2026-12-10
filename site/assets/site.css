@@ -90,8 +90,6 @@ table.cmp th:first-child, table.cmp td:first-child { text-align: left; }
 .toc ol { margin: 6px 0 0; padding-left: 20px; columns: 2; }
 .page .toc li { break-inside: avoid; margin: 0 0 4px; }
 
-/* The page-view counter's 1×1 image (src/lib/csp.ts): out of the layout. */
-img.count { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 /* Footer: three titled columns, then a line with the policy pages and the licence. */
 footer.site { border-top: 1px solid var(--line); margin-top: 40px; padding: 36px 0 40px; font-size: 14px; color: var(--text-2); }
 footer.site .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }

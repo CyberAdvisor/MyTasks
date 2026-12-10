@@ -235,22 +235,22 @@ describe('links from the app (src/lib/website.ts)', () => {
 });
 
 describe('the website policy', () => {
-  it('allows only its own files, the counter\'s image and no connections, so nothing from another site shares the app\'s origin', () => {
+  it('allows only its own files, and the counter\'s requests, so nothing from another site shares the app\'s origin', () => {
     expect(SITE_CSP).not.toContain('unsafe');
     expect(SITE_CSP).toContain("script-src 'self';");
     expect(SITE_CSP).toContain(`img-src 'self' ${COUNTER_HOST};`);
-    expect(SITE_CSP).toContain("connect-src 'none'");
-    expect(SITE_CSP.replace(COUNTER_HOST, '')).not.toMatch(/https?:/);
-    for (const { html } of pages) expect(html.replace(/<img class="count" src="https:/, '')).not.toMatch(/<(script|img)[^>]+src="https?:/);
+    expect(SITE_CSP).toContain(`connect-src ${COUNTER_HOST};`);
+    expect(SITE_CSP.replaceAll(COUNTER_HOST, '')).not.toMatch(/https?:/);
+    for (const { html } of pages) expect(html).not.toMatch(/<(script|img)[^>]+src="https?:/);
     expect(CSP).toContain("script-src 'self';");
     expect(CSP).not.toContain(COUNTER_HOST);
     expect(appHtml).not.toMatch(/<script[^>]+src="https?:/);
+    expect(appHtml).not.toContain('count.js');
   });
 
-  it.each(pages)('$name counts its own views, once, with the counter\'s image', ({ name, html }) => {
-    const path = '/' + name.replace(/index\.html$/, '');
-    const counters = html.match(/<img class="count"[^>]*>/g);
-    expect(counters).toEqual([`<img class="count" src="${COUNTER_HOST}/count?p=${path}" alt="" width="1" height="1">`]);
+  it.each(pages)('$name counts its views once, with the site\'s own copy of the counter script', ({ html }) => {
+    const counters = html.match(/<script[^>]*count\.js[^>]*><\/script>/g);
+    expect(counters).toEqual([`<script async src="/assets/count.js" data-goatcounter="${COUNTER_HOST}/count"></script>`]);
   });
 });
 

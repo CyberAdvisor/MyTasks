@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://mytasksfyi.goatcounter.com; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://mytasksfyi.goatcounter.com; connect-src https://mytasksfyi.goatcounter.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Security — My Tasks</title>
 <meta name="description" content="How My Tasks protects your tasks with encryption in your own GitHub account, what GitHub can see, and what it can’t protect against.">
@@ -64,7 +64,7 @@
   <h2>The app and this website</h2>
   <ul>
     <li>Both are static files served over HTTPS by Cloudflare. There is no My Tasks server. Cloudflare also sends headers that tell browsers to use only HTTPS for mytasks.fyi, stop other sites from showing My Tasks in a frame or reaching its window, and turn off the camera, microphone, location and payment features, which My Tasks doesn’t use.</li>
-    <li>A strict Content Security Policy lets the app run only its own scripts, never <code>eval</code>, and connect only to itself and GitHub's API. This website loads nothing from outside the site and may not connect anywhere.</li>
+    <li>A strict Content Security Policy lets the app run only its own scripts, never <code>eval</code>, and connect only to itself and GitHub's API. This website runs only its own scripts too, and connects only to its page-view counter (GoatCounter, see <a href="/privacy/">Privacy</a>); the app has no counter.</li>
     <li>Notes are stored as plain text and never shown as HTML, so pasted text can't run in the app. Their simple formatting (bold, italic, lists, links) is drawn by the app itself, and only web and email links become clickable, opening in a new tab when you click them.</li>
     <li>Every file read from your GitHub account is checked field by field before it is used, and a file that fails is never applied. The app also checks its own data before uploading it.</li>
   </ul>
@@ -84,7 +84,7 @@
   <p>Please report security problems privately, through <a href="https://github.com/CyberAdvisor/MyTasks/security/advisories/new">GitHub's private vulnerability reporting</a>, not in a public issue. Include what you found and how to reproduce it.</p>
 </main>
 
-<img class="count" src="https://mytasksfyi.goatcounter.com/count?p=/security/" alt="" width="1" height="1">
+<script async src="/assets/count.js" data-goatcounter="https://mytasksfyi.goatcounter.com/count"></script>
 <!-- Shared footer: keep the same on every page (tests/website.test.ts). -->
 <footer class="site"><div class="wrap">
   <div class="cols">
