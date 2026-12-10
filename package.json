@@ -24,7 +24,8 @@
     "screenshots:book": "playwright test -c playwright.screenshots.config.ts e2e/book.shoot.ts",
     "screenshots:guide": "playwright test -c playwright.screenshots.config.ts e2e/guide.shoot.ts",
     "book:pdf": "node scripts/book-pdf.mjs",
-    "guide": "node scripts/guide.mjs"
+    "guide": "node scripts/guide.mjs",
+    "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.7",
