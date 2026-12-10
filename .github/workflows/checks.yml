@@ -1,0 +1,69 @@
+# Check My Tasks on every push to main and every pull request (Dependabot's):
+# known vulnerabilities in the packages the app ships, the unit tests, the Mac
+# helpers' tests, the type check and the build. A failing step stops the run.
+#
+# mytasks.fyi is not deployed from here: it is deployed with `npm run deploy`
+# (scripts/deploy.mjs) from the owner's computer, and this repository is the
+# shared copy of the code. A copy made by forking (the website's Your own copy
+# page) publishes the build to GitHub Pages on every push to main, which needs
+# Settings › Pages › Source: GitHub Actions. The repository's name, not a
+# secret, decides: this one never publishes.
+#
+# Actions are pinned to full commit hashes (the version is in the comment),
+# so a moved tag can't change what runs. Dependabot keeps them up to date.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Read-only by default; only a fork's Pages job gets the rights to publish.
+permissions:
+  contents: read
+
+# One publish at a time; a newer push waits rather than cancelling one mid-way.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Known vulnerabilities in the packages the app ships (not the build tools).
+      - run: npm audit --omit=dev
+      - run: npm test
+      # The Mac helpers' own tests: the Things extractor (helper/things_export.py,
+      # FR-12.10) and the calendar helper (helper/calendar_sync.py, FR-21.1),
+      # whose encryption needs the cryptography package (pinned here).
+      - run: python3 -m pip install --user --break-system-packages cryptography==50.0.1
+      - run: python3 -m unittest discover helper
+      - run: npm run check
+      - run: npm run build
+      - if: github.event_name != 'pull_request' && github.repository != 'CyberAdvisor/MyTasks'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  # A fork's GitHub Pages; never this repository.
+  pages:
+    if: github.event_name != 'pull_request' && github.repository != 'CyberAdvisor/MyTasks'
+    needs: [build]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

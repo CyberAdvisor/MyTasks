@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { formatVersion } from '../src/lib/versionLabel.ts';
 
-/** The Wrangler release used to deploy (the same as .github/workflows/deploy.yml). */
+/** The Wrangler release used to deploy. */
 export const WRANGLER = 'wrangler@4.163.0';
 /** The live site. */
 const HOST = 'mytasks.fyi';

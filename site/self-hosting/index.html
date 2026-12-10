@@ -31,7 +31,7 @@
 
 <main class="page">
   <h1>Your own copy</h1>
-  <p>My Tasks is open source under the MIT licence, so you can host your own copy, change it, or both. This page is for people comfortable with GitHub and a little code. To simply use My Tasks, you don't need any of this: see the <a href="/guide/">Guide</a>.</p>
+  <p>My Tasks is open source under the MIT licence, so you can host your own copy, change it, or both. You choose where it's hosted: GitHub Pages, set up below at no cost, or any other host that serves static files. This page is for people comfortable with GitHub and a little code. To simply use My Tasks, you don't need any of this: see the <a href="/guide/">Guide</a>.</p>
   <div class="toc"><strong>On this page</strong>
     <ol>
       <li><a href="#before">Before you start</a></li>
@@ -44,7 +44,7 @@
 
   <h2 id="before">Before you start</h2>
   <ul>
-    <li>A free <a href="https://github.com/signup">GitHub account</a>. Your copy is a fork of the <a href="https://github.com/CyberAdvisor/MyTasks">My Tasks repository</a>, published by GitHub Pages at no cost.</li>
+    <li>A free <a href="https://github.com/signup">GitHub account</a>. Your copy is a fork of the <a href="https://github.com/CyberAdvisor/MyTasks">My Tasks repository</a>. The steps below publish it with GitHub Pages; for another host, see <a href="#other-hosts">Other hosts</a>.</li>
     <li>Your copy needs an address of its own, served from its root: your own domain or subdomain (such as <code>tasks.example.com</code>), or <code>yourname.github.io</code>. An address with a folder, such as <code>yourname.github.io/MyTasks/</code>, doesn't work, because the website and app link to each other from the root.</li>
     <li>Choose the address once. Each device keeps its copy of your tasks under the address, so a new address starts empty on every device.</li>
     <li>Your tasks stay in your own GitHub account, whichever copy you use. A device that opens your copy for the first time is set up like a new device: connect it to your existing tasks with your token and passphrase, as in <a href="/guide/another-device/">Add another device</a>.</li>
@@ -81,7 +81,7 @@
   <p>When My Tasks changes, your fork's page on GitHub shows that it is behind. Click <strong>Sync fork</strong>, then <strong>Update branch</strong>: that pushes to main, which publishes the update. If your changes touch the same lines, GitHub asks you to settle the difference first. The <a href="/roadmap/">Roadmap</a> shows what's coming.</p>
 
   <h2 id="other-hosts">Other hosts</h2>
-  <p>Any host that serves static files works, as long as the copy is at the root of its address and served over HTTPS. Run <code>npm run build</code>, then publish the <code>dist/</code> folder, which holds the website with the app in <code>dist/app/</code>.</p>
+  <p>Any host that serves static files works, as long as the copy is at the root of its address and served over HTTPS. Run <code>npm run build</code>, then publish the <code>dist/</code> folder, which holds the website with the app in <code>dist/app/</code>. Your fork's <strong>Actions</strong> still check every push; so they don't also publish to GitHub Pages, delete the <code>pages</code> job and the step before it (<strong>upload-pages-artifact</strong>) from <code>.github/workflows/checks.yml</code>.</p>
 </main>
 
 <script async src="/assets/count.js" data-goatcounter="https://mytasksfyi.goatcounter.com/count"></script>

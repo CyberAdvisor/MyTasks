@@ -1,9 +1,9 @@
 /** The deploy script's checks (scripts/deploy.mjs): what it refuses, and how it reads the footer and Wrangler. */
 import { describe, expect, it } from 'vitest';
-import { BRANCH, footerLabel, refusal, versionId, WRANGLER } from '../scripts/deploy.mjs';
+import { BRANCH, footerLabel, refusal, versionId } from '../scripts/deploy.mjs';
 import { stampVersion, VERSION_MARK } from '../src/lib/versionLabel';
 import home from '../site/index.html?raw';
-import workflow from '../.github/workflows/deploy.yml?raw';
+import workflow from '../.github/workflows/checks.yml?raw';
 
 describe('deploy', () => {
   it('deploys only committed code on main', () => {
@@ -23,7 +23,10 @@ describe('deploy', () => {
     expect(versionId('✘ [ERROR] Authentication error')).toBeNull();
   });
 
-  it('uses the same Wrangler release as the GitHub workflow', () => {
-    expect(workflow).toContain(`wranglerVersion: ${WRANGLER.split('@')[1]}`);
+  it('leaves deploying to this script: GitHub\'s workflow publishes only a fork, to GitHub Pages', () => {
+    expect(workflow).not.toMatch(/wrangler|cloudflare/i);
+    const publishing = [...workflow.matchAll(/^\s+(?:- )?if: (.*)$/gm)].map((m) => m[1]);
+    expect(publishing).toHaveLength(2); // the Pages upload and the Pages job
+    for (const condition of publishing) expect(condition).toContain("github.repository != 'CyberAdvisor/MyTasks'");
   });
 });
