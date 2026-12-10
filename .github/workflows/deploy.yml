@@ -1,7 +1,8 @@
 # Publish My Tasks at https://mytasks.fyi (NFR-13).
 # Every pull request is checked, tested and built, and runs the interface
 # tests; a pull request is merged only once they pass. A push to main (the
-# merge) is checked, tested and built again and then deployed, without running
+# merge) is checked, tested and built again and then deployed (to Cloudflare
+# only when run by hand; see deploy-cloudflare), without running
 # the interface tests a second time on the same code: that doubled each deploy
 # and a stalled GitHub machine could hold it up for half an hour (2026-11-18).
 # A failing step in the build stops the deploy.
@@ -123,8 +124,12 @@ jobs:
 
   # Cloudflare, when its secrets are set: build again from the same commit and
   # upload dist/ with Wrangler (wrangler.jsonc). The token can only edit Workers.
+  # Only when started by hand (Actions > Deploy > Run workflow): mytasks.fyi is
+  # deployed with Wrangler from the owner's computer, and GitHub keeps a shared
+  # copy, so a push there must not publish. A fork (no secrets) still publishes
+  # to GitHub Pages on every push, as the Your own copy page says.
   deploy-cloudflare:
-    if: github.event_name != 'pull_request' && needs.build.outputs.cloudflare == 'true'
+    if: github.event_name == 'workflow_dispatch' && needs.build.outputs.cloudflare == 'true'
     needs: [build]
     runs-on: ubuntu-latest
     steps:
