@@ -15,7 +15,7 @@ A better task manager that is **free**, **private** and **secure**. My Tasks giv
 
 **Free, for good.** Every feature, on every device, at no cost. No trial, no paid tier, no limits on projects or lists. Up to 5,000 tasks in each set of tasks you keep in GitHub (the app calls each one a gist), the most one can sync; keep several to go past it (see the [limitations](https://mytasks.fyi/limitations/#not-possible)). My Tasks is open source under the MIT license.
 
-**Private by design.** There is no My Tasks server and no My Tasks account. Your tasks live on your devices and in your own GitHub account, and nowhere else. No analytics, no tracking, no ads.
+**Private by design.** There is no My Tasks server and no My Tasks account. Your tasks live on your devices and in your own GitHub account, and nowhere else. No analytics or tracking in the app, no ads; the website only counts page views, without cookies.
 
 **Secure.** Your tasks are kept in the cloud, in your own GitHub account, encrypted with the passphrase you choose before they leave your device, so GitHub, or anyone else without your passphrase, can't read them. GitHub can see that the stored file (a gist, in GitHub's word) exists, its size and when it changes, and its description, which holds the name you gave it. The app doesn't store your passphrase or send it anywhere. See [Security](https://mytasks.fyi/security/) for what My Tasks can't protect against.
 

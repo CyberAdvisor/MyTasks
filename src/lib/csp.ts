@@ -33,17 +33,25 @@ export const CSP = Object.entries(DIRECTIVES)
   .join('; ');
 
 /**
+ * The website's page-view counter (GoatCounter): each website page shows its
+ * 1×1 image, `${COUNTER_HOST}/count?p=<the page's path>`. An image runs no
+ * code and sets no cookies; the app has no counter.
+ */
+export const COUNTER_HOST = 'https://mytasksfyi.goatcounter.com';
+
+/**
  * The website's policy (site/, the pages around the app). Stricter than the
  * app's: its own scripts and styles only, no inline styles, and no
  * connections at all. Nothing from another site runs on the website: it shares
  * the app's origin, and so its storage (the token, the keys and the tasks).
+ * The one thing from elsewhere is the counter's image.
  * Each page carries it in a meta tag; tests/website.test.ts checks every page.
  */
 const SITE_DIRECTIVES: Record<string, string[]> = {
   'default-src': ["'self'"],
   'script-src': ["'self'"],
   'style-src': ["'self'"],
-  'img-src': ["'self'"],
+  'img-src': ["'self'", COUNTER_HOST],
   'connect-src': ["'none'"],
   'object-src': ["'none'"],
   'base-uri': ["'none'"],
