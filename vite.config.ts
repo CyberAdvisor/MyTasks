@@ -1,12 +1,13 @@
 import { execSync } from 'node:child_process';
-import { cpSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { VitePWA } from 'vite-plugin-pwa';
 import type { Plugin } from 'vite';
 import { CSP } from './src/lib/csp';
+import { formatVersion, stampVersion } from './src/lib/versionLabel';
 
-/** The version in package.json, shown in the app (src/lib/version.ts). */
+/** The version in package.json, shown in the app (src/lib/version.ts) and the website's footer. */
 const version: string = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 
 /** The short commit id being built, or "unknown" when git is not available. */
@@ -39,6 +40,8 @@ function contentSecurityPolicy(): Plugin {
  * The website (site/) is served at the root of mytasks.fyi and the app at
  * /app/ (design doc NFR-13). The build writes the app to dist/app/ and copies
  * the website into dist/ around it, so one GitHub Pages deploy serves both.
+ * Each website page's footer then gets this build's version label, the same
+ * one the app shows, so a page shows which deploy it came from.
  */
 function website(): Plugin {
   return {
@@ -49,6 +52,12 @@ function website(): Plugin {
     },
     closeBundle() {
       cpSync('site', 'dist', { recursive: true });
+      const label = formatVersion(version, commit());
+      const pages = readdirSync('site', { recursive: true, encoding: 'utf8' }).filter((p) => p.endsWith('.html'));
+      for (const page of pages) {
+        const file = `dist/${page}`;
+        writeFileSync(file, stampVersion(readFileSync(file, 'utf8'), label, `site/${page}`));
+      }
     },
   };
 }

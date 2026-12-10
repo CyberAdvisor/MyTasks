@@ -98,6 +98,8 @@ footer.site .cols a { display: block; margin: 0 0 8px; }
 footer.site a { color: var(--text-2); }
 footer.site .base { display: flex; flex-wrap: wrap; gap: 20px; border-top: 1px solid var(--line); margin-top: 22px; padding-top: 18px; font-size: 13px; }
 footer.site .base span { margin-left: auto; }
+/* The build's version and commit, as in the app; the build fills it in (vite.config.ts). */
+footer.site .base a.version { color: var(--text-3); white-space: nowrap; }
 
 /* Wide tables scroll sideways on small screens. */
 .table-scroll { overflow-x: auto; }

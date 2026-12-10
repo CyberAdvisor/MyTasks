@@ -11,6 +11,7 @@ import sitemap from '../site/sitemap.xml?raw';
 import robots from '../site/robots.txt?raw';
 import { COMMUNITY, LIMITATIONS_UPDATED, SITE_PAGES } from '../src/lib/website';
 import { version } from '../package.json';
+import { VERSION_MARK } from '../src/lib/versionLabel';
 import guideJson from '../guide/guide.json';
 
 /** The Guide's sections and articles (guide/guide.json), each article with its slug. */
@@ -211,6 +212,13 @@ describe('website pages', () => {
     expect(listed).toEqual(expected);
     expect(robots).toContain('Disallow: /app/');
     expect(robots).toContain('Sitemap: https://mytasks.fyi/sitemap.xml');
+  });
+
+  it('leaves the footer\'s version to the build: one placeholder, linking to the Roadmap', () => {
+    for (const { name, html } of pages) {
+      expect(block(html, '<footer class="site">', '</footer>'), name).toContain(`<a class="version" href="/roadmap/" title="Roadmap">${VERSION_MARK}</a>`);
+      expect(html.split(VERSION_MARK), name).toHaveLength(2);
+    }
   });
 
   it('never names a version, except on the Roadmap page and the Book page (the version the book reflects)', () => {

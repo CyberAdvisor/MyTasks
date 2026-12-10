@@ -5,6 +5,8 @@
  * at build time (vite.config.ts).
  */
 
+import { formatVersion } from './versionLabel';
+
 /** Semantic version from package.json, e.g. "0.2.0". */
 export const VERSION: string = __APP_VERSION__;
 
@@ -13,5 +15,5 @@ export const COMMIT: string = __APP_COMMIT__;
 
 /** "v0.2.0 (a1b2c3d)", or "v0.2.0" when the commit is unknown. */
 export function versionLabel(version = VERSION, commit = COMMIT): string {
-  return commit === 'unknown' ? `v${version}` : `v${version} (${commit})`;
+  return formatVersion(version, commit);
 }
