@@ -2,13 +2,15 @@
   Settings › Daily Notes' Archive Notes… (FR-24.6): the notes for days more
   than a number of days ago (365 by default) are saved to a new Markdown file,
   then cleared on every device, after a confirmation. The file is saved first;
-  if the share sheet is dismissed, nothing is removed. Messages go to the
-  section through onmessage and onerror, as ArchiveControls' do.
+  if the share sheet is dismissed, nothing is removed. A download can't say
+  whether the file was kept, so the user is asked before anything is removed.
+  Messages go to the section through onmessage and onerror, as
+  ArchiveControls' do.
 -->
 <script lang="ts">
   import ChoiceDialog from './ChoiceDialog.svelte';
   import { today } from '../lib/model/dates';
-  import { archiveCutoff, longDate } from '../lib/archive';
+  import { archiveCutoff, downloadCheck, longDate, notArchived } from '../lib/archive';
   import { notesArchiveFileName, notesCount, notesMarkdown, selectNotes } from '../lib/notes/archive';
   import type { DayNote } from '../lib/notes/model';
   import { archiveNotes, readNotes } from '../lib/notes/store';
@@ -22,6 +24,8 @@
   let busy = $state(false);
   /** The notes waiting for the confirmation, and the day they're before. Raw: never edited. */
   let pending = $state.raw<{ notes: DayNote[]; before: string } | null>(null);
+  /** Notes whose file went out as a download, waiting for the user to say it's there. Raw: never edited. */
+  let downloaded = $state.raw<{ notes: DayNote[]; name: string } | null>(null);
 
   async function onArchive() {
     onmessage('');
@@ -49,19 +53,47 @@
         onmessage('Nothing was archived: the file wasn’t saved.');
         return;
       }
-      const removed = await archiveNotes(p.notes);
-      const kept = p.notes.length - removed;
-      const keptText = kept ? ` ${notesCount(kept)} changed meanwhile ${kept === 1 ? 'was' : 'were'} kept.` : '';
-      onmessage(
-        saved === 'shared'
-          ? `Archived ${notesCount(removed)} to ${name}. Choose Save to Files to keep it.${keptText}`
-          : `Archived ${notesCount(removed)}. File downloaded: ${name}${keptText}`,
-      );
+      if (saved === 'downloaded') {
+        // Removed only once the user says the file is there.
+        downloaded = { notes: p.notes, name };
+        return;
+      }
+      await remove(p.notes, name, saved);
     } catch {
       onerror('Archiving didn’t finish. Nothing was removed unless its file was saved; try again.');
     } finally {
       busy = false;
     }
+  }
+
+  async function onChecked(v: string | null) {
+    const d = downloaded;
+    downloaded = null;
+    if (!d) return;
+    if (v !== 'remove') {
+      onmessage(notArchived('Archive Notes…'));
+      return;
+    }
+    busy = true;
+    try {
+      await remove(d.notes, d.name, 'downloaded');
+    } catch {
+      onerror('Archiving didn’t finish. Nothing was removed unless its file was saved; try again.');
+    } finally {
+      busy = false;
+    }
+  }
+
+  /** Remove the archived notes, now that their file is kept, and say so. */
+  async function remove(notes: DayNote[], name: string, saved: 'shared' | 'downloaded') {
+    const removed = await archiveNotes(notes);
+    const kept = notes.length - removed;
+    const keptText = kept ? ` ${notesCount(kept)} changed meanwhile ${kept === 1 ? 'was' : 'were'} kept.` : '';
+    onmessage(
+      saved === 'shared'
+        ? `Archived ${notesCount(removed)} to ${name}. Choose Save to Files to keep it.${keptText}`
+        : `Archived ${notesCount(removed)}. File downloaded: ${name}${keptText}`,
+    );
   }
 </script>
 
@@ -83,6 +115,10 @@
     choices={[{ label: 'Archive', value: 'archive', danger: true }]}
     onchoose={onChoose}
   />
+{/if}
+
+{#if downloaded}
+  <ChoiceDialog {...downloadCheck(downloaded.name)} cancelLabel="Keep Them" choices={[{ label: 'Remove Them', value: 'remove', danger: true }]} onchoose={onChecked} />
 {/if}
 
 <style>

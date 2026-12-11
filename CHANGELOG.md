@@ -4,6 +4,14 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.27.1"></a>
+
+## 1.27.1 — 2026-12-11
+
+### Fixed
+
+- Archive… and Archive Notes… removed the items for good even when their file never arrived: a download can't tell My Tasks whether it was kept, so a blocked download, or "Allow downloads?" declined, looked the same as a saved file. After a download, My Tasks now asks **Did the file save?** and removes nothing until you click Remove Them; Keep Them leaves everything as it was and says what to do. The share sheet in the installed iPhone and iPad app works as before.
+
 <a id="v1.27.0"></a>
 
 ## 1.27.0 — 2026-12-11

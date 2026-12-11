@@ -72,6 +72,24 @@ export function archiveFileName(day: LocalDate, gist: GistLabel): string {
 }
 
 /**
+ * The question asked after an archive file goes out as a download, before
+ * anything is removed: a download can't tell the app whether the file was
+ * kept (a blocked download, or "Allow downloads?" declined, looks the same).
+ */
+export function downloadCheck(name: string): { title: string; message: string; points: string[] } {
+  return {
+    title: 'Did the file save?',
+    message: `Check that ${name} is in your Downloads before anything is removed.`,
+    points: ['Remove Them takes them out of My Tasks on every device.', 'If it isn’t there, choose Keep Them: nothing is removed.'],
+  };
+}
+
+/** The message when the user keeps the items after a download: what to do next. */
+export function notArchived(button: string): string {
+  return `Nothing was archived. If your browser asked whether to allow the download, allow it, then use ${button} again.`;
+}
+
+/**
  * The selection as a CSV file in the import format. Archived projects and
  * their headings and tasks are linked by id; a task in a project that stays
  * names its project, heading and area, so importing the file again puts it

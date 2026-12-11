@@ -1,7 +1,7 @@
 /**
  * Archive (FR-12.11; v1.4.2) in a real browser: Settings › Archive saves old
- * completed items to a CSV file after a confirmation, then removes them;
- * recent ones stay.
+ * completed items to a CSV file after a confirmation, then, once the user
+ * says the downloaded file is there (v1.27.1), removes them; recent ones stay.
  */
 import { expect, test } from '@playwright/test';
 import { connect, pickImportFile } from './app';
@@ -29,13 +29,20 @@ test('archives old completed tasks to a file, then removes them', async ({ page 
     const make = URL.createObjectURL.bind(URL);
     URL.createObjectURL = (blob: Blob) => (((window as unknown as { saved: Blob }).saved = blob), make(blob));
   });
-  const download = page.waitForEvent('download');
+  // A download can't say whether the file was kept: Keep Them removes nothing.
   await dialog.getByRole('button', { name: 'Archive', exact: true }).click();
+  await page.getByRole('dialog', { name: 'Did the file save?' }).getByRole('button', { name: 'Keep Them' }).click();
+  await expect(section.getByRole('status')).toContainText('Nothing was archived. If your browser asked');
+
+  await section.getByRole('button', { name: 'Archive…' }).click();
+  const download = page.waitForEvent('download');
+  await page.getByRole('dialog', { name: 'Archive 1 task?' }).getByRole('button', { name: 'Archive', exact: true }).click();
   // Playwright's WebKit turns the spaces in a download's name into underscores.
   expect((await download).suggestedFilename()).toMatch(/^My[ _]Tasks[ _]Personal[ _]archive[ _]\d{4}-\d{2}-\d{2}\.csv$/);
   const text = await page.evaluate(() => (window as unknown as { saved: Blob }).saved.text());
   expect(text).toContain('Ancient');
   expect(text).not.toContain('Fresh');
+  await page.getByRole('dialog', { name: 'Did the file save?' }).getByRole('button', { name: 'Remove Them' }).click();
   await expect(section.getByRole('status')).toContainText('Archived 1 task.');
 
   await page.evaluate(() => (location.hash = '#/logbook'));

@@ -2,14 +2,16 @@
   Settings › Archive's controls (FR-12.11): completed items older than a
   number of days (90 by default) are saved to a new CSV file in the import
   format, then removed for good, after a confirmation. The file is saved
-  first; if the share sheet is dismissed, nothing is removed. Messages go to
-  the section through onmessage and onerror, as ImportButton's do.
+  first; if the share sheet is dismissed, nothing is removed. A download
+  can't say whether the file was kept, so the user is asked before anything
+  is removed. Messages go to the section through onmessage and onerror, as
+  ImportButton's do.
 -->
 <script lang="ts">
   import ChoiceDialog from './ChoiceDialog.svelte';
   import * as repo from '../lib/db/repo';
   import { today } from '../lib/model/dates';
-  import { archiveCounts, archiveCsv, archiveCutoff, archiveFileName, longDate, selectArchive, type ArchiveSelection } from '../lib/archive';
+  import { archiveCounts, archiveCsv, archiveCutoff, archiveFileName, downloadCheck, longDate, notArchived, selectArchive, type ArchiveSelection } from '../lib/archive';
   import type { Existing } from '../lib/import/plan';
   import { saveFile } from '../lib/saveFile';
   import { settings } from '../lib/state/live';
@@ -21,6 +23,8 @@
   let busy = $state(false);
   /** A selection waiting for its confirmation, with the records the file names. Raw: never edited. */
   let pending = $state.raw<{ sel: ArchiveSelection; live: Existing } | null>(null);
+  /** A selection whose file went out as a download, waiting for the user to say it's there. Raw: never edited. */
+  let downloaded = $state.raw<{ sel: ArchiveSelection; name: string } | null>(null);
 
   async function onArchive() {
     onmessage('');
@@ -48,17 +52,45 @@
         onmessage('Nothing was archived: the file wasn’t saved.');
         return;
       }
-      await repo.archiveItems(p.sel);
-      onmessage(
-        saved === 'shared'
-          ? `Archived ${archiveCounts(p.sel)} to ${name}. Choose Save to Files to keep it.`
-          : `Archived ${archiveCounts(p.sel)}. File downloaded: ${name}`,
-      );
+      if (saved === 'downloaded') {
+        // Removed only once the user says the file is there.
+        downloaded = { sel: p.sel, name };
+        return;
+      }
+      await remove(p.sel, name, saved);
     } catch {
       onerror('Archiving didn’t finish. Nothing was removed unless its file was saved; try again.');
     } finally {
       busy = false;
     }
+  }
+
+  async function onChecked(v: string | null) {
+    const d = downloaded;
+    downloaded = null;
+    if (!d) return;
+    if (v !== 'remove') {
+      onmessage(notArchived('Archive…'));
+      return;
+    }
+    busy = true;
+    try {
+      await remove(d.sel, d.name, 'downloaded');
+    } catch {
+      onerror('Archiving didn’t finish. Nothing was removed unless its file was saved; try again.');
+    } finally {
+      busy = false;
+    }
+  }
+
+  /** Remove the archived items, now that their file is kept, and say so. */
+  async function remove(sel: ArchiveSelection, name: string, saved: 'shared' | 'downloaded') {
+    await repo.archiveItems(sel);
+    onmessage(
+      saved === 'shared'
+        ? `Archived ${archiveCounts(sel)} to ${name}. Choose Save to Files to keep it.`
+        : `Archived ${archiveCounts(sel)}. File downloaded: ${name}`,
+    );
   }
 </script>
 
@@ -80,6 +112,10 @@
     choices={[{ label: 'Archive', value: 'archive', danger: true }]}
     onchoose={onChoose}
   />
+{/if}
+
+{#if downloaded}
+  <ChoiceDialog {...downloadCheck(downloaded.name)} cancelLabel="Keep Them" choices={[{ label: 'Remove Them', value: 'remove', danger: true }]} onchoose={onChecked} />
 {/if}
 
 <style>
