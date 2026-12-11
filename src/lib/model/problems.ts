@@ -24,7 +24,7 @@ export const ISSUES_URL = 'https://github.com/CyberAdvisor/MyTasks/issues/new';
 export const REPORT_CHARS = 4000;
 
 /** What failed: the return check's rules (FR-3.5), its move of completed items (FR-12.2), or anything else unexpected. */
-export type ProblemSource = 'rules' | 'completed' | 'capture' | 'error';
+export type ProblemSource = 'rules' | 'completed' | 'error';
 
 /** One logged problem. */
 export interface Problem {
@@ -43,13 +43,11 @@ export interface Problem {
 export const SOURCE_NAMES: Record<ProblemSource, string> = {
   rules: 'The daily check: priorities and repeats',
   completed: 'The daily check: moving completed items',
-  capture: 'Adding tasks with Siri',
   error: 'An unexpected error',
 };
 
 /** The sidebar line and the dialog's title for a problem. */
 export function problemTitle(where: ProblemSource): string {
-  if (where === 'capture') return 'Tasks from Siri aren’t coming in';
   return where === 'error' ? 'Something went wrong' : 'The daily check failed';
 }
 
@@ -129,7 +127,7 @@ export function readProblems(raw: string | null): Problem[] {
     if (typeof v !== 'object' || v === null) continue;
     const o = v as Record<string, unknown>;
     if (typeof o.at !== 'number' || !Number.isFinite(o.at)) continue;
-    if (o.where !== 'rules' && o.where !== 'completed' && o.where !== 'capture' && o.where !== 'error') continue;
+    if (o.where !== 'rules' && o.where !== 'completed' && o.where !== 'error') continue;
     if (typeof o.version !== 'string' || typeof o.message !== 'string' || typeof o.stack !== 'string') continue;
     out.push({ at: o.at, version: cut(o.version, 100), where: o.where, message: cut(o.message, MESSAGE_CHARS), stack: o.stack.split('\n').slice(0, STACK_LINES).join('\n') });
     if (out.length === PROBLEMS_KEPT) break;

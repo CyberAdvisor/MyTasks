@@ -1,8 +1,7 @@
 <!--
   Settings › Calendar and reminders (FR-21.3): once the Mac helper has written
   this gist's calendar file, show or hide its events, when it last wrote them,
-  whether reminders are on and whether tasks added with Siri come into this
-  gist (FR-21.12), or why they can't be read; with the helper's
+  whether reminders are on, or why they can't be read; with the helper's
   setup marker, only that it must be set up for this gist; with no file, only
   a pointer to the Guide's setup.
 -->
@@ -12,7 +11,6 @@
   import { settings } from '../../lib/state/live';
   import * as repo from '../../lib/db/repo';
   import { calendar, helperState, remindersOn } from '../../lib/calendar/calendar';
-  import { captureInfo } from '../../lib/reminders/inbox';
   import { formatTimestamp } from '../../lib/model/dates';
 
   /** Whether the Mac helper has written this gist's calendar file (the section's three states). */
@@ -62,13 +60,8 @@
     {/if}
     {#if $remindersOn}
       <p class="help">
-        Reminders: on. The calendar helper on your Mac adds your tasks’ reminders to Apple Reminders.
-      </p>
-    {/if}
-    {#if $captureInfo}
-      <p class="help">
-        Adding tasks: from the Reminders list “{$captureInfo.list}”, into this gist.
-        <SiteLink page="guideSiri">Adding tasks with Siri</SiteLink>
+        Your tasks’ reminders go to Apple Reminders, through the calendar helper on your Mac. To stop them or use another
+        list, run the helper’s setup again on the Mac. <SiteLink page="guideCalendar" hash="again">When to run setup again</SiteLink>
       </p>
     {/if}
     <p class="help">

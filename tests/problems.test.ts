@@ -11,7 +11,6 @@ import {
   isHarmless,
   isNetworkError,
   logText,
-  problemTitle,
   readProblems,
   reportUrl,
   type Problem,
@@ -46,10 +45,10 @@ describe('the problem log', () => {
 
   it('reads the stored log field by field, leaving out what doesn\'t fit', () => {
     const good = problem(5);
-    const siri = problem(6, "Reminders for My Tasks aren't being taken in", 'capture');
+    // Adding tasks with Siri, removed in 1.27.0, logged as 'capture': left out.
+    const siri = { ...problem(6, "Reminders for My Tasks aren't being taken in"), where: 'capture' };
     const raw = JSON.stringify([good, siri, { ...good, where: 'sync' }, { ...good, at: 'soon' }, null, 'text', { ...good, stack: 3 }]);
-    expect(readProblems(raw)).toEqual([good, siri]);
-    expect(problemTitle('capture')).toBe('Tasks from Siri aren’t coming in');
+    expect(readProblems(raw)).toEqual([good]);
     expect(readProblems('not json')).toEqual([]);
     expect(readProblems('{"at":1}')).toEqual([]);
     expect(readProblems(null)).toEqual([]);

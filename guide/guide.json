@@ -184,8 +184,7 @@
           },
           "related": [
             "calendar-events",
-            "title-words",
-            "siri"
+            "title-words"
           ]
         },
         {
@@ -197,14 +196,13 @@
           },
           "related": [
             "reminders",
-            "daily-notes",
-            "siri"
+            "daily-notes"
           ]
         },
         {
           "slug": "siri",
-          "title": "Adding tasks with Siri",
-          "summary": "Make My Tasks your default Reminders list, say \"Remind me to buy milk\" to Siri, and it comes into your Inbox, through the helper on your Mac.",
+          "title": "Adding tasks with Siri (removed)",
+          "summary": "This has been removed. How to tidy up the helper and the Reminders list My Tasks.",
           "replaces": {},
           "related": [
             "reminders",

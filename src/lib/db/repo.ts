@@ -1998,28 +1998,6 @@ export function importRows(rows: ImportRow[]): Promise<ImportPlan> {
   return tx(() => addRows(rows, uuidv7));
 }
 
-/**
- * Add tasks taken in from Reminders (FR-21.12): one row and id each, the id
- * made by the helper from its reminder's, so a task already here (or its
- * deletion's record) is skipped and two devices make one record. Built as
- * Import builds rows, in one transaction and one undo step; refused with
- * TaskLimitError, changing nothing, past the task limit. Returns the titles
- * added, in order.
- */
-export function addCaptured(entries: { row: ImportRow; id: ID }[]): Promise<string[]> {
-  return tx(async () => {
-    const fresh: { row: ImportRow; id: ID }[] = [];
-    for (const e of entries) if (!(await db.todos.get(e.id)) && !fresh.some((f) => f.id === e.id)) fresh.push(e);
-    if (!fresh.length) return [];
-    const ids = fresh.map((e) => e.id);
-    const plan = await addRows(
-      fresh.map((e) => e.row),
-      () => ids.shift() ?? uuidv7(),
-    );
-    return plan.add.todos.map((t) => t.title);
-  });
-}
-
 /** Import's body (FR-12.6), inside the caller's transaction: build the plan with `newId` and add it. */
 async function addRows(rows: ImportRow[], newId: () => ID): Promise<ImportPlan> {
   const ref = today();

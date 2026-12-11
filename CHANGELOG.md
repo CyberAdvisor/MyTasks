@@ -4,6 +4,20 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.27.0"></a>
+
+## 1.27.0 — 2026-12-11
+
+The app and the calendar helper change: copy the helper's two files again (as in the Guide's setup steps) and restart it with the shortcut.
+
+### Removed
+
+- Adding tasks with Siri. It depended on the helper running on a Mac, and when it stopped working it couldn't say why or what to do: the red line blamed a stopped helper even when the helper was running with Siri switched off. Tasks it already added stay. The app no longer reads the file the helper kept for it, setup no longer asks about it, and the updated helper removes that file from your gists at its next reading. The Guide's [Adding tasks with Siri](https://mytasks.fyi/guide/siri/) now says how to tidy up, including deleting the Reminders list My Tasks.
+
+### Changed
+
+- Settings › Calendar and reminders says your tasks' reminders go to Apple Reminders, through the helper on your Mac, and that you stop them or change the list by running the helper's setup again, with a link to the Guide. It used to say "Reminders: on", which suggested a switch in the app.
+
 <a id="v1.26.3"></a>
 
 ## 1.26.3 — 2026-12-06

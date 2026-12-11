@@ -13,7 +13,6 @@ import { go, type Route } from './route';
 import { get } from 'svelte/store';
 import { untrack } from 'svelte';
 import { onTicked } from '../reminders/ticks';
-import { onCaptured } from '../reminders/inbox';
 import { inInbox } from '../model/lists';
 import { fullSnapshot } from './live';
 import { holdInInbox, inboxShown, openHold } from './held';
@@ -284,8 +283,7 @@ class UiState {
 
   /**
    * Offer Undo in the toast on every device, after a change that came from
-   * outside the app: tasks completed by ticks in Reminders (FR-21.11), and
-   * tasks added from Reminders (FR-21.12).
+   * outside the app: tasks completed by ticks in Reminders (FR-21.11).
    */
   offerUndoEverywhere(message: string): void {
     this.showToast({ message, undo: true });
@@ -520,7 +518,6 @@ export const ui = new UiState();
 
 // Tasks completed by ticks in Apple Reminders say so, with Undo (FR-21.11).
 onTicked((message) => ui.offerUndoEverywhere(message));
-onCaptured((message) => ui.offerUndoEverywhere(message));
 onTodosChanged((before) => void ui.announceWhere(before));
 
 /** A touch screen, where Undo needs a button (no Cmd/Ctrl+Z). */

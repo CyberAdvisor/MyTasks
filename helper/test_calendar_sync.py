@@ -94,8 +94,8 @@ class FakeGitHub:
         return dict(env, app='mytasks')
 
     def task_gists(self):
-        return [{'id': gid, 'updated_at': '2026-11-19T00:00:00Z', 'name': cs.description_name(self.descriptions.get(gid, 'My Tasks'))}
-                for gid in self.gists]
+        return [{'id': gid, 'updated_at': '2026-11-19T00:00:00Z', 'name': cs.description_name(self.descriptions.get(gid, 'My Tasks')),
+                 'inbox': cs.INBOX_FILE in files} for gid, files in self.gists.items()]
 
     def file(self, gist_id, name):
         return self.gists[gist_id].get(name)
@@ -103,6 +103,10 @@ class FakeGitHub:
     def write(self, gist_id, name, content):
         self.writes.append((gist_id, name))
         self.gists[gist_id][name] = content
+
+    def delete(self, gist_id, name):
+        self.writes.append((gist_id, name))
+        del self.gists[gist_id][name]
 
 
 class Payload(unittest.TestCase):

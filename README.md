@@ -55,11 +55,11 @@ A better task manager that is **free**, **private** and **secure**. My Tasks giv
 | Sharing with others | Limited: people who trust each other can share one set of tasks, with the cautions on the [Limitations](https://mytasks.fyi/limitations/#sharing) page | — | ✅ | — |
 | Daily notes | ✅ | — | — | — |
 | Markdown in notes | ✅ | ✅ | ✅ | — |
-| Widgets, Siri and Apple Watch | Limited: adding tasks with Siri, through Apple Reminders and the helper on a Mac ([Guide](https://mytasks.fyi/guide/siri/)); no widgets or Apple Watch app ² | ✅ | ✅ | ✅ |
+| Widgets, Siri and Apple Watch | No: no widgets, Siri or Apple Watch app ² | ✅ | ✅ | ✅ |
 
 ¹ Things and Todoist encrypt your data on their servers, but they hold the keys, so the company could read it.
 
-² Widgets and an Apple Watch app aren't possible for a web app without a server, so My Tasks leaves them out.
+² Widgets, Siri and an Apple Watch app aren't possible for a web app without a server, so My Tasks leaves them out.
 
 Comparison as of November 2026. Prices are in US dollars and can change.
 

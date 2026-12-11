@@ -1,12 +1,12 @@
 /**
- * Reminders (FR-3.8): the Reminder field, and Settings' "Reminders: on" line,
+ * Reminders (FR-3.8): the Reminder field, and Settings' line saying reminders go to Apple Reminders,
  * show only once the Mac helper's calendar file says it writes reminders
  * (FR-21.10); then a reminder is set from the
  * task menu by typing, shows on the row and as the card's chip, is cleared
  * from the chip, and is set again with the keyboard command and a preset.
  * A new task's card has the field too (FR-1.1).
  * A reminder ticked in Reminders completes its task, with Undo (FR-21.11).
- * A reminder added with Siri comes into the Inbox, with Undo (FR-21.12).
+ * A Siri file left by a helper from before 1.27.0 is ignored.
  */
 import { expect, test, type Page } from '@playwright/test';
 import { addCalendar, addInbox, addTask, addTicks, connect, gistTaskId, openList, synced, watchErrors, openSettings } from './app';
@@ -31,7 +31,7 @@ test('A reminder is set, shown, cleared and set again once the helper writes rem
   await expect(page.getByRole('menuitem', { name: 'Deadline…' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Reminder…' })).toHaveCount(0);
   await page.keyboard.press('Escape');
-  const remindersLine = page.getByText('Reminders: on.');
+  const remindersLine = page.getByText('Your tasks’ reminders go to Apple Reminders');
   await openSettings(page, 'calendar');
   await expect(page.getByRole('heading', { name: 'Calendar Events' })).toBeVisible();
   await expect(remindersLine).toHaveCount(0);
@@ -135,31 +135,23 @@ test('A reminder ticked in Reminders completes its task, and Undo keeps it open'
   expect(errors).toEqual([]);
 });
 
-test('A reminder added with Siri comes into the Inbox, and Undo takes it back for good', async ({ context, page }) => {
+test('A Siri file left by a helper from before 1.27.0 adds nothing and shows no problem', async ({ context, page }) => {
   const gh = await fakeGitHub(context);
   const errors = watchErrors(page);
   await connect(page);
   await openList(page, 'Inbox');
   await synced(page);
-  const row = page.locator('main li.row', { hasText: 'Buy milk' });
 
-  // The helper wrote what waits in "My Tasks"; the next sync adds it, says so, and Settings names the list.
-  const id = '0193a4b2-7c11-7000-8000-000000000042';
+  // An old helper's inbox.json, days old, with a reminder waiting: the next sync leaves it alone.
   const today = toLocalDate(new Date());
+  const old = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
   await addCalendar(gh, { format: 1, from: today, to: today, calendars: [], events: [], reminders: true });
-  await addInbox(gh, [{ id, title: 'Buy milk', notes: '', at: new Date(Date.now() - 60_000).toISOString() }]);
+  await addInbox(gh, [{ id: '0193a4b2-7c11-7000-8000-000000000042', title: 'Buy milk', notes: '', at: old.toISOString() }], old);
   await page.getByText(/^Synced /).click();
-  await expect(page.getByText('Added from Reminders: Buy milk')).toBeVisible();
-  await expect(row).toBeVisible();
-  expect(await gistTaskId(gh, 'Buy milk')).toBe(id); // the helper sees it taken in by its id
-
-  // Undo takes it back; the file, read again at the next sync, doesn't bring it back.
-  await page.getByRole('button', { name: 'Undo' }).click();
-  await expect(row).toHaveCount(0);
-  await page.reload();
   await synced(page);
-  await expect(row).toHaveCount(0);
+  await expect(page.locator('main li.row', { hasText: 'Buy milk' })).toHaveCount(0);
+  await expect(page.getByText(/Siri|Added from Reminders/)).toHaveCount(0);
   await openSettings(page, 'calendar');
-  await expect(page.getByText('Adding tasks: from the Reminders list “My Tasks”, into this gist.')).toBeVisible();
+  await expect(page.getByText(/Adding tasks/)).toHaveCount(0);
   expect(errors).toEqual([]);
 });

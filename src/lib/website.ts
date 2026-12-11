@@ -20,7 +20,6 @@ export const SITE_PAGES = {
   guideTitleWords: '/guide/title-words/',
   guideCalendar: '/guide/calendar-events/',
   guideTaskLimit: '/guide/how-many-tasks/',
-  guideSiri: '/guide/siri/',
   limitations: '/limitations/',
   privacy: '/privacy/',
   security: '/security/',
@@ -41,4 +40,4 @@ export function siteUrl(page: SitePage, hash = ''): string {
  * user's acknowledgment, so it shows which version of the page they read.
  * Change it whenever that page changes (tests/website.test.ts checks they match).
  */
-export const LIMITATIONS_UPDATED = '2026-12-06';
+export const LIMITATIONS_UPDATED = '2026-12-11';

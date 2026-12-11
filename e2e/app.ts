@@ -170,9 +170,9 @@ export function addTicks(gh: FakeGitHub, ticks: { task: string; at: string; day?
   return addHelperFile(gh, 'ticks.json', 'mytasks-ticks', { format: 1, ticks }, updated);
 }
 
-/** Put inbox.json in the faked gist, as the Mac helper writes it for reminders added with Siri (FR-21.12). */
+/** Put inbox.json in the faked gist, as helpers before 1.27.0 wrote it for reminders added with Siri; the app ignores it. */
 export function addInbox(gh: FakeGitHub, entries: object[], updated = new Date()): Promise<void> {
-  return addHelperFile(gh, 'inbox.json', 'mytasks-inbox', { format: 1, list: 'My Tasks', mac: 'Mini', day: toLocalDate(updated), entries }, updated);
+  return addHelperFile(gh, 'inbox.json', 'mytasks-inbox' as EnvelopeApp, { format: 1, list: 'My Tasks', mac: 'Mini', day: toLocalDate(updated), entries }, updated);
 }
 
 /** The id of the task titled `title` in the faked gist's task list, once a sync has uploaded it. */

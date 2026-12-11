@@ -66,13 +66,9 @@ gets a ticks.json, encrypted with its key, listing its tasks ticked there,
 which the app completes. A problem with Reminders is reported in status; the
 calendar events carry on.
 
-Adding tasks with Siri (FR-21.12): with capture set up (it needs a Reminders
-list), each reading also reads the Reminders list "My Tasks" and writes what's
-waiting there to the chosen gist's inbox.json, encrypted with its key
-(envelope app mytasks-inbox), for the app to add to the Inbox; reminders whose
-tasks are in the gist are deleted from the list. The file is written when it
-changes, and at least once a day (it carries the day), so the app can tell
-when the helper has stopped. It names this Mac: only one Mac takes captures in.
+Adding tasks with Siri was removed in 1.27.0. Helpers before it wrote what
+was added with Siri to a gist's inbox.json; each reading now removes that
+file from the set-up gists, once, as the app no longer reads it.
 """
 from __future__ import annotations
 
@@ -83,7 +79,6 @@ import getpass
 import hashlib
 import json
 import os
-import platform
 import signal
 import subprocess
 import sys
@@ -113,7 +108,7 @@ RAW_PREFIX = 'https://gist.githubusercontent.com/'
 TASKS_FILE = 'mytasks.json'
 CALENDAR_FILE = 'calendar.json'
 TICKS_FILE = 'ticks.json'  # reminders ticked in Reminders, for the app to complete (FR-21.11)
-INBOX_FILE = 'inbox.json'  # reminders added with Siri, for the app to add as tasks (FR-21.12)
+INBOX_FILE = 'inbox.json'  # left by helpers before 1.27.0 (adding tasks with Siri): removed
 DESCRIPTION_PREFIX = 'My Tasks · '  # the app's gist description, "My Tasks · <name>" (gistDescription in github.ts)
 REQUEST_TIMEOUT = 30  # seconds, as the app's REQUEST_TIMEOUT_MS
 
@@ -123,8 +118,6 @@ SALT_BYTES = 16
 IV_BYTES = 12
 ENVELOPE_APP = 'mytasks-calendar'
 TICKS_APP = 'mytasks-ticks'
-INBOX_APP = 'mytasks-inbox'
-OTHER_MAC_DAYS = 2  # another Mac whose inbox.json is this recent still takes captures in
 
 MIN_EVERY, MAX_EVERY, DEFAULT_EVERY = 1, 60, 15  # minutes
 # How far ahead to read: this month and the next 1 to 6 months, 4 by
@@ -271,11 +264,16 @@ class GitHub:
         return json.loads(text) if url.startswith(API) and text else text
 
     def task_gists(self) -> list:
-        """The user's gists holding mytasks.json: [{id, updated_at, name}], newest first; name from the description, or None."""
+        """
+        The user's gists holding mytasks.json: [{id, updated_at, name, inbox}],
+        newest first; name from the description, or None; inbox whether an
+        old helper's inbox.json is there.
+        """
         found, page = [], 1
         while True:
             batch = self.request('GET', f'{API}/gists?per_page=100&page={page}')
-            found += [{'id': g['id'], 'updated_at': g['updated_at'], 'name': description_name(g.get('description'))}
+            found += [{'id': g['id'], 'updated_at': g['updated_at'], 'name': description_name(g.get('description')),
+                       'inbox': INBOX_FILE in (g.get('files') or {})}
                       for g in batch if TASKS_FILE in (g.get('files') or {})]
             if len(batch) < 100:
                 return sorted(found, key=lambda g: g['updated_at'], reverse=True)
@@ -640,10 +638,12 @@ def save_json(name: str, value) -> None:
 def upgrade_config(config: dict) -> dict:
     """
     Older settings in today's shape: from before several gists ({gist, salt},
-    one gist whose passphrase is the old Keychain entry), and from before
-    calendars per gist (one top-level `calendars` list, given to every gist).
+    one gist whose passphrase is the old Keychain entry), from before
+    calendars per gist (one top-level `calendars` list, given to every gist),
+    and without adding tasks with Siri (`capture`), removed in 1.27.0.
     """
     config = dict(config)
+    config.pop('capture', None)  # adding tasks with Siri, removed in 1.27.0
     if 'gists' not in config and 'gist' in config:
         config['gists'] = [{'id': config.pop('gist'), 'salt': config.pop('salt'), 'legacy': True}]
     shared = config.pop('calendars', None)
@@ -734,9 +734,14 @@ def sync_once(config: dict, keys: dict, gh: GitHub, state: dict, read=read_calen
         state['remindersError'] = sync_reminders(config['reminders'], lists, reminder_state, remind)
         if reminders is not None:
             write_ticks(config, keys, gh, state, reminder_state, lists)
-            if config.get('capture'):
-                write_inbox(config, keys, gh, state, reminder_state, lists, today, remind)
     known = {g['id'] for g in config['gists']}
+    for g in listing:
+        if g['id'] in known and g.get('inbox'):
+            try:
+                gh.delete(g['id'], INBOX_FILE)  # an old helper's file for adding tasks with Siri, removed in 1.27.0
+                print(f'{now_iso()} Removed the old inbox.json from gist {g["id"][:8]}…: adding tasks with Siri was removed.', flush=True)
+            except HelperError:
+                pass  # tried again at the next reading
     for g in listing:
         if g['id'] in known:
             continue
@@ -788,66 +793,6 @@ def write_ticks(config: dict, keys: dict, gh: GitHub, state: dict, reminder_stat
             gs['ticksHash'] = h
         except HelperError as e:
             gs['error'] = str(e)
-
-
-def this_mac() -> str:
-    """This Mac's name, as inbox.json records which Mac takes captures in."""
-    return platform.node() or 'this Mac'
-
-
-def write_inbox(config: dict, keys: dict, gh: GitHub, state: dict, reminder_state: dict, lists: dict,
-                today: dt.date, remind=None) -> None:
-    """
-    Adding tasks with Siri (FR-21.12): read the capture list, delete what the
-    gist already holds, and write the rest to the chosen gist's inbox.json:
-    {format, list, mac, day, entries}, encrypted with its key (envelope app
-    mytasks-inbox), when it changed. `day` makes it change daily, so the app
-    sees the helper is running. A problem is kept in state['captureError'].
-    """
-    settings = config['capture']
-    g = next((x for x in config['gists'] if x['id'] == settings['gist']), None)
-    gs = (state.get('gists') or {}).get(settings['gist']) or {}
-    if g is None or gs.get('stopped'):
-        state['captureError'] = 'The gist chosen for adding tasks is not set up. Run setup again.'
-        return
-    try:
-        entries = reminders.capture(settings, lists.get(g['id']), reminder_state, **({'js': remind} if remind else {}))
-    except reminders.RemindersError as e:
-        state['captureError'] = str(e)
-        return
-    if g['id'] not in lists:
-        state['captureError'] = None  # the gist couldn't be read this time: tried again next time
-        return
-    payload = {'format': 1, 'list': settings['title'], 'mac': this_mac(), 'day': today.isoformat(), 'entries': entries}
-    h = digest(payload)
-    state['captureWaiting'] = len(entries)
-    if h != gs.get('inboxHash'):
-        try:
-            sealed = seal(keys[g['id']], g['salt'], json.dumps(payload, separators=(',', ':')), now_iso(), app=INBOX_APP)
-            gh.write(g['id'], INBOX_FILE, json.dumps(sealed))
-            gs['inboxHash'] = h
-        except HelperError as e:
-            state['captureError'] = str(e)
-            return
-    state['captureError'] = None
-
-
-def other_mac(gh: GitHub, gist: dict, today: dt.date):
-    """The name of another Mac taking captures into `gist` ({id, passphrase}), or None."""
-    content = gh.file(gist['id'], INBOX_FILE)
-    env = parse_envelope(content, INBOX_APP) if content is not None else None
-    if not env:
-        return None
-    try:
-        payload = json.loads(unseal(derive_key(gist['passphrase'], env['kdf']['salt']), env))
-    except (HelperError, ValueError):
-        return None
-    mac, day = payload.get('mac'), payload.get('day')
-    try:
-        recent = (today - dt.date.fromisoformat(day)).days <= OTHER_MAC_DAYS
-    except (TypeError, ValueError):
-        recent = False
-    return mac if recent and isinstance(mac, str) and mac != this_mac() else None
 
 
 def all_stopped(config: dict, state: dict) -> bool:
@@ -984,14 +929,6 @@ def status_lines(config: dict, state: dict, reminder_state=None) -> list:
         lines.append(line + (f' {state["remindersError"]}' if state.get('remindersError') else ''))
     else:
         lines.append('Reminders: off. Run setup again to choose a Reminders list.')
-    capture = config.get('capture')
-    if capture:
-        into = next((g.get('name') for g in config['gists'] if g['id'] == capture['gist']), None) or 'your gist'
-        line = (f'Adding tasks with Siri: from the list "{capture["title"]}" into {into}, '
-                f'{plural(state.get("captureWaiting", 0), "reminder")} waiting.')
-        lines.append(line + (f' {state["captureError"]}' if state.get('captureError') else ''))
-    else:
-        lines.append('Adding tasks with Siri: off. Run setup again to switch it on.')
     in_list = reminders.counts(reminder_state or {}) if settings and reminders else {}
     ticked = reminders.waiting(reminder_state or {}) if settings and reminders else {}
     lines.append(f'Last check: {state.get("lastCheck") or "never"}')
@@ -1092,7 +1029,7 @@ def choose(prompt: str, count: int, allow_many: bool, allow_none: bool = False, 
 
 def pick_every(ask=ask) -> int:
     """Setup's question: the minutes between readings, MIN_EVERY to MAX_EVERY, Enter for DEFAULT_EVERY."""
-    print('\nHow often the helper reads: tasks you add with Siri, and new or changed reminder times, reach')
+    print('\nHow often the helper reads: new or changed reminder times, and reminders you tick, reach')
     print('Reminders and My Tasks at the next reading, so fewer minutes means sooner.')
     picked = choose(f'Minutes between readings, {MIN_EVERY} to {MAX_EVERY} (Enter for {DEFAULT_EVERY}): ', MAX_EVERY, False, ask=ask)
     return picked[0] if picked else DEFAULT_EVERY
@@ -1182,16 +1119,8 @@ def cmd_setup() -> int:
         choice = reminders.choose_list(ask=ask, current=before_config.get('reminders'))
         if choice:
             choice = reminders.make_list(choice)
-        capture = reminders.choose_capture(choice, [{'id': g['id'], 'name': g['name']} for g in opened], ask=ask) if choice else None
     except reminders.RemindersError as e:
         raise HelperError(str(e)) from None
-    if capture:
-        gist = next(g for g in opened if g['id'] == capture['gist'])
-        other = other_mac(gh, gist, dt.date.today())
-        if other:
-            print(f'Another Mac, {other}, already takes in what you add with Siri. Only one Mac can:')
-            print('to move it here, run setup on that Mac and answer No to adding tasks with Siri. It stays off here.')
-            capture = None
     keychain_set(TOKEN_ACCOUNT, gh.token)
     for g in opened:
         keychain_set(passphrase_account(g['id']), g['passphrase'])
@@ -1201,15 +1130,6 @@ def cmd_setup() -> int:
     config = {'gists': config_gists, 'months': months, 'every': every, 'awake': awake}
     if choice:
         config['reminders'] = choice
-    if capture:
-        config['capture'] = {k: capture[k] for k in ('list', 'title', 'gist')}
-    was = before_config.get('capture')
-    if was and (not capture or was.get('gist') != capture['gist']):
-        try:
-            if gh.file(was['gist'], INBOX_FILE) is not None:
-                gh.delete(was['gist'], INBOX_FILE)  # so the app stops expecting captures there
-        except HelperError:
-            pass
     stopped = stop()  # a helper still running would save its old pairing over the new one
     save_json(CONFIG_FILE, config)
     save_json(STATE_FILE, {})  # the next start writes calendar.json at once
@@ -1218,13 +1138,10 @@ def cmd_setup() -> int:
         reminder_state = {}  # a new list starts with no pairing
     if choice:
         reminder_state['list'] = choice['list']
-    if capture:
-        reminder_state['captureSeen'] = capture['seen']
     save_json(REMINDERS_STATE_FILE, reminder_state)
     print(f'\nSaved: this month and {months} months ahead, for '
           + ', '.join(f'{g["name"]} ({len(g["calendars"])} calendars)' for g in opened) + '.')
     print(f'Reminders: in the list "{choice["title"]}".' if choice else 'Reminders: off.')
-    print(f'Adding tasks with Siri: from the list "{capture["title"]}" into {gist["name"]}.' if capture else 'Adding tasks with Siri: off.')
     if len(opened) < len(gists):
         print(f'Skipped: {len(gists) - len(opened)} gists. Run setup again to include them.')
     print(f'Reading every {every} {"minute" if every == 1 else "minutes"}' + (', keeping this Mac awake while it runs.' if awake else '.'))
@@ -1238,7 +1155,7 @@ def cmd_setup() -> int:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description='Calendar events for My Tasks: writes calendar.json to your gist.')
     sub = parser.add_subparsers(dest='command', required=True)
-    sub.add_parser('setup', help='token, passphrases, calendars, months ahead, the Reminders list and adding tasks with Siri')
+    sub.add_parser('setup', help='token, passphrases, calendars, months ahead and the Reminders list')
     for name, text in (('start', 'read in the background, every N minutes'), ('run', argparse.SUPPRESS)):
         p = sub.add_parser(name, help=text)
         p.add_argument('--every', type=every_minutes, default=None, metavar='MINUTES',

@@ -18,7 +18,7 @@ class Problems {
 
   /** Log a failure of `where` and show it in the sidebar. */
   record(where: ProblemSource, e: unknown): void {
-    console.error(where === 'error' ? 'Unexpected error' : where === 'capture' ? 'Adding tasks with Siri' : `The ${where} check failed`, e);
+    console.error(where === 'error' ? 'Unexpected error' : `The ${where} check failed`, e);
     const p: Problem = { at: Date.now(), version: versionLabel(), where, ...describeError(e) };
     this.log = addProblem(this.log, p);
     save(this.log);
