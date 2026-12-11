@@ -43,8 +43,9 @@ python3 -m pip install --user cryptography</code></pre>
 <h2 id="check">Check that it's working</h2>
 <p>Within a few minutes the events appear: allow up to the helper's interval after setup, plus the app's next sync.</p>
 <ul>
-  <li><strong>Settings › Calendar and reminders</strong>, under <strong>Calendar Events</strong>, says when the helper last wrote the events. Until it first writes to your tasks, it says only "Calendar events and reminders need the My Tasks helper on a Mac."</li>
-  <li><strong>Settings › Sync and gists</strong> shows <strong>Calendar helper last updated</strong> beside the last sync. The helper writes only when something changed, so on a quiet calendar that time can be days old while it's running.</li>
+  <li><strong>Settings › Calendar and reminders</strong>, under <strong>Calendar Events</strong>, says when the helper last wrote the events, and <strong>Your Mac last checked in</strong> with the time. The helper checks in at least every six hours while it runs, even when nothing changed. Until it first writes to your tasks, it says only "Calendar events and reminders need the My Tasks helper on a Mac."</li>
+  <li>If something is wrong, or the helper hasn't checked in for two days, a <strong>Mac helper</strong> line shows at the bottom of the sidebar, and Settings › Calendar and reminders says what to do. See <a href="/guide/troubleshooting/#helper">Mac helper problems</a>.</li>
+  <li><strong>Settings › Sync and gists</strong> shows <strong>Calendar helper last updated</strong> beside the last sync: when the events or ticks last changed, which on a quiet calendar can be days ago.</li>
   <li>On the Mac, in Terminal, <code>cd ~/MyTasksHelper &amp;&amp; python3 calendar_sync.py status</code> says whether it's running and when it last wrote. <code>python3 calendar_sync.py stop</code> stops it.</li>
 </ul>
 

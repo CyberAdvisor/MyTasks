@@ -9,7 +9,10 @@
   how near the gist's limits it is (NFR-7), with a link to the Guide's
   section on making room.
   Above them all, the latest problem on this device (FR-25.2), such as "The
-  daily check failed", in red; clicking it opens its details.
+  daily check failed", in red; clicking it opens its details. Below the
+  sync message, the first thing the Mac helper's status says (1.28.0), such
+  as "Mac helper: no calendar access", with Fix opening Settings › Calendar
+  and reminders, where they're all explained.
   Clicking the bottom line (its icon and text) syncs now, as Settings › Sync
   Now does (Michael, 2026-11-18); not while a sync is running.
 -->
@@ -25,6 +28,7 @@
   import { siteUrl } from '../lib/website';
   import { problems } from '../lib/state/problems.svelte';
   import { problemTitle } from '../lib/model/problems';
+  import { helperNoticeList } from '../lib/calendar/helperStatus';
 
   /** Shown at the right of the bottom line. */
   let { children }: { children?: Snippet } = $props();
@@ -78,6 +82,12 @@
       <Icon name="cloud-off" size={13} />
       <span>{message}</span>
     </div>
+  {/if}
+  {#if $helperNoticeList.length}
+    <a href={hrefFor({ kind: 'settings', category: 'calendar' })} class="message">
+      <Icon name="alert" size={13} color="var(--p2)" />
+      <span>{$helperNoticeList[0].line} <span class="fix">Fix</span></span>
+    </a>
   {/if}
   <div class="line">
     <button

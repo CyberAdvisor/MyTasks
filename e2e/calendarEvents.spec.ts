@@ -188,6 +188,19 @@ test('Settings shows how to set up the helper until it writes this gist, then th
   await addTicks(gh, [], ticksAt);
   await page.getByText(/^Synced /).click();
   await expect(lastWrite).toContainText(`Calendar helper last updated ${whenSynced(ticksAt.toISOString())}`);
+
+  // The helper's status (1.28.0): a problem it reports shows in the sidebar, and Fix opens what to do.
+  const files = gh.gists.get([...gh.gists.keys()][0])!.files;
+  const status = (problems: string[]) => ({ content: JSON.stringify({ app: 'mytasks-helper', format: 1, checkedAt: new Date().toISOString(), problems }) });
+  files['helper.json'] = status(['calendar-access']);
+  await page.getByText(/^Synced /).click();
+  const line = page.getByRole('link', { name: 'Mac helper: no calendar access Fix' });
+  await line.click();
+  await expect(page.getByRole('alert').filter({ hasText: 'Privacy & Security › Calendars' })).toBeVisible();
+  await expect(page.getByText(/^Your Mac last checked in Today at /)).toBeVisible();
+  files['helper.json'] = status([]);
+  await page.getByText(/^Synced /).click();
+  await expect(line).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

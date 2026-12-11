@@ -1,0 +1,9 @@
+{
+  "app": "mytasks-helper",
+  "format": 1,
+  "checkedAt": "2026-12-11T15:00:00.000Z",
+  "problems": [
+    "passphrase",
+    "reminders-access"
+  ]
+}

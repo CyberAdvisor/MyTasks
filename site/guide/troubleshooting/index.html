@@ -46,7 +46,7 @@
 <p class="crumbs"><a href="/guide/">Guide</a> › Troubleshooting</p>
 <h1>Troubleshooting</h1>
 <p class="lede">What each message means, and what to do: sync errors, an expired token, a changed passphrase, a failed check.</p>
-<div class="toc"><strong>On this page</strong><ol><li><a href="#sync">Sync problems</a></li><li><a href="#app">Other messages</a></li><li><a href="#other">Other problems</a></li><li><a href="#fails">When something fails</a></li><li><a href="#help">Still stuck?</a></li></ol></div>
+<div class="toc"><strong>On this page</strong><ol><li><a href="#sync">Sync problems</a></li><li><a href="#helper">Mac helper problems</a></li><li><a href="#app">Other messages</a></li><li><a href="#other">Other problems</a></li><li><a href="#fails">When something fails</a></li><li><a href="#help">Still stuck?</a></li></ol></div>
 <h2 id="sync">Sync problems</h2>
 <p>Your tasks are kept in your own GitHub account, encrypted with your passphrase; the app and its messages call the stored copy your <em>gist</em>.</p>
 <p>A sync problem shows at the bottom of the sidebar, with <strong>Fix</strong>, which opens <strong>Settings › Sync and gists</strong>, where the full message is.</p>
@@ -66,6 +66,24 @@
   </tbody>
 </table></div>
 
+<h2 id="helper">Mac helper problems</h2>
+<p>If you use the helper on your Mac for calendar events and reminders, it tells My Tasks how it's doing. A problem shows at the bottom of the sidebar, under the sync line, with <strong>Fix</strong>, which opens <strong>Settings › Calendar and reminders</strong>, where the full message is.</p>
+<div class="table-scroll"><table>
+  <thead><tr><th>You see</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>Mac helper quiet since …</td><td>The helper hasn't checked in for two days. The Mac may be asleep or off: wake it and wait a few minutes. If the line stays, the helper's GitHub token may have expired, or the helper stopped: on the Mac, see <a href="/guide/calendar-events/#check">Check that it's working</a>, and if its token expired, make a new one and run the helper's setup again.</td></tr>
+    <tr><td>Mac helper: no calendar access</td><td>On the Mac, open System Settings › Privacy &amp; Security › Calendars, turn on Shortcuts (or Terminal, if you start the helper there), then run the helper's shortcut again. Until then, reminders and ticks wait too.</td></tr>
+    <tr><td>Mac helper can't read Calendar</td><td>Open Calendar on the Mac to check it works, then restart the Mac. If it keeps happening, report it.</td></tr>
+    <tr><td>Mac helper: no Reminders access</td><td>On the Mac, open System Settings › Privacy &amp; Security › Reminders, turn on Shortcuts (or Terminal), then run the helper's shortcut again.</td></tr>
+    <tr><td>Mac helper: Reminders list missing</td><td>The list the helper uses was deleted or renamed. Run the helper's setup again and choose a list (see <a href="/guide/calendar-events/#again">When to run setup again</a>).</td></tr>
+    <tr><td>Mac helper can't reach Reminders</td><td>Open Reminders on the Mac to check it works, then restart the Mac. If it keeps happening, report it.</td></tr>
+    <tr><td>Mac helper needs downloading again</td><td>A file is missing from the helper's folder. Download the helper again, as in <a href="/guide/calendar-events/#setup">Set up the helper</a>.</td></tr>
+    <tr><td>Mac helper needs the new passphrase</td><td>Your passphrase was changed, so the helper paused these tasks. Run the helper's setup again with the new passphrase.</td></tr>
+    <tr><td>Mac helper hit an error</td><td>It tries again at each reading. If the line stays, on the Mac run its <code>status</code> command (see <a href="/guide/calendar-events/#check">Check that it's working</a>) and report what it says.</td></tr>
+  </tbody>
+</table></div>
+<p>An older helper doesn't report how it's doing: download the helper again to get these messages.</p>
+
 <h2 id="app">Other messages</h2>
 <div class="table-scroll"><table>
   <thead><tr><th>You see</th><th>What to do</th></tr></thead>
@@ -83,7 +101,7 @@
 <h2 id="other">Other problems</h2>
 <ul>
   <li><strong>A list looks different on iPhone and in Safari.</strong> The installed app and Safari keep separate copies. Use the installed app, or connect both to the same tasks in your GitHub account.</li>
-  <li><strong>No calendar events, or no Reminder field.</strong> The helper on your Mac may have stopped, or need its setup run again. See <a href="/guide/calendar-events/#check">Check that it's working</a>.</li>
+  <li><strong>No calendar events, or no Reminder field.</strong> Look for a <a href="#helper">Mac helper</a> line in the sidebar. Without one, the helper may not be set up for these tasks, or be an older one that doesn't report. See <a href="/guide/calendar-events/#check">Check that it's working</a>.</li>
   <li><strong>A shortcut does nothing.</strong> In a browser tab, some keys belong to the browser. See <a href="/guide/keyboard/">Keyboard shortcuts</a>.</li>
   <li><strong>Printing does nothing on iPhone or iPad.</strong> The installed app can't print there. See <a href="/guide/printing/#iphone">Printing</a>.</li>
 </ul>

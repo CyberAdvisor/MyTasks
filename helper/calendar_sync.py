@@ -66,6 +66,13 @@ gets a ticks.json, encrypted with its key, listing its tasks ticked there,
 which the app completes. A problem with Reminders is reported in status; the
 calendar events carry on.
 
+How it's doing (1.28.0): each reading tells My Tasks, in a helper.json in
+each set-up gist, when it last read and what's wrong, as codes the app puts
+into words: {"app": "mytasks-helper", "format": 1, "checkedAt": ...,
+"problems": [...]}. It isn't encrypted and holds no names or events. It's
+written when the problems change, or STATUS_HOURS after it last was, so the
+app can tell a quiet calendar from a helper that has stopped.
+
 Adding tasks with Siri was removed in 1.27.0. Helpers before it wrote what
 was added with Siri to a gist's inbox.json; each reading now removes that
 file from the set-up gists, once, as the app no longer reads it.
@@ -84,6 +91,7 @@ import subprocess
 import sys
 import termios
 import time
+import traceback
 import urllib.error
 import urllib.request
 
@@ -108,6 +116,7 @@ RAW_PREFIX = 'https://gist.githubusercontent.com/'
 TASKS_FILE = 'mytasks.json'
 CALENDAR_FILE = 'calendar.json'
 TICKS_FILE = 'ticks.json'  # reminders ticked in Reminders, for the app to complete (FR-21.11)
+STATUS_FILE = 'helper.json'  # how the helper is doing, for the app to show (report_status)
 INBOX_FILE = 'inbox.json'  # left by helpers before 1.27.0 (adding tasks with Siri): removed
 DESCRIPTION_PREFIX = 'My Tasks · '  # the app's gist description, "My Tasks · <name>" (gistDescription in github.ts)
 REQUEST_TIMEOUT = 30  # seconds, as the app's REQUEST_TIMEOUT_MS
@@ -118,6 +127,8 @@ SALT_BYTES = 16
 IV_BYTES = 12
 ENVELOPE_APP = 'mytasks-calendar'
 TICKS_APP = 'mytasks-ticks'
+STATUS_APP = 'mytasks-helper'
+STATUS_HOURS = 6  # helper.json is written again at least this often, so the app can tell the helper is running
 
 MIN_EVERY, MAX_EVERY, DEFAULT_EVERY = 1, 60, 15  # minutes
 # How far ahead to read: this month and the next 1 to 6 months, 4 by
@@ -134,7 +145,16 @@ NO_REMINDERS_FILE = ('reminders.py is missing from the helper\'s folder. Downloa
 
 
 class HelperError(Exception):
-    """A problem to report in one line, without a traceback."""
+    """
+    A problem to report in one line, without a traceback. `code` names it
+    for My Tasks (helper.json, report_status); None for one the app isn't
+    told about: the next reading may well not have it, and if it lasts the
+    app sees the helper has gone quiet.
+    """
+
+    def __init__(self, message: str, code: str | None = None) -> None:
+        super().__init__(message)
+        self.code = code
 
 
 CHANGED_IN_APP = 'The passphrase was changed in My Tasks. Run setup again with the new passphrase.'
@@ -261,7 +281,10 @@ class GitHub:
             raise HelperError(f'GitHub answered {e.code}.') from None
         except (urllib.error.URLError, TimeoutError, OSError):
             raise HelperError('GitHub could not be reached (offline?).') from None
-        return json.loads(text) if url.startswith(API) and text else text
+        try:
+            return json.loads(text) if url.startswith(API) and text else text
+        except ValueError:
+            raise HelperError('GitHub sent an answer the helper could not read.') from None
 
     def task_gists(self) -> list:
         """
@@ -493,18 +516,23 @@ def read_calendar(days: int, run=subprocess.run) -> dict:
     except subprocess.TimeoutExpired:
         raise HelperError('Reading Calendar took too long; trying again at the next reading.') from None
     if r.returncode != 0:
-        raise HelperError(f'Calendar could not be read: {r.stderr.strip()[:300]}')
-    raw = json.loads(r.stdout)
+        raise HelperError(f'Calendar could not be read: {r.stderr.strip()[:300]}', 'calendar-read')
+    try:
+        raw = json.loads(r.stdout)
+    except ValueError:
+        raise HelperError(f'Calendar gave an answer the helper could not read: {r.stdout.strip()[:300]}', 'calendar-read') from None
     status = raw.get('status')
     if status == NOT_ASKED:
         raise HelperError(
             "macOS's calendar prompt wasn't answered. Run the shortcut (or start the helper) "
-            'again and click Allow when macOS asks.'
+            'again and click Allow when macOS asks.',
+            'calendar-access',
         )
     if status != FULL_ACCESS:
         raise HelperError(
             'No calendar access. In System Settings > Privacy & Security > Calendars, turn on '
-            'Shortcuts (or Terminal, when running it there) with full access, then start the helper again.'
+            'Shortcuts (or Terminal, when running it there) with full access, then start the helper again.',
+            'calendar-access',
         )
     return raw
 
@@ -731,7 +759,7 @@ def sync_once(config: dict, keys: dict, gh: GitHub, state: dict, read=read_calen
             gs['error'] = str(e)
     if with_reminders:
         reminder_state = reminder_state if reminder_state is not None else {}
-        state['remindersError'] = sync_reminders(config['reminders'], lists, reminder_state, remind)
+        state['remindersError'], state['remindersProblem'] = sync_reminders(config['reminders'], lists, reminder_state, remind)
         if reminders is not None:
             write_ticks(config, keys, gh, state, reminder_state, lists)
     known = {g['id'] for g in config['gists']}
@@ -760,15 +788,15 @@ def sync_once(config: dict, keys: dict, gh: GitHub, state: dict, read=read_calen
 
 
 def sync_reminders(settings: dict, lists: dict, reminder_state: dict, remind=None):
-    """One pass of reminders.sync; the problem to report, or None."""
+    """One pass of reminders.sync; the problem to report and its code for the app, or (None, None)."""
     if reminders is None:
-        return NO_REMINDERS_FILE
+        return NO_REMINDERS_FILE, 'reminders-file'
     try:
         reminders.sync(settings, lists, reminder_state, **({'js': remind} if remind else {}))
     except reminders.RemindersError as e:
-        return str(e)
+        return str(e), e.code
     reminder_state['lastSync'] = now_iso()
-    return None
+    return None, None
 
 
 def write_ticks(config: dict, keys: dict, gh: GitHub, state: dict, reminder_state: dict, lists: dict) -> None:
@@ -795,10 +823,76 @@ def write_ticks(config: dict, keys: dict, gh: GitHub, state: dict, reminder_stat
             gs['error'] = str(e)
 
 
+def run_problems(config: dict, state: dict, error=None) -> list:
+    """
+    The codes for the app from one reading: what stopped it (`error`, a
+    HelperError's code, or 'unexpected' for anything else), and the
+    Reminders problem the last reminders pass had.
+    """
+    codes = {error} if error else set()
+    if config.get('reminders') and state.get('remindersProblem'):
+        codes.add(state['remindersProblem'])
+    return sorted(codes)
+
+
+def status_file(checked_at: str, problems: list) -> dict:
+    """helper.json's contents: when the helper last read, and what's wrong, as codes."""
+    return {'app': STATUS_APP, 'format': 1, 'checkedAt': checked_at, 'problems': problems}
+
+
+def report_status(config: dict, gh: GitHub, state: dict, problems: list, now: float | None = None) -> None:
+    """
+    Tell My Tasks how the helper is doing: helper.json in each set-up gist,
+    with when it last read and what's wrong ('passphrase' too for a gist whose
+    passphrase was changed). Unencrypted, as the setup marker is, and holding
+    only a time and codes, so the app can read it after a passphrase change.
+    Written when the problems change, or once STATUS_HOURS have passed, so a
+    quiet calendar still shows the helper is running without a gist revision
+    at every reading. A write that fails is tried again at the next reading.
+    """
+    now = time.time() if now is None else now
+    gists = state.setdefault('gists', {})
+    for g in config['gists']:
+        gs = gists.setdefault(g['id'], {})
+        if gs.get('error') == NOT_FOUND:
+            continue
+        mine = sorted(set(problems) | ({'passphrase'} if gs.get('stopped') else set()))
+        if mine == gs.get('statusProblems') and now - (gs.get('statusAt') or 0) < STATUS_HOURS * 3600:
+            continue
+        try:
+            gh.write(g['id'], STATUS_FILE, json.dumps(status_file(iso(now), mine)))
+            gs.update(statusAt=now, statusProblems=mine)
+        except HelperError:
+            pass
+
+
 def all_stopped(config: dict, state: dict) -> bool:
     """Whether every set-up gist's passphrase was changed, leaving nothing to write to."""
     gists = state.get('gists') or {}
     return all((gists.get(g['id']) or {}).get('stopped') for g in config['gists'])
+
+
+def read_once(config: dict, keys: dict, gh: GitHub, state: dict, reminder_state: dict, sync=None) -> None:
+    """
+    One reading of the background loop: sync_once (or `sync`, in tests), its
+    problems logged and told to My Tasks (report_status). Nothing it raises
+    stops the loop: an unexpected error is logged with its traceback, told
+    to the app as 'unexpected', and the next reading tries again.
+    """
+    error = None
+    try:
+        (sync or sync_once)(config, keys, gh, state, reminder_state=reminder_state)
+        state['error'] = None
+    except HelperError as e:
+        state['error'], error = str(e), e.code
+        print(f'{now_iso()} {e}', flush=True)
+    except Exception as e:  # noqa: BLE001
+        state['error'], error = f'Unexpected error: {e!r}'[:300], 'unexpected'
+        print(f'{now_iso()} {state["error"]}', flush=True)
+        traceback.print_exc()
+    if state.get('remindersError'):
+        print(f'{now_iso()} Reminders: {state["remindersError"]}', flush=True)
+    report_status(config, gh, state, run_problems(config, state, error))
 
 
 def run_loop(every: int) -> int:
@@ -817,14 +911,7 @@ def run_loop(every: int) -> int:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     try:
         while True:
-            try:
-                sync_once(config, keys, gh, state, reminder_state=reminder_state)
-                state['error'] = None
-            except HelperError as e:
-                state['error'] = str(e)
-                print(f'{now_iso()} {e}', flush=True)
-            if state.get('remindersError'):
-                print(f'{now_iso()} Reminders: {state["remindersError"]}', flush=True)
+            read_once(config, keys, gh, state, reminder_state)
             save_json(STATE_FILE, state)
             if config.get('reminders'):
                 save_json(REMINDERS_STATE_FILE, reminder_state)

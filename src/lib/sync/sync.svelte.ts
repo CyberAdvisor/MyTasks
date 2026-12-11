@@ -35,6 +35,7 @@ import { exclusive } from './lock';
 import { onReturn } from '../pwa/onReturn';
 import { receiveCalendar, showSavedCalendar } from '../calendar/calendar';
 import { receiveTicks } from '../reminders/ticks';
+import { receiveHelperStatus } from '../calendar/helperStatus';
 import { adoptNotes, prepareNotesRestore, rewriteNotes, writeRestoredNotes } from '../notes/sync';
 import { applyNotes, deleteNotesDb } from '../notes/store';
 import type { DayNote } from '../notes/model';
@@ -246,7 +247,7 @@ export class SyncEngine {
             () =>
               syncOnce(
                 config,
-                (file) => receiveCalendar(config, file),
+                (file, helper) => (receiveHelperStatus(helper), receiveCalendar(config, file)),
                 (lost) => this.noteLost(lost),
                 (file) => receiveTicks(config, file),
               ),

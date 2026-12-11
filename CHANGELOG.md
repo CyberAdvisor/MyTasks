@@ -4,6 +4,21 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.28.0"></a>
+
+## 1.28.0 — 2026-12-11
+
+The app and the calendar helper change: copy the helper's two files again (as in the Guide's setup steps) and restart it with the shortcut.
+
+### Added
+
+- The calendar helper tells My Tasks how it's doing. Each reading, it writes a small file, helper.json, to each of your gists: when it last checked in, and a code for anything wrong (no calendar or Reminders access, the Reminders list missing, a changed passphrase, an unexpected error). It's rewritten when something changes, or every six hours, and isn't encrypted, so My Tasks can read it after a passphrase change; it holds no events, tasks or names (see the Privacy page). Before, a helper that failed or stopped left only a log on the Mac, and My Tasks showed old events and silent reminders with no sign of why.
+- A **Mac helper** line at the bottom of the sidebar, under the sync line, when the helper reports a problem or hasn't checked in for two days, with Fix opening Settings › Calendar and reminders. There, each problem is explained with what to do, and **Your Mac last checked in** shows the time. The Guide's Troubleshooting has a new section, [Mac helper problems](https://mytasks.fyi/guide/troubleshooting/#helper).
+
+### Fixed
+
+- An unexpected error in the helper (such as an answer from Calendar, Reminders or GitHub it couldn't read) stopped it until the shortcut next ran. It's now logged, reported to the app, and the next reading tries again.
+
 <a id="v1.27.1"></a>
 
 ## 1.27.1 — 2026-12-11

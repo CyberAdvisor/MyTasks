@@ -3,7 +3,9 @@
   this gist's calendar file, show or hide its events, when it last wrote them,
   whether reminders are on, or why they can't be read; with the helper's
   setup marker, only that it must be set up for this gist; with no file, only
-  a pointer to the Guide's setup.
+  a pointer to the Guide's setup. With the helper's status (1.28.0), when it
+  last checked in, and each problem it reports, or that it has gone quiet,
+  with what to do.
 -->
 <script lang="ts">
   import Icon from '../../components/Icon.svelte';
@@ -12,6 +14,7 @@
   import * as repo from '../../lib/db/repo';
   import { calendar, helperState, remindersOn } from '../../lib/calendar/calendar';
   import { formatTimestamp } from '../../lib/model/dates';
+  import { helperNoticeList, helperStatus } from '../../lib/calendar/helperStatus';
 
   /** Whether the Mac helper has written this gist's calendar file (the section's three states). */
   let helper = $derived(helperState($calendar));
@@ -39,7 +42,7 @@
       />
       <span>Show calendar events in Today and Scheduled</span>
     </label>
-    {#if $calendar.problem === 'passphrase'}
+    {#if $calendar.problem === 'passphrase' && !$helperStatus?.problems.includes('passphrase')}
       <p class="sync-problem" role="alert">
         <Icon name="alert" size={15} color="var(--danger)" /> The calendar events were written with a different passphrase.
         On your Mac, run the calendar helper’s setup again.
@@ -57,6 +60,15 @@
       </p>
     {:else}
       <p class="help">No calendar events yet.</p>
+    {/if}
+    {#each $helperNoticeList as notice (notice.line)}
+      <p class="sync-problem" role="alert">
+        <Icon name="alert" size={15} color="var(--p2)" />
+        {notice.text} <SiteLink page="guideCalendar" hash="check">Check that it’s working</SiteLink>
+      </p>
+    {/each}
+    {#if $helperStatus}
+      <p class="help">Your Mac last checked in {formatTimestamp($helperStatus.checkedAt)}.</p>
     {/if}
     {#if $remindersOn}
       <p class="help">

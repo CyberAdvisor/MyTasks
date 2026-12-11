@@ -11,6 +11,8 @@ import marker from '../helper/testdata/calendar-setup-marker.json?raw';
 import { deriveKey, KDF_ITERATIONS, parseEnvelope, unseal, type Envelope } from '../src/lib/sync/crypto';
 import { readCalendar } from '../src/lib/calendar/events';
 import { isSetupMarker } from '../src/lib/calendar/calendar';
+import status from '../helper/testdata/helper-status.json?raw';
+import { helperNotices, readHelperStatus, STALE_HOURS } from '../src/lib/calendar/helperStatus';
 
 describe('calendar.json from the helper', () => {
   it('decrypts with the gist passphrase and holds the events with their details', async () => {
@@ -51,5 +53,46 @@ describe('calendar.json from the helper', () => {
     expect(isSetupMarker(fixture)).toBe(false);
     expect(isSetupMarker(JSON.stringify({ ...JSON.parse(marker), app: 'mytasks' }))).toBe(false);
     expect(isSetupMarker('not json')).toBe(false);
+  });
+});
+
+describe('helper.json: how the helper is doing (1.28.0)', () => {
+  const checked = Date.parse('2026-12-11T15:00:00.000Z');
+  const at = (hours: number) => new Date(checked + hours * 3_600_000);
+
+  it('reads the helper\'s file and puts each code into words with a step', () => {
+    const s = readHelperStatus(status);
+    expect(s).toEqual({ checkedAt: '2026-12-11T15:00:00.000Z', problems: ['passphrase', 'reminders-access'] });
+    const notices = helperNotices(s, at(1));
+    expect(notices.map((n) => n.line)).toEqual(['Mac helper needs the new passphrase', 'Mac helper: no Reminders access']);
+    expect(notices[1].text).toContain('System Settings › Privacy & Security › Reminders');
+    expect(helperNotices({ checkedAt: s!.checkedAt, problems: ['from-a-later-helper'] }, at(1))[0].text).toContain('Update My Tasks');
+    expect(helperNotices({ checkedAt: s!.checkedAt, problems: [] }, at(1))).toEqual([]);
+    expect(helperNotices(null, at(1000))).toEqual([]); // a helper before 1.28.0: nothing said
+  });
+
+  it('says the helper has gone quiet only after STALE_HOURS, naming the likely causes', () => {
+    const s = { checkedAt: '2026-12-11T15:00:00.000Z', problems: [] };
+    expect(helperNotices(s, at(STALE_HOURS))).toEqual([]);
+    const [quiet] = helperNotices(s, at(STALE_HOURS + 1));
+    expect(quiet.line).toMatch(/^Mac helper quiet since /);
+    expect(quiet.text).toMatch(/asleep or off.*token may have expired or the helper stopped/);
+  });
+
+  it('refuses a file that doesn\'t fit, field by field', () => {
+    const good = JSON.parse(status) as Record<string, unknown>;
+    for (const bad of [
+      'not JSON',
+      JSON.stringify({ ...good, app: 'mytasks-calendar' }),
+      JSON.stringify({ ...good, format: 2 }),
+      JSON.stringify({ ...good, checkedAt: 'yesterday' }),
+      JSON.stringify({ ...good, problems: 'passphrase' }),
+      JSON.stringify({ ...good, problems: [''] }),
+      JSON.stringify({ ...good, problems: ['x'.repeat(41)] }),
+      JSON.stringify({ ...good, problems: Array(11).fill('unexpected') }),
+    ]) {
+      expect(readHelperStatus(bad)).toBeNull();
+    }
+    expect(readHelperStatus(null)).toBeNull();
   });
 });

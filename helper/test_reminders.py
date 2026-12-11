@@ -396,11 +396,13 @@ class Setup(unittest.TestCase):
     def test_access_messages(self):
         for status, words in ((rm.NOT_ASKED, "prompt wasn't answered"), (2, 'Privacy & Security > Reminders')):
             run = mock.Mock(return_value=mock.Mock(returncode=0, stdout=json.dumps({'status': status}), stderr=''))
-            with self.assertRaisesRegex(rm.RemindersError, words):
+            with self.assertRaisesRegex(rm.RemindersError, words) as caught:
                 rm.run_js({'action': 'lists'}, run=run)
+            self.assertEqual(caught.exception.code, 'reminders-access')
         run = mock.Mock(return_value=mock.Mock(returncode=0, stdout=json.dumps({'status': rm.FULL_ACCESS, 'missingList': True}), stderr=''))
-        with self.assertRaisesRegex(rm.RemindersError, 'Run setup again'):
+        with self.assertRaisesRegex(rm.RemindersError, 'Run setup again') as caught:
             rm.run_js({'action': 'read', 'list': LIST}, run=run)
+        self.assertEqual(caught.exception.code, 'reminders-list')
         self.assertIn('requestFullAccessToRemindersWithCompletion', rm.REMINDERS_JS)
 
     def test_request_on_standard_input(self):
@@ -493,15 +495,19 @@ class WithTheCalendar(unittest.TestCase):
 
     def test_a_reminders_problem_leaves_the_calendar_alone(self):
         def broken(request):
-            raise rm.RemindersError('No Reminders access.')
+            raise rm.RemindersError('No Reminders access.', 'reminders-access')
         self.assertEqual(self.sync(broken), 1)
         self.assertEqual(self.state['remindersError'], 'No Reminders access.')
         self.assertIsNone(self.state['gists']['g1']['error'])
+        self.assertEqual(cs.run_problems(self.config, self.state), ['reminders-access'])  # told to the app (helper.json)
+        self.sync()
+        self.assertEqual(cs.run_problems(self.config, self.state), [])
 
     def test_an_older_download_without_reminders_py_says_so(self):
         with mock.patch.object(cs, 'reminders', None):
             self.sync()
         self.assertEqual(self.state['remindersError'], cs.NO_REMINDERS_FILE)
+        self.assertEqual(cs.run_problems(self.config, self.state), ['reminders-file'])
 
 
 if __name__ == '__main__':

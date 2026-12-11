@@ -29,6 +29,7 @@ import calendar_sync as cs  # noqa: E402
 
 FIXTURE = os.path.join(os.path.dirname(__file__), 'testdata', 'calendar-envelope.json')
 MARKER_FIXTURE = os.path.join(os.path.dirname(__file__), 'testdata', 'calendar-setup-marker.json')
+STATUS_FIXTURE = os.path.join(os.path.dirname(__file__), 'testdata', 'helper-status.json')
 PASSPHRASE = 'correct horse battery staple'
 SALT = base64.b64encode(bytes(range(16))).decode()
 IV = bytes(range(100, 112))
@@ -335,6 +336,68 @@ class Syncing(unittest.TestCase):
             self.assertIsNone(cs.description_name(none))
 
 
+class Status(unittest.TestCase):
+    """helper.json: how the helper is doing, for My Tasks to show (1.28.0)."""
+
+    def setUp(self):
+        self.config = {'gists': [{'id': 'g1', 'salt': SALT, 'name': 'Home', 'calendars': ['work']},
+                                 {'id': 'g2', 'salt': OTHER_SALT, 'name': 'Work', 'calendars': ['work']}], 'months': 1}
+        self.keys = {'g1': cs.derive_key(PASSPHRASE, SALT), 'g2': cs.derive_key(PASSPHRASE, OTHER_SALT)}
+        self.gh, self.state = FakeGitHub({'g1': SALT, 'g2': OTHER_SALT}), {}
+
+    def status(self, gist_id):
+        return json.loads(self.gh.gists[gist_id][cs.STATUS_FILE])
+
+    def read(self, sync=None):
+        with mock.patch('builtins.print'), redirect_stderr(io.StringIO()):
+            cs.read_once(self.config, self.keys, self.gh, self.state, {},
+                         sync=sync or (lambda *a, **kw: cs.sync_once(*a, read=lambda days: raw(event()), today=TODAY, **kw)))
+
+    def test_fixture(self):
+        # The app reads this file (tests/calendarEnvelope.test.ts).
+        with open(STATUS_FIXTURE) as f:
+            self.assertEqual(json.load(f), cs.status_file('2026-12-11T15:00:00.000Z', ['passphrase', 'reminders-access']))
+
+    def test_written_when_the_problems_change_or_hours_later(self):
+        cs.report_status(self.config, self.gh, self.state, [], now=1000.0)
+        self.assertEqual(self.status('g1'), cs.status_file(cs.iso(1000.0), []))
+        self.assertEqual(self.status('g2')['problems'], [])
+        cs.report_status(self.config, self.gh, self.state, [], now=1000.0 + 3600)
+        self.assertEqual(len(self.gh.writes), 2)  # nothing new within STATUS_HOURS: no gist revision
+        cs.report_status(self.config, self.gh, self.state, ['calendar-access'], now=1000.0 + 3600)
+        self.assertEqual(self.status('g1')['problems'], ['calendar-access'])
+        later = 1000.0 + 3600 + cs.STATUS_HOURS * 3600
+        cs.report_status(self.config, self.gh, self.state, ['calendar-access'], now=later)
+        self.assertEqual(self.status('g1')['checkedAt'], cs.iso(later))
+        self.assertEqual(len(self.gh.writes), 6)
+
+    def test_a_changed_passphrase_and_a_missing_gist(self):
+        self.state['gists'] = {'g1': {'stopped': True}, 'g2': {'error': cs.NOT_FOUND}}
+        cs.report_status(self.config, self.gh, self.state, ['reminders-list'], now=1000.0)
+        self.assertEqual(self.status('g1')['problems'], ['passphrase', 'reminders-list'])
+        self.assertNotIn(cs.STATUS_FILE, self.gh.gists['g2'])
+
+    def test_an_unexpected_error_is_told_and_the_next_reading_goes_on(self):
+        def broken(*a, **kw):
+            raise ValueError('bad answer')
+        self.read(broken)
+        self.assertEqual(self.status('g1')['problems'], ['unexpected'])
+        self.assertIn('bad answer', self.state['error'])
+        self.read()
+        self.assertEqual(self.status('g1')['problems'], [])
+        self.assertIsNone(self.state['error'])
+
+    def test_calendar_access_is_told_but_a_slow_reading_is_not(self):
+        def refused(*a, **kw):
+            raise cs.HelperError('No calendar access.', 'calendar-access')
+        def slow(*a, **kw):
+            raise cs.HelperError('Reading Calendar took too long; trying again at the next reading.')
+        self.read(refused)
+        self.assertEqual(self.status('g1')['problems'], ['calendar-access'])
+        self.read(slow)
+        self.assertEqual(self.status('g1')['problems'], [])
+
+
 class Commands(unittest.TestCase):
     def test_every_is_whole_minutes_from_1_to_60(self):
         self.assertEqual(cs.every_minutes('1'), 1)
@@ -397,11 +460,17 @@ class Commands(unittest.TestCase):
     def test_calendar_access_messages(self):
         def answer(status):
             return lambda args, input=None, **kw: subprocess.CompletedProcess(args, 0, json.dumps({'status': status}), '')
-        with self.assertRaisesRegex(cs.HelperError, 'click Allow'):
+        with self.assertRaisesRegex(cs.HelperError, 'click Allow') as caught:
             cs.read_calendar(7, answer(cs.NOT_ASKED))  # the prompt went unanswered
+        self.assertEqual(caught.exception.code, 'calendar-access')
         for refused in (1, 2):  # restricted, denied
-            with self.assertRaisesRegex(cs.HelperError, 'Privacy & Security > Calendars'):
+            with self.assertRaisesRegex(cs.HelperError, 'Privacy & Security > Calendars') as caught:
                 cs.read_calendar(7, answer(refused))
+            self.assertEqual(caught.exception.code, 'calendar-access')
+        garbled = lambda args, input=None, **kw: subprocess.CompletedProcess(args, 0, 'not JSON', '')
+        with self.assertRaisesRegex(cs.HelperError, 'could not read') as caught:
+            cs.read_calendar(7, garbled)  # an answer it can't read: reported, not a crash
+        self.assertEqual(caught.exception.code, 'calendar-read')
 
     def test_calendar_script_asks_for_access_when_macos_has_not_asked(self):
         run_fn = cs.CALENDAR_JS[cs.CALENDAR_JS.index('function run(argv)'):]

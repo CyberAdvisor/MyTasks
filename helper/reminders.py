@@ -67,7 +67,15 @@ TICK_DAYS = 30  # a tick waits this long at most for the app to apply it
 
 
 class RemindersError(Exception):
-    """A problem with Reminders, reported in one line; the calendar carries on."""
+    """
+    A problem with Reminders, reported in one line; the calendar carries on.
+    `code` names it for My Tasks (calendar_sync's helper.json): access, the
+    list, or reading; None for one that the next reading may well not have.
+    """
+
+    def __init__(self, message: str, code: str | None = 'reminders-read') -> None:
+        super().__init__(message)
+        self.code = code
 
 
 # ---------------------------------------------------------------------------
@@ -265,22 +273,27 @@ def run_js(request: dict, run=subprocess.run) -> dict:
         r = run(['osascript', '-l', 'JavaScript', '-'], input=js_input(request),
                 capture_output=True, text=True, timeout=TIMEOUT)
     except subprocess.TimeoutExpired:
-        raise RemindersError('Reminders took too long to answer; trying again at the next reading.') from None
+        raise RemindersError('Reminders took too long to answer; trying again at the next reading.', None) from None
     if r.returncode != 0:
         raise RemindersError(f'Reminders could not be reached: {r.stderr.strip()[:300]}')
-    answer = json.loads(r.stdout)
+    try:
+        answer = json.loads(r.stdout)
+    except ValueError:
+        raise RemindersError(f'Reminders gave an answer the helper could not read: {r.stdout.strip()[:300]}') from None
     if answer.get('status') == NOT_ASKED:
         raise RemindersError(
             "macOS's Reminders prompt wasn't answered. Run the shortcut (or start the helper) "
-            'again and click Allow when macOS asks.'
+            'again and click Allow when macOS asks.',
+            'reminders-access',
         )
     if answer.get('status') != FULL_ACCESS:
         raise RemindersError(
             'No Reminders access. In System Settings > Privacy & Security > Reminders, turn on '
-            'Shortcuts (or Terminal, when running it there), then start the helper again.'
+            'Shortcuts (or Terminal, when running it there), then start the helper again.',
+            'reminders-access',
         )
     if answer.get('missingList'):
-        raise RemindersError('The Reminders list the helper uses was not found. Run setup again to choose one.')
+        raise RemindersError('The Reminders list the helper uses was not found. Run setup again to choose one.', 'reminders-list')
     return answer
 
 

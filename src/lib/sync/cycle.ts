@@ -163,8 +163,8 @@ async function localWithoutOldTombstones(): Promise<Payload> {
  * than now takes the full sync, which corrects it. Anything else is a full
  * sync: decrypt, check, merge.
  *
- * The gist's calendar file (FR-21.2), read in the same request, is handed
- * to `onCalendar` before the tasks are, and its ticks file (FR-21.11) to
+ * The gist's calendar file (FR-21.2) and the helper's status file (1.28.0),
+ * read in the same request, are handed to `onCalendar` before the tasks are, and its ticks file (FR-21.11) to
  * `onTicks` after them; neither fails the sync. The daily notes (FR-24.1)
  * are synced after the tasks, with a mark of their own in the tasks' mark.
  *
@@ -174,15 +174,15 @@ async function localWithoutOldTombstones(): Promise<Payload> {
  */
 export async function syncOnce(
   config: DeviceConfig,
-  onCalendar: (file: string | null) => Promise<void> = async () => {},
+  onCalendar: (file: string | null, helper: string | null) => Promise<void> = async () => {},
   onLost: (lost: LostChange[]) => void = () => {},
   onTicks: (file: string | null) => Promise<void> = async () => {},
 ): Promise<SyncMark> {
   // Away too long: records deleted elsewhere may have lost their tombstones,
   // so merging could bring them back. Wait for Replace With Gist.
   if (isAway(config.lastSyncedAt, nowIso())) throw new SyncError('away');
-  const { tasks: text, notes: notesFile, calendar, ticks } = await readGistFiles(config.token, config.gistId);
-  if (text !== null) await onCalendar(calendar);
+  const { tasks: text, notes: notesFile, calendar, ticks, helper } = await readGistFiles(config.token, config.gistId);
+  if (text !== null) await onCalendar(calendar, helper);
   const mark = await syncTasks(config, text, onLost);
   const notes = await syncNotes(config, notesFile, config.lastSync?.notes, config.lastSync?.readAt ?? config.lastSyncedAt ?? undefined, onLost);
   // Ticks in Reminders (FR-21.11) are applied after the merge, so a task
