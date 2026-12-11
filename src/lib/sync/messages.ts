@@ -6,6 +6,7 @@ import { LOCALE, formatTimestamp, formatShort, toLocalDate } from '../model/date
 import { MIN_PASSPHRASE } from './crypto';
 import { SyncError } from './cycle';
 import { GistError } from './github';
+import type { DeviceKind, PassphraseChange } from './passphraseChange';
 import { AWAY_DAYS } from './payload';
 import type { SyncCode, SyncStatus } from './sync.svelte';
 
@@ -22,8 +23,27 @@ export function whenSynced(iso: string, now = new Date()): string {
   return formatTimestamp(iso, now).replace(/^(Today|Yesterday)/, (w) => w.toLowerCase());
 }
 
-/** The full explanation of a sync problem. */
-export function problemText(code: SyncCode, retryAt: Date | null = null): string {
+/** Where a passphrase was changed, mid-sentence (passphraseChange.ts). */
+const CHANGED_ON: Record<DeviceKind, string> = {
+  mac: 'on a Mac',
+  iphone: 'on an iPhone',
+  ipad: 'on an iPad',
+  windows: 'on a Windows computer',
+  android: 'on an Android device',
+  linux: 'on a Linux computer',
+};
+
+/**
+ * "The passphrase was changed on an iPhone, today at 3:42 PM." from the
+ * gist's note, or "…on another device." without one (1.28.1).
+ */
+export function changedText(change: PassphraseChange | null, now = new Date()): string {
+  if (!change) return 'The passphrase was changed on another device.';
+  return `The passphrase was changed ${change.device ? CHANGED_ON[change.device] : 'on another device'}, ${whenSynced(change.changedAt, now)}.`;
+}
+
+/** The full explanation of a sync problem; for `passphrase`, `change` says when and where. */
+export function problemText(code: SyncCode, retryAt: Date | null = null, change: PassphraseChange | null = null): string {
   switch (code) {
     case 'token':
     case 'scope':
@@ -41,7 +61,7 @@ export function problemText(code: SyncCode, retryAt: Date | null = null): string
     case 'malformed':
       return 'Your gist holds a file that isn’t a valid My Tasks file. It was not applied, and the tasks on this device are unchanged.';
     case 'passphrase':
-      return 'The passphrase was changed on another device. Enter the new passphrase to keep syncing.';
+      return `${changedText(change)} Enter the new passphrase to keep syncing.`;
     case 'wrong-passphrase':
       return 'Wrong passphrase.';
     case 'newer':
@@ -62,7 +82,7 @@ export function problemText(code: SyncCode, retryAt: Date | null = null): string
 /** The explanation for an error thrown by a sync action. */
 export function errorText(e: unknown): string {
   if (e instanceof GistError) return problemText(e.code, e.retryAt);
-  if (e instanceof SyncError) return problemText(e.code);
+  if (e instanceof SyncError) return problemText(e.code, null, e.change);
   console.error(e);
   return 'Something went wrong. Try again.';
 }

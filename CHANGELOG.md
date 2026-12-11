@@ -4,6 +4,19 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.28.1"></a>
+
+## 1.28.1 — 2026-12-11
+
+### Changed
+
+- **Change Passphrase** no longer asks for the current passphrase: a connected device already holds its key. So a forgotten passphrase can be replaced from any device still connected, as the Guide said; before, it answered "Wrong passphrase." The Security page says what this means for an unlocked device.
+- When the passphrase was changed on another device, the message now says when and on what kind of device (a Mac, an iPhone…), for example "The passphrase was changed on an iPhone, today at 3:42 PM." This comes from a short note, passphrase.json, that Change Passphrase leaves in the gist, encrypted with the old passphrase so only your devices that haven't had the new one can read it (see the Privacy page). A device that changed it on an older version gives no note, and the message reads as before.
+
+### Fixed
+
+- A Change Passphrase cut short after the tasks were written (offline, or a GitHub error) left the daily notes under the old passphrase, unreadable on every device for good, and the device that made the change then said the passphrase "was changed on another device". Now the change stands on that device, and the next sync, there or on a device that enters the new passphrase, rewrites the notes with it.
+
 <a id="v1.28.0"></a>
 
 ## 1.28.0 — 2026-12-11

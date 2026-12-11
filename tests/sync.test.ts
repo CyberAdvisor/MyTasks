@@ -16,7 +16,11 @@ import { changesSince, returnCheck } from '../src/lib/state/live';
 import { SYNCED_SETTINGS, SYNCED_TABLES, mergePayloads, type Payload } from '../src/lib/sync/payload';
 import { VALIDATED_SETTINGS } from '../src/lib/sync/validate';
 import { addExistingGist, addNewGist, addableGists, createList, joinGist, joinList, lookUp, unlockGist } from '../src/lib/sync/setup';
-import { clock, syncMessage, syncedLine } from '../src/lib/sync/messages';
+import { clock, errorText, syncMessage, syncedLine } from '../src/lib/sync/messages';
+import { CHANGE_FILE, deviceKind, readChange } from '../src/lib/sync/passphraseChange';
+import { notesDb, readNotes, saveNote } from '../src/lib/notes/store';
+import { notesProblem } from '../src/lib/notes/sync';
+import { get } from 'svelte/store';
 import { OFFLINE_RETRY_MS, SyncEngine, sync } from '../src/lib/sync/sync.svelte';
 import { FakeGitHub } from './fakeGitHub';
 import { FIRST_DB, dbNameFor, setActiveDbName } from '../src/lib/gists/active';
@@ -763,22 +767,76 @@ describe('Settings › Sync (FR-19.6 to FR-19.8)', () => {
     sync.connected(config);
   });
 
-  it('Change Passphrase: needs the current one; other devices then ask for the new one', async () => {
+  it('Change Passphrase: needs only the new one; other devices then ask for it, told when and where', async () => {
     await sync.syncNow();
     const mark = (await loadConfig())!.lastSync;
     expect(mark).toBeDefined();
-    await expect(sync.changePassphrase('wrong', 'new passphrase')).rejects.toMatchObject({ code: 'wrong-passphrase' });
-    await sync.changePassphrase('correct horse', 'new passphrase');
+    const ua = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)');
+    // No current passphrase: this device's key stands for it, so a forgotten one can be replaced.
+    await sync.changePassphrase('new passphrase');
+    ua.mockRestore();
     // The next sync here is a full one (NFR-7).
     expect((await loadConfig())!.lastSync).toBeUndefined();
-    // A device still holding the old key finds the gist re-encrypted, even from its last sync's mark.
-    await expect(syncOnce({ ...config, lastSync: mark })).rejects.toMatchObject({ code: 'passphrase' });
+    expect((await loadConfig())!.notesFrom).toBeUndefined();
+    // A device still holding the old key finds the gist re-encrypted, even from its last sync's mark,
+    // and the note, sealed with that old key, says when and on what kind of device.
+    const stale = await syncOnce({ ...config, lastSync: mark }).catch((e: SyncError) => e);
+    expect(stale).toMatchObject({ code: 'passphrase', change: { device: 'iphone', changedAt: expect.any(String) } });
+    expect(errorText(stale)).toMatch(/^The passphrase was changed on an iPhone, today at \d+:\d\d [AP]M\. Enter the new passphrase/);
+    // The new key can't read the note: only devices that haven't had the new passphrase can.
+    await expect(readChange(sync.config!, gh.file(config.gistId, CHANGE_FILE)!)).resolves.toBeNull();
     await expect(syncOnce(config)).rejects.toBeInstanceOf(SyncError);
     await expect(syncOnce(config)).rejects.toMatchObject({ code: 'passphrase' });
     sync.connected(config);
     await expect(sync.enterPassphrase('correct horse')).rejects.toMatchObject({ code: 'wrong-passphrase' });
     await sync.enterPassphrase('new passphrase');
     await syncOnce(sync.config!);
+  });
+
+  it('the change note is checked field by field, and names only known kinds of device', async () => {
+    const note = (body: object) => seal(config.key, config, JSON.stringify(body), '2026-12-11T15:00:00.000Z', 'mytasks-change').then((e) => JSON.stringify(e));
+    const good = { format: 1, changedAt: '2026-12-11T15:42:00.000Z', device: 'mac' };
+    await expect(readChange(config, await note(good))).resolves.toEqual({ changedAt: good.changedAt, device: 'mac' });
+    await expect(readChange(config, await note({ ...good, device: null }))).resolves.toEqual({ changedAt: good.changedAt, device: null });
+    for (const bad of [{ ...good, format: 2 }, { ...good, changedAt: 'soon' }, { ...good, device: 'toaster' }, { ...good, device: 7 }]) {
+      await expect(readChange(config, await note(bad))).resolves.toBeNull();
+    }
+    await expect(readChange(config, '{"app":"mytasks-change"}')).resolves.toBeNull();
+    const kinds = [
+      ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15', 0],
+      ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15', 5],
+      ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0 Safari/537.36', 0],
+      ['Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/131.0 Mobile Safari/537.36', 5],
+      ['Mozilla/5.0 (X11; CrOS x86_64 16093.0.0) Chrome/131.0 Safari/537.36', 0],
+    ] as const;
+    expect(kinds.map(([ua, touch]) => deviceKind(ua, touch))).toEqual(['mac', 'ipad', 'windows', 'android', null]);
+  });
+
+  it('Change Passphrase cut short after the tasks: the change stands, and a sync rewrites the notes', async () => {
+    await notesDb.notes.clear();
+    await saveNote('2026-11-27', '- secret');
+    await sync.syncNow();
+    const notesUnder = () => parseEnvelope(gh.file(config.gistId, 'notes.json')!, 'mytasks-notes')!.kdf.salt;
+    // The notes write fails: this device keeps the new passphrase, and doesn't blame another device.
+    gh.refuse = (files) => files.includes('notes.json');
+    await sync.changePassphrase('new passphrase');
+    expect([sync.status, sync.problem]).toEqual(['error', 'server']);
+    expect(notesUnder()).toBe(config.salt);
+    const changed = sync.config!;
+    // Another device, still on the old key, enters the new passphrase first: its sync rewrites the notes.
+    gh.refuse = null;
+    sync.connected(config);
+    await sync.enterPassphrase('new passphrase');
+    expect([sync.status, sync.problem]).toEqual(['synced', null]);
+    expect(notesUnder()).toBe(changed.salt);
+    expect(get(notesProblem)).toBeNull();
+    // Done with: the old key is no longer kept.
+    expect((await loadConfig())!.notesFrom).toBeUndefined();
+    await newDevice();
+    await notesDb.notes.clear();
+    await syncOnce(await joinList('good', config.gistId, 'new passphrase', ACK));
+    expect((await readNotes()).map((n) => n.text)).toEqual(['- secret']);
+    await notesDb.notes.clear();
   });
 
   it('Sync Now records problems in the status without losing local changes', async () => {

@@ -209,6 +209,9 @@ const CALENDAR_FILE = 'calendar.json';
 const TICKS_FILE = 'ticks.json';
 const HELPER_FILE = 'helper.json';
 
+/** The note a passphrase change leaves for the other devices (passphraseChange.ts, CHANGE_FILE). */
+const CHANGE_FILE = 'passphrase.json';
+
 /** A gist file as the API describes it. */
 interface GistFile {
   content?: string;
@@ -224,6 +227,7 @@ export interface GistFiles {
   calendar: string | null;
   ticks: string | null;
   helper: string | null;
+  change: string | null;
 }
 
 /**
@@ -271,13 +275,14 @@ export async function readGistFiles(token: string, id: string): Promise<GistFile
   const gist = await request('GET', `/gists/${id}`, token, json<{ files?: Record<string, GistFile | undefined> }>);
   const tasks = await fullText(gist.files?.[GIST_FILE]);
   // Only read the other files when the tasks file is there: no tasks file is a sync error anyway.
-  if (tasks === null) return { tasks, notes: null, calendar: null, ticks: null, helper: null };
+  if (tasks === null) return { tasks, notes: null, calendar: null, ticks: null, helper: null, change: null };
   return {
     tasks,
     notes: await fullText(gist.files?.[NOTES_FILE]),
     calendar: await fullText(gist.files?.[CALENDAR_FILE]),
     ticks: await fullText(gist.files?.[TICKS_FILE]),
     helper: await fullText(gist.files?.[HELPER_FILE]),
+    change: await fullText(gist.files?.[CHANGE_FILE]),
   };
 }
 
@@ -302,10 +307,13 @@ export async function writeNotes(token: string, id: string, content: string): Pr
   await request('PATCH', `/gists/${id}`, token, async () => undefined, { files: { [NOTES_FILE]: { content } } });
 }
 
-/** Replace the My Tasks file in an existing gist, and its description; other files are left as they are. */
-export async function writeGist(token: string, id: string, write: GistWrite): Promise<void> {
-  await request('PATCH', `/gists/${id}`, token, async () => undefined, {
-    description: write.description,
-    files: { [GIST_FILE]: { content: write.content } },
-  });
+/**
+ * Replace the My Tasks file in an existing gist, and its description, with
+ * the `also` files (by name) in the same request, so they change together;
+ * other files are left as they are.
+ */
+export async function writeGist(token: string, id: string, write: GistWrite, also: Record<string, string> = {}): Promise<void> {
+  const files: Record<string, { content: string }> = { [GIST_FILE]: { content: write.content } };
+  for (const [name, content] of Object.entries(also)) files[name] = { content };
+  await request('PATCH', `/gists/${id}`, token, async () => undefined, { description: write.description, files });
 }

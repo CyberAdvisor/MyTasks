@@ -1,7 +1,8 @@
 <!--
   Forms behind Settings › Sync (FR-19.6, FR-19.7):
   - `token`: Change Token
-  - `change-passphrase`: Change Passphrase (current, new, confirm)
+  - `change-passphrase`: Change Passphrase (new, confirm; not the current
+    one, which this device's key stands for, so a forgotten one can be replaced)
   - `enter-passphrase`: enter a passphrase changed on another device
   Each runs its action and closes on success, or shows the error and stays.
 -->
@@ -11,7 +12,7 @@
 
 <script lang="ts">
   import { MIN_PASSPHRASE } from '../lib/sync/crypto';
-  import { PASSPHRASE_TIP, errorText } from '../lib/sync/messages';
+  import { PASSPHRASE_TIP, changedText, errorText } from '../lib/sync/messages';
   import { sync } from '../lib/sync/sync.svelte';
 
   let { form, onclose }: { form: SyncForm; onclose: () => void } = $props();
@@ -25,7 +26,6 @@
   let dialog: HTMLDialogElement;
   let first = $state('');
   let second = $state('');
-  let third = $state('');
   let busy = $state(false);
   let error = $state('');
 
@@ -37,13 +37,13 @@
     e.preventDefault();
     error = '';
     if (form === 'change-passphrase') {
-      if (second.length < MIN_PASSPHRASE) return void (error = `Use at least ${MIN_PASSPHRASE} characters.`);
-      if (second !== third) return void (error = 'The new passphrases don’t match.');
+      if (first.length < MIN_PASSPHRASE) return void (error = `Use at least ${MIN_PASSPHRASE} characters.`);
+      if (first !== second) return void (error = 'The new passphrases don’t match.');
     }
     busy = true;
     try {
       if (form === 'token') await sync.changeToken(first.trim());
-      else if (form === 'change-passphrase') await sync.changePassphrase(first, second);
+      else if (form === 'change-passphrase') await sync.changePassphrase(first);
       else await sync.enterPassphrase(first);
       onclose();
     } catch (err) {
@@ -70,16 +70,14 @@
       <label class="form-label" for="sync-token">Personal access token</label>
       <input id="sync-token" class="form-field" type="password" bind:value={first} autocomplete="off" spellcheck="false" />
     {:else if form === 'change-passphrase'}
-      <p>Your gist will be encrypted again with the new passphrase. Your other devices will ask for it the next time they sync.</p>
-      <label class="form-label" for="sync-current">Current passphrase</label>
-      <input id="sync-current" class="form-field" type="password" bind:value={first} autocomplete="current-password" />
+      <p>Your gist will be encrypted again with the new passphrase. You don’t need the current one: this device already holds its key. Your other devices will ask for the new one the next time they sync. If you use the Mac helper, run its setup again with the new passphrase.</p>
       <label class="form-label" for="sync-new">New passphrase</label>
-      <input id="sync-new" class="form-field" type="password" bind:value={second} autocomplete="new-password" />
+      <input id="sync-new" class="form-field" type="password" bind:value={first} autocomplete="new-password" />
       <p class="tip">{PASSPHRASE_TIP}</p>
       <label class="form-label" for="sync-confirm">Confirm new passphrase</label>
-      <input id="sync-confirm" class="form-field" type="password" bind:value={third} autocomplete="new-password" />
+      <input id="sync-confirm" class="form-field" type="password" bind:value={second} autocomplete="new-password" />
     {:else}
-      <p>The passphrase was changed on another device. Enter the new one to keep syncing.</p>
+      <p>{changedText(sync.passphraseChange)} Enter the new one to keep syncing.</p>
       <label class="form-label" for="sync-enter">Passphrase</label>
       <input id="sync-enter" class="form-field" type="password" bind:value={first} autocomplete="current-password" />
     {/if}

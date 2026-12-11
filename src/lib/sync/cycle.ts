@@ -16,6 +16,7 @@ import { applyRemote, dropOldTombstones, readLocal } from './local';
 import { hasFuture, isAway, isOldTombstone, isPayload, mergePayloads, stampOf, type Payload } from './payload';
 import { lostChanges, type LostChange } from './lost';
 import { syncNotes } from '../notes/sync';
+import { readChange, type PassphraseChange } from './passphraseChange';
 
 /**
  * Sync problems that are not GitHub errors:
@@ -43,6 +44,8 @@ export type SyncProblem =
   | 'away';
 
 export class SyncError extends Error {
+  /** For `passphrase`: when and where it was changed, when the gist's note says (passphraseChange.ts). */
+  change: PassphraseChange | null = null;
   constructor(readonly code: SyncProblem) {
     super(`Sync failed: ${code}`);
   }
@@ -181,9 +184,16 @@ export async function syncOnce(
   // Away too long: records deleted elsewhere may have lost their tombstones,
   // so merging could bring them back. Wait for Replace With Gist.
   if (isAway(config.lastSyncedAt, nowIso())) throw new SyncError('away');
-  const { tasks: text, notes: notesFile, calendar, ticks, helper } = await readGistFiles(config.token, config.gistId);
+  const { tasks: text, notes: notesFile, calendar, ticks, helper, change } = await readGistFiles(config.token, config.gistId);
   if (text !== null) await onCalendar(calendar, helper);
-  const mark = await syncTasks(config, text, onLost);
+  let mark: SyncMark;
+  try {
+    mark = await syncTasks(config, text, onLost);
+  } catch (e) {
+    // Changed on another device: its note, under this device's (old) key, says when and where.
+    if (e instanceof SyncError && e.code === 'passphrase') e.change = await readChange(config, change);
+    throw e;
+  }
   const notes = await syncNotes(config, notesFile, config.lastSync?.notes, config.lastSync?.readAt ?? config.lastSyncedAt ?? undefined, onLost);
   // Ticks in Reminders (FR-21.11) are applied after the merge, so a task
   // reopened on another device since the tick is seen as reopened.

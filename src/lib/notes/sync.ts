@@ -13,7 +13,7 @@
  * GitHub error while writing (offline) fails the sync as usual.
  */
 import { writable, type Readable } from 'svelte/store';
-import { DecryptError, MAX_FILE_CHARS, parseEnvelope, seal, unseal } from '../sync/crypto';
+import { DecryptError, MAX_FILE_CHARS, parseEnvelope, seal, unseal, type Envelope } from '../sync/crypto';
 import { writeNotes } from '../sync/github';
 import type { DeviceConfig, NotesMark } from '../sync/device';
 import type { LostChange } from '../sync/lost';
@@ -64,13 +64,26 @@ async function push(config: DeviceConfig, notes: DayNote[], mark: NotesMark | un
   return { iv: sealed.iv, stamp: notesStamp(notes), chars: sealed.content.length };
 }
 
-/** The gist's notes, decrypted and checked; null when the file can't be used. */
-async function openNotes(config: DeviceConfig, file: string): Promise<{ notes: DayNote[]; iv: string } | null> {
+/** Which key opens a notes file: this device's, the old one a passphrase change left (`notesFrom`), or none. */
+function keyFor(config: DeviceConfig, env: Envelope): { key: CryptoKey; old: boolean } | null {
+  const under = (k: { salt: string; iterations: number }) => env.kdf.salt === k.salt && env.kdf.iterations === k.iterations;
+  if (under(config)) return { key: config.key, old: false };
+  if (config.notesFrom && under(config.notesFrom)) return { key: config.notesFrom.key, old: true };
+  return null;
+}
+
+/**
+ * The gist's notes, decrypted and checked; null when the file can't be used.
+ * `old`: the file is still under the key from before a passphrase change, so
+ * it must be written again under this device's key.
+ */
+async function openNotes(config: DeviceConfig, file: string): Promise<{ notes: DayNote[]; iv: string; old: boolean } | null> {
   const env = parseEnvelope(file, 'mytasks-notes');
-  if (!env || env.kdf.salt !== config.salt || env.kdf.iterations !== config.iterations) return null;
+  const use = env && keyFor(config, env);
+  if (!env || !use) return null;
   try {
-    const notes = readNotesFile(JSON.parse(await unseal(config.key, env)));
-    return notes ? { notes, iv: env.cipher.iv } : null;
+    const notes = readNotesFile(JSON.parse(await unseal(use.key, env)));
+    return notes ? { notes, iv: env.cipher.iv, old: use.old } : null;
   } catch (e) {
     if (e instanceof DecryptError || e instanceof SyntaxError) return null;
     throw e;
@@ -120,7 +133,7 @@ export async function syncNotes(
     const lost = lostNotes(local, merged, since);
     if (lost.length) onLost(lost.map((d) => lostNote(d, merged)));
   }
-  if (pushNeeded) return push(config, merged, mark);
+  if (pushNeeded || remote.old) return push(config, merged, mark);
   return { iv: remote.iv, stamp: notesStamp(merged), chars: file.length };
 }
 

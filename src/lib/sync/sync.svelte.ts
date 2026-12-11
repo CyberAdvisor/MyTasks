@@ -36,7 +36,9 @@ import { onReturn } from '../pwa/onReturn';
 import { receiveCalendar, showSavedCalendar } from '../calendar/calendar';
 import { receiveTicks } from '../reminders/ticks';
 import { receiveHelperStatus } from '../calendar/helperStatus';
-import { adoptNotes, prepareNotesRestore, rewriteNotes, writeRestoredNotes } from '../notes/sync';
+import { adoptNotes, notesProblem, prepareNotesRestore, rewriteNotes, writeRestoredNotes } from '../notes/sync';
+import { CHANGE_FILE, deviceKind, sealChange, type PassphraseChange } from './passphraseChange';
+import { get } from 'svelte/store';
 import { applyNotes, deleteNotesDb } from '../notes/store';
 import type { DayNote } from '../notes/model';
 import type { LostChange } from './lost';
@@ -90,6 +92,8 @@ export class SyncEngine {
   problem = $state<SyncCode | null>(null);
   /** For a rate limit: when GitHub accepts requests again. */
   retryAt = $state<Date | null>(null);
+  /** For the `passphrase` problem: when and where it was changed, when the gist's note says (passphraseChange.ts). */
+  passphraseChange = $state.raw<PassphraseChange | null>(null);
   /** This device's changes replaced by later ones from another device, until the notice is closed (FR-19.12). */
   lost = $state.raw<LostChange[]>([]);
 
@@ -275,7 +279,10 @@ export class SyncEngine {
     if (!quiet) this.status = 'syncing';
     try {
       const lastSync = await action();
-      await this.saved({ ...this.config!, lastSyncedAt: nowIso(), lastSync });
+      // The old key from a passphrase change goes once the notes file is no longer under it.
+      const { notesFrom, ...rest } = this.config!;
+      const keep = notesFrom && get(notesProblem) !== null ? { notesFrom } : {};
+      await this.saved({ ...rest, ...keep, lastSyncedAt: nowIso(), lastSync });
     } catch (e) {
       this.failed(e);
     }
@@ -288,6 +295,7 @@ export class SyncEngine {
     this.status = 'synced';
     this.problem = null;
     this.retryAt = null;
+    this.passphraseChange = null;
   }
 
   private failed(e: unknown): void {
@@ -299,6 +307,7 @@ export class SyncEngine {
     }
     this.status = 'error';
     this.retryAt = e instanceof GistError ? e.retryAt : null;
+    this.passphraseChange = e instanceof SyncError ? e.change : null;
     if (e instanceof GistError || e instanceof SyncError) this.problem = e.code;
     else {
       console.error('Sync failed', e);
@@ -346,35 +355,62 @@ export class SyncEngine {
   }
 
   /**
-   * Change the passphrase (FR-19.6): check the current one opens the gist,
-   * sync, then encrypt the gist again under a new salt and key. Other devices
-   * then ask for the new passphrase.
+   * Change the passphrase (FR-19.6), then encrypt the gist again under a new
+   * salt and key. The current passphrase isn't asked for (1.28.1): this
+   * device already holds its key, so a forgotten passphrase can be replaced
+   * from any device still connected. The key must still open the gist (one
+   * changed elsewhere is `passphrase`), and a sync runs first.
+   *
+   * The tasks are written with a note for the other devices, sealed with the
+   * old key, saying when and on what kind of device (passphraseChange.ts),
+   * in the same request. This device then keeps the new settings before the
+   * notes are rewritten, with the old key in `notesFrom`: if the notes write
+   * fails (offline), the change still stands, this device doesn't mistake
+   * its own change for another device's, and the next sync rewrites the
+   * notes. Other devices then ask for the new passphrase.
    */
-  async changePassphrase(current: string, next: string): Promise<void> {
+  async changePassphrase(next: string): Promise<void> {
     await this.exclusive(async (config) => {
       const env = envelopeOf(await readGist(config.token, config.gistId));
-      if (env.kdf.salt !== config.salt) throw new SyncError('passphrase');
-      await openPayload(await deriveKey(current, config.salt, config.iterations), env, 'wrong-passphrase');
+      if (env.kdf.salt !== config.salt || env.kdf.iterations !== config.iterations) throw new SyncError('passphrase');
+      await openPayload(config.key, env, 'malformed');
       await syncOnce(config);
+      const { notesFrom: _, ...base } = config;
       const salt = newSalt();
-      const updated: DeviceConfig = { ...config, salt, iterations: KDF_ITERATIONS, key: await deriveKey(next, salt) };
-      await writeGist(config.token, config.gistId, await sealPayload(updated, await readLocal()));
-      // The daily notes too, so other devices read them with the new passphrase (FR-24.1).
-      await rewriteNotes(updated);
-      await this.saved({ ...updated, lastSyncedAt: nowIso(), lastSync: undefined });
+      const updated: DeviceConfig = { ...base, salt, iterations: KDF_ITERATIONS, key: await deriveKey(next, salt), lastSync: undefined };
+      const note = await sealChange(config, { changedAt: nowIso(), device: deviceKind() });
+      await writeGist(config.token, config.gistId, await sealPayload(updated, await readLocal()), { [CHANGE_FILE]: note });
+      const pending: DeviceConfig = { ...updated, notesFrom: { key: config.key, salt: config.salt, iterations: config.iterations } };
+      await saveConfig(pending);
+      this.config = pending;
+      try {
+        // The daily notes too, so other devices read them with the new passphrase (FR-24.1).
+        await rewriteNotes(updated);
+      } catch (e) {
+        this.failed(e);
+        return;
+      }
+      await this.saved({ ...updated, lastSyncedAt: nowIso() });
     });
   }
 
-  /** Enter the passphrase set on another device (FR-19.6), then sync. */
+  /**
+   * Enter the passphrase set on another device (FR-19.6), then sync. This
+   * device's old key is kept in `notesFrom`, so the sync that follows can
+   * rewrite a notes file the changing device didn't get to.
+   */
   async enterPassphrase(passphrase: string): Promise<void> {
-    await this.exclusive(async (config) => {
+    const entered = await this.exclusive(async (config) => {
       const env = envelopeOf(await readGist(config.token, config.gistId));
       const key = await deriveKey(passphrase, env.kdf.salt, env.kdf.iterations);
       const remote = await openPayload(key, env, 'wrong-passphrase');
-      const updated: DeviceConfig = { ...config, key, salt: env.kdf.salt, iterations: env.kdf.iterations };
+      const notesFrom = env.kdf.salt === config.salt ? config.notesFrom : { key: config.key, salt: config.salt, iterations: config.iterations };
+      const updated: DeviceConfig = { ...config, key, salt: env.kdf.salt, iterations: env.kdf.iterations, notesFrom };
       await mergeAndPush(updated, remote);
       await this.saved({ ...updated, lastSyncedAt: nowIso(), lastSync: undefined });
+      return true;
     });
+    if (entered) await this.syncNow();
   }
 
   /**

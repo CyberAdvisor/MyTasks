@@ -7,7 +7,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { GIST_NAME, PASSPHRASE, TOKEN, addTask, connect, openList, synced, watchErrors, openSettings } from './app';
 import { fakeGitHub, FakeGitHub } from './fakeGitHub';
-import { deriveKey, newSalt, seal } from '../src/lib/sync/crypto';
+import { deriveKey, newSalt, parseEnvelope, seal, unseal } from '../src/lib/sync/crypto';
 
 const band = (page: Page) => page.getByRole('navigation', { name: 'Lists' }).getByRole('button', { name: /^Gist: / });
 
@@ -171,6 +171,40 @@ test('Change Token in one gist also changes it for the device’s other gists th
   await page.getByRole('menu', { name: 'Switch gist' }).getByRole('menuitem', { name: 'Personal' }).click();
   await started(page);
   await expect(band(page)).toHaveAccessibleName('Gist: Personal. Switch gist');
+  expect(errors).toEqual([]);
+});
+
+test('Change Passphrase needs only the new one; a change elsewhere says when and where (1.28.1)', async ({ context, page }) => {
+  const errors = watchErrors(page);
+  const gh = await fakeGitHub(context);
+  await connect(page);
+  await synced(page);
+  await openSettings(page, 'sync');
+  await page.getByRole('button', { name: 'Change Passphrase' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Change Passphrase' });
+  await expect(dialog.getByLabel('Current passphrase')).toHaveCount(0);
+  await dialog.getByLabel('New passphrase', { exact: true }).fill('second long passphrase');
+  await dialog.getByLabel('Confirm new passphrase').fill('second long passphrase');
+  await dialog.getByRole('button', { name: 'Change Passphrase' }).click();
+  await expect(dialog).toBeHidden({ timeout: 15_000 });
+  // Another device changes it again, from an iPhone: the tasks under a third passphrase,
+  // and its note sealed with the key this device holds.
+  const [id] = [...gh.gists.keys()];
+  const env = parseEnvelope(gh.file(id)!)!;
+  const held = await deriveKey('second long passphrase', env.kdf.salt);
+  const salt = newSalt();
+  const next = await seal(await deriveKey('third long passphrase', salt), { salt, iterations: 600_000 }, await unseal(held, env), new Date().toISOString());
+  const note = await seal(held, env.kdf, JSON.stringify({ format: 1, changedAt: new Date().toISOString(), device: 'iphone' }), new Date().toISOString(), 'mytasks-change');
+  Object.assign(gh.gists.get(id)!.files, { 'mytasks.json': { content: JSON.stringify(next) }, 'passphrase.json': { content: JSON.stringify(note) } });
+  await page.getByRole('button', { name: 'Sync Now', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText(/The passphrase was changed on an iPhone, today at .+\. Enter the new passphrase/);
+  await page.getByRole('button', { name: 'Enter New Passphrase' }).click();
+  const enter = page.getByRole('dialog', { name: 'Enter New Passphrase' });
+  await expect(enter.getByText(/^The passphrase was changed on an iPhone, today at /)).toBeVisible();
+  await enter.getByLabel('Passphrase').fill('third long passphrase');
+  await enter.getByRole('button', { name: 'Enter New Passphrase' }).click();
+  await expect(enter).toBeHidden({ timeout: 15_000 });
+  await synced(page);
   expect(errors).toEqual([]);
 });
 

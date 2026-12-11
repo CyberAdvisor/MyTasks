@@ -35,9 +35,10 @@ export const MIN_PASSPHRASE = 12;
  * Which file an envelope is: the task list (mytasks.json), the daily notes
  * (notes.json, FR-24.1), or a file the Mac helper writes, sealed the same way:
  * the calendar (calendar.json, FR-21.2) or the reminders ticked in Reminders
- * (ticks.json, FR-21.11).
+ * (ticks.json, FR-21.11); or the note a passphrase change leaves, sealed with
+ * the old key (passphrase.json, passphraseChange.ts).
  */
-export type EnvelopeApp = 'mytasks' | 'mytasks-notes' | 'mytasks-calendar' | 'mytasks-ticks';
+export type EnvelopeApp = 'mytasks' | 'mytasks-notes' | 'mytasks-calendar' | 'mytasks-ticks' | 'mytasks-change';
 
 /** A gist file's contents: plain metadata around the encrypted list or calendar. */
 export interface Envelope {

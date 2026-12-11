@@ -26,6 +26,8 @@ export class FakeGitHub {
   truncateOver = Infinity;
   /** The file size GitHub reports, when set; otherwise the content's length, as GitHub does. */
   sizeOverride: number | null = null;
+  /** Answer a server error to a change (PATCH) whose files this picks, as if it failed midway. */
+  refuse: ((files: string[]) => boolean) | null = null;
   /** How many times a file was fetched from its raw address. */
   rawFetches = 0;
   /** Reads of one gist, and changes to one (PATCH). */
@@ -129,6 +131,7 @@ export class FakeGitHub {
       // Only the owner can change a gist; GitHub answers not found to anyone else.
       if (g.owner !== login) return this.json({ message: 'Not Found' }, 404);
       const body = JSON.parse(String(init.body)) as { description?: string; files: Record<string, { content: string }> };
+      if (this.refuse?.(Object.keys(body.files))) return this.json({ message: 'Server Error' }, 500);
       Object.assign(g.files, body.files);
       if (body.description !== undefined) g.description = body.description;
       g.updated_at = this.tick();

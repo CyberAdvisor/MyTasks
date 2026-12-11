@@ -39,6 +39,21 @@ export interface DeviceConfig {
    * Missing on devices connected before Setup asked (v0.6.0); they aren't asked again.
    */
   acknowledged?: Acknowledgment;
+  /**
+   * After a passphrase change (1.28.1): the old key, kept until the gist's
+   * notes file is no longer under it (notes/sync.ts). A change cut short
+   * after the tasks were written, or a device entering the new passphrase
+   * before the notes were rewritten, can still open the old notes and
+   * rewrite them under the new key, rather than mark them unreadable.
+   */
+  notesFrom?: OldKey;
+}
+
+/** A key a gist file may still be under, with its key derivation settings. */
+export interface OldKey {
+  key: CryptoKey;
+  salt: string;
+  iterations: number;
 }
 
 /** What `DeviceConfig.lastSync` records. */

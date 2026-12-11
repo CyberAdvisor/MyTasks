@@ -101,7 +101,7 @@ describe('one action at a time', () => {
   it('a sync asked for during Change Passphrase runs after it, with the new key', async () => {
     await connectedDevice();
     const release = holdRequests();
-    const changing = sync.changePassphrase('correct horse', 'new passphrase');
+    const changing = sync.changePassphrase('new passphrase');
     await vi.waitFor(() => expect(requests.length).toBeGreaterThan(0));
     await repo.createTodo({ title: 'during the change' });
     const before = requests.length;
@@ -126,7 +126,7 @@ describe('one action at a time', () => {
     // A second window, opened before the passphrase change, holds the old settings.
     const other = new SyncEngine();
     other.connected(config);
-    await sync.changePassphrase('correct horse', 'new passphrase');
+    await sync.changePassphrase('new passphrase');
     const changed = await loadConfig();
     gh.tokens.set('second', 'gist');
     await other.changeToken('second');
@@ -245,7 +245,7 @@ describe('upload size (review follow-up 2)', () => {
     const config = await connectedDevice();
     const before = gh.file(config.gistId);
     await makeTodo({ title: 'big', notes: HUGE });
-    await expect(sync.changePassphrase('correct horse', 'new passphrase')).rejects.toMatchObject({ code: 'toolarge' });
+    await expect(sync.changePassphrase('new passphrase')).rejects.toMatchObject({ code: 'toolarge' });
     expect(gh.file(config.gistId)).toBe(before);
     expect((await loadConfig())!.salt).toBe(config.salt);
     gh.gists.clear();

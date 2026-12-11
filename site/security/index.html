@@ -30,7 +30,7 @@
 
 <main class="page">
   <h1>Security</h1>
-  <p class="updated">Last updated December 10, 2026</p>
+  <p class="updated">Last updated December 11, 2026</p>
   <p>How My Tasks protects your tasks, and what it can't protect against. The code is open source, so you can <a href="https://github.com/CyberAdvisor/MyTasks">check it yourself</a>.</p>
 
   <h2>Encryption</h2>
@@ -40,7 +40,7 @@
     <li>The key is derived from your passphrase with PBKDF2-SHA-256, 600,000 rounds and a random 16-byte salt.</li>
     <li>Your tasks are encrypted with AES-256-GCM, with a fresh 12-byte IV every time it's saved. GCM also detects any change to the encrypted file.</li>
     <li>Each device asks for your passphrase once and keeps the key in a form the browser won't let any script read out. The app doesn't store your passphrase or send it anywhere.</li>
-    <li>Change Passphrase re-encrypts your stored tasks with a new salt. Your other devices then ask for the new passphrase. Older versions stay in their history on GitHub, encrypted with the passphrase in use at the time.</li>
+    <li>Change Passphrase re-encrypts your stored tasks with a new salt. It doesn't ask for the current passphrase: a connected device already holds the key, so a forgotten passphrase can be replaced. That also means anyone using your unlocked, connected device can change it, as they can already read and export your tasks there. Your other devices then ask for the new passphrase, and say when it was changed and on what kind of device, from a short note encrypted with the old passphrase, so only they can read it. Older versions stay in their history on GitHub, encrypted with the passphrase in use at the time.</li>
     <li>GitHub can see that your stored file exists, its size and when it changes, and its description, which holds the name you gave it, but not your tasks.</li>
   </ul>
 

@@ -96,7 +96,7 @@
   <p class="sync-buttons"><button type="button" class="outline" onclick={() => (ui.addingGist = true)}>Add Gist…</button></p>
   {#if severalGists}<h3>{gistName(deviceGists.active?.label ?? $settings.gistLabel)}</h3>{/if}
   {#if sync.status === 'error' && sync.problem}
-    <p class="sync-problem" role="alert"><Icon name="alert" size={15} color="var(--danger)" /> {problemText(sync.problem, sync.retryAt)}</p>
+    <p class="sync-problem" role="alert"><Icon name="alert" size={15} color="var(--danger)" /> {problemText(sync.problem, sync.retryAt, sync.passphraseChange)}</p>
     {#if sync.problem === 'passphrase'}
       <p><button type="button" class="btn-primary" onclick={() => (syncForm = 'enter-passphrase')}>Enter New Passphrase</button></p>
     {:else if sync.problem === 'away'}
