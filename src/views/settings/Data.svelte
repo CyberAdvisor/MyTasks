@@ -17,7 +17,7 @@
   import SiteLink from '../../components/SiteLink.svelte';
   import { notesChars, notesProblem } from '../../lib/notes/sync';
   import { sync } from '../../lib/sync/sync.svelte';
-  import { restoreErrorText, whenSynced } from '../../lib/sync/messages';
+  import { notesProblemText, restoreErrorText, whenSynced } from '../../lib/sync/messages';
   import { BackupError, backupProblemText, countsOf, countsText, readBackup, type Backup } from '../../lib/backup';
   import { saveBackup } from '../../lib/backupFile';
   import { fileSizeText } from '../../lib/model/overview';
@@ -136,15 +136,10 @@
 {#if $notesProblem || $notesChars !== null}
 <section aria-labelledby="notes-heading">
   <h2 id="notes-heading">Daily Notes</h2>
-  {#if $notesProblem === 'unreadable'}
+  {#if $notesProblem}
     <p class="sync-problem" role="alert">
-      <Icon name="alert" size={15} color="var(--danger)" /> The gist's daily notes can't be read. They're left as they
-      are, and this device's notes aren't written over them.
-    </p>
-  {:else if $notesProblem === 'toolarge'}
-    <p class="sync-problem" role="alert">
-      <Icon name="alert" size={15} color="var(--danger)" /> The daily notes are over 5 MB, so changes to them aren't
-      synced. Shorten or clear some notes.
+      <Icon name="alert" size={15} color="var(--danger)" /> {notesProblemText($notesProblem)}
+      <SiteLink page="guideTroubleshooting" hash="notes">Daily notes not syncing</SiteLink>
     </p>
   {/if}
   {#if $notesChars !== null}

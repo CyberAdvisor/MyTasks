@@ -10,7 +10,8 @@
   section on making room.
   Above them all, the latest problem on this device (FR-25.2), such as "The
   daily check failed", in red; clicking it opens its details. Below the
-  sync message, the first thing the Mac helper's status says (1.28.0), such
+  sync message, the daily notes not syncing (1.28.0), with Fix opening
+  Settings › Your data at the notes. Below that, the first thing the Mac helper's status says (1.28.0), such
   as "Mac helper: no calendar access", with Fix opening Settings › Calendar
   and reminders, where they're all explained.
   Clicking the bottom line (its icon and text) syncs now, as Settings › Sync
@@ -20,11 +21,11 @@
   import type { Snippet } from 'svelte';
   import Icon from './Icon.svelte';
   import { hrefFor } from '../lib/state/route';
-  import { syncMessage, syncedLine } from '../lib/sync/messages';
+  import { notesLine, syncMessage, syncedLine } from '../lib/sync/messages';
   import { sync } from '../lib/sync/sync.svelte';
   import { changesSince, taskCount } from '../lib/state/live';
   import { roomFix, roomWarning } from '../lib/model/limits';
-  import { notesChars } from '../lib/notes/sync';
+  import { notesChars, notesProblem } from '../lib/notes/sync';
   import { siteUrl } from '../lib/website';
   import { problems } from '../lib/state/problems.svelte';
   import { problemTitle } from '../lib/model/problems';
@@ -46,6 +47,8 @@
   /** Only the notes near 5 MB: Make room opens Settings › Daily Notes (FR-24.6). */
   let notesFix = $derived(roomFix($taskCount, sync.config?.lastSync?.chars, $notesChars) === 'notes');
   let line = $derived(syncedLine(sync.status, sync.config?.lastSyncedAt ?? null));
+  /** The daily notes not syncing though the tasks do (1.28.0): Fix opens Settings › Your data at the notes. */
+  let notes = $derived(notesLine($notesProblem));
   let message = $derived(syncMessage(sync.status, sync.problem, sync.config?.lastSyncedAt ?? null, waiting));
 
   /** Sync now; how it went shows in this line, as for any sync. */
@@ -82,6 +85,12 @@
       <Icon name="cloud-off" size={13} />
       <span>{message}</span>
     </div>
+  {/if}
+  {#if notes && sync.status !== 'error'}
+    <a href={hrefFor({ kind: 'settings', section: 'notes' })} class="message">
+      <Icon name="alert" size={13} color="var(--danger)" />
+      <span>{notes} <span class="fix">Fix</span></span>
+    </a>
   {/if}
   {#if $helperNoticeList.length}
     <a href={hrefFor({ kind: 'settings', category: 'calendar' })} class="message">

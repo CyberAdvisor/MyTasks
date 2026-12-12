@@ -92,6 +92,21 @@ export function errorText(e: unknown): string {
   return 'Something went wrong. Try again.';
 }
 
+/** The sidebar's line when the daily notes don't sync though the tasks do (1.28.0); null when they do. */
+export function notesLine(problem: 'unreadable' | 'toolarge' | null): string | null {
+  if (problem === 'unreadable') return 'Daily notes not syncing';
+  if (problem === 'toolarge') return 'Daily notes too large to sync';
+  return null;
+}
+
+/** What to do about it, in Settings › Your data. */
+export function notesProblemText(problem: 'unreadable' | 'toolarge'): string {
+  if (problem === 'toolarge') {
+    return `The daily notes are over ${MAX_MB} MB, so changes to them aren’t synced; your tasks still are. Use Archive Notes… below to save old notes to a file and remove them, or shorten some notes.`;
+  }
+  return 'The daily notes in your gist can’t be read here, so notes aren’t synced; your tasks still are. Your notes on this device are kept, and the gist’s aren’t written over. Reload My Tasks: a newer version may be waiting that reads them. If this stays, open Something went wrong at the bottom of the sidebar and use Report it.';
+}
+
 /** The gist file limit in MB, for messages. */
 const MAX_MB = MAX_FILE_CHARS / (1024 * 1024);
 

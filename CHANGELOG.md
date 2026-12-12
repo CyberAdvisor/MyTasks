@@ -8,7 +8,7 @@ Versions follow [Semantic Versioning](https://semver.org). The first change to t
 
 ## 1.28.0 — 2026-12-11 · Reliability and usability
 
-Fixes and enhancements to improve reliability and usability, from a review of how My Tasks tells you when something goes wrong, and what to do about it. The app and the calendar helper change: copy the helper's two files again (as in the Guide's setup steps) and restart it with the shortcut.
+Fixes and enhancements to improve reliability and usability. After the problems with adding tasks with Siri, which had to be removed again in 1.27.0, I reviewed the whole app: it now checks for many more of the ways things can fail, and when one does, it tells you clearly what's wrong and what to do about it. The app and the calendar helper change: copy the helper's two files again (as in the Guide's setup steps) and restart it with the shortcut.
 
 ### Added
 
@@ -24,6 +24,7 @@ Fixes and enhancements to improve reliability and usability, from a review of ho
 
 ### Fixed
 
+- When the daily notes stopped syncing (the gist's notes unreadable here, or over the size limit), the sidebar still said "Synced" and the only sign was a line in Settings › Your data with no step. The sidebar now shows **Daily notes not syncing** or **Daily notes too large to sync**, with Fix, and Settings says what to do.
 - After a passphrase change, nothing said that reminders already in Apple Reminders stay as they were until the helper's setup is run again, so some ring for tasks already completed, or why the Reminder field had gone. The "Mac helper needs the new passphrase" message and Settings › Calendar and reminders now say so.
 - A tick from Apple Reminders that My Tasks couldn't read (after a passphrase change, from a helper of another version, or a failure on this device) was dropped without a word, and its task never completed. Settings › Calendar and reminders now says why and what to do, and a failure is also logged in Something went wrong.
 - When the calendar helper couldn't read Calendar (its access turned off, say), it skipped the reminders too, so new reminders didn't reach Apple Reminders and ticks didn't reach My Tasks, and its log named only Calendar. Now the reminders are brought up to date all the same, and each part reports its own problem.

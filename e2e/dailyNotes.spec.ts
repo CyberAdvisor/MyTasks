@@ -81,6 +81,12 @@ test('a daily note in Today, switched on per device, synced to another device', 
   await a.reload();
   await openList(a, 'Today');
   await expect(note(a).getByRole('textbox')).toHaveValue('', { timeout: 15_000 });
+
+  // Notes the gist holds that can't be read here: the sidebar says so, and Fix shows what to do (1.28.0).
+  gh.gists.get(id)!.files['notes.json'] = { content: '{"app":"mytasks-notes"}' };
+  await a.getByText(/^Synced /).click();
+  await a.getByRole('link', { name: 'Daily notes not syncing Fix' }).click();
+  await expect(a.getByRole('alert').filter({ hasText: 'The daily notes in your gist can’t be read here' })).toContainText('Reload My Tasks');
   expect(errors).toEqual([]);
   await first.close();
   await second.close();
