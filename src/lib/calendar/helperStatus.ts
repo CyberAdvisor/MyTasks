@@ -131,7 +131,7 @@ function quiet(checkedAt: string, now: Date): HelperNotice {
 /** A helper from before 1.28.0 (1.28.1). */
 export const OUTDATED: HelperNotice = {
   line: 'Mac helper needs updating',
-  text: 'The helper on your Mac is older than this version of My Tasks, so it can’t tell the app when something is wrong, and reminders miss fixes it needs (such as Resync Reminders). Update it on the Mac: copy its two files again, then run its shortcut. Your settings are kept.',
+  text: 'The helper on your Mac is older than this version of My Tasks, so it can’t tell the app when something is wrong, and reminders miss fixes it needs (such as Resync Reminders). Update it on the Mac: copy its two files again, then run its shortcut. Running setup alone doesn’t update it, since it uses the files already on the Mac. Your settings are kept.',
   hash: 'update',
 };
 

@@ -4,6 +4,16 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.28.2"></a>
+
+## 1.28.2 — 2026-12-11
+
+Only the app changes.
+
+### Changed
+
+- **Mac helper needs updating** now also says that running the helper's setup again doesn't update it: setup uses the files already on the Mac, and only copying the two files again brings the new ones. The Guide's [Update the helper](https://mytasks.fyi/guide/calendar-events/#update) and Troubleshooting say the same.
+
 <a id="v1.28.1"></a>
 
 ## 1.28.1 — 2026-12-11

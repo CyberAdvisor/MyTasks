@@ -81,6 +81,7 @@ describe('helper.json: how the helper is doing (1.28.0)', () => {
     const written = (days: number) => new Date(checked - days * 86_400_000).toISOString();
     expect(helperNotices(null, at(0), written(1))).toEqual([OUTDATED]);
     expect(OUTDATED).toMatchObject({ line: 'Mac helper needs updating', hash: 'update' });
+    expect(OUTDATED.text).toContain('Running setup alone doesn’t update it'); // 1.28.2: setup reuses the old files
     expect(helperNotices(null, at(0), written(OLD_HELPER_DAYS + 1))).toEqual([]); // events long unchanged: a helper long gone
     expect(helperNotices({ checkedAt: s!.checkedAt, problems: [] }, at(1), written(1))).toEqual([]); // an up-to-date helper
   });
