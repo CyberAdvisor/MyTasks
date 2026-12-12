@@ -16,7 +16,8 @@ import { changesSince, returnCheck } from '../src/lib/state/live';
 import { SYNCED_SETTINGS, SYNCED_TABLES, mergePayloads, type Payload } from '../src/lib/sync/payload';
 import { VALIDATED_SETTINGS } from '../src/lib/sync/validate';
 import { addExistingGist, addNewGist, addableGists, createList, joinGist, joinList, lookUp, unlockGist } from '../src/lib/sync/setup';
-import { clock, errorText, syncMessage, syncedLine } from '../src/lib/sync/messages';
+import { UPDATE_STEP, clock, errorText, problemText, syncMessage, syncedLine } from '../src/lib/sync/messages';
+import { backupProblemText } from '../src/lib/backup';
 import { CHANGE_FILE, deviceKind, readChange } from '../src/lib/sync/passphraseChange';
 import { notesDb, readNotes, saveNote } from '../src/lib/notes/store';
 import { notesProblem } from '../src/lib/notes/sync';
@@ -1061,5 +1062,9 @@ describe('sidebar sync status (FR-19.8)', () => {
     expect(syncMessage('offline', null, null, 3)).toBe('Offline · 3 changes not synced');
     expect(syncMessage('error', 'token')).toBe('Sync error — token rejected');
     expect(syncMessage('error', 'passphrase')).toBe('Passphrase changed');
+    // A newer version's tasks: a reload alone doesn't update, so the step names Restart or closing it (1.28.0).
+    expect(syncMessage('error', 'newer')).toBe('Update needed — restart My Tasks');
+    expect(problemText('newer')).toContain('Click Restart on the Update available banner when it shows, or close My Tasks completely');
+    expect(backupProblemText('newer')).toContain(UPDATE_STEP);
   });
 });

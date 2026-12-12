@@ -11,6 +11,13 @@ import type { DeviceKind, PassphraseChange } from './passphraseChange';
 import { AWAY_DAYS } from './payload';
 import type { SyncCode, SyncStatus } from './sync.svelte';
 
+/**
+ * How to get a newer version (1.28.0): a reload alone doesn't, as the new
+ * version takes over only through Restart or once every window is closed.
+ */
+export const UPDATE_STEP =
+  'Click Restart on the Update available banner when it shows, or close My Tasks completely and open it again (on an iPhone or iPad, swipe it away in the app switcher).';
+
 /** Shown under a new passphrase field (Setup and Change Passphrase). */
 export const PASSPHRASE_TIP = `Use at least ${MIN_PASSPHRASE} characters. Use four or more random words, or let a password manager make one.`;
 
@@ -66,7 +73,7 @@ export function problemText(code: SyncCode, retryAt: Date | null = null, change:
     case 'wrong-passphrase':
       return 'Wrong passphrase.';
     case 'newer':
-      return 'Your tasks were saved by a newer version of My Tasks. Reload the app to update it.';
+      return `Your tasks were saved by a newer version of My Tasks, so this one must update first. ${UPDATE_STEP}`;
     case 'invalid':
       return 'The tasks on this device failed their check, so they were not uploaded. Your gist is unchanged. Save a backup to keep them, then use Replace With Gist to take the tasks from your gist. Then open Something went wrong at the bottom of the sidebar and use Report it.';
     case 'toolarge':
@@ -154,7 +161,7 @@ export function syncMessage(status: SyncStatus, problem: SyncCode | null, lastSy
       if (problem === 'ratelimit') return 'GitHub busy — will retry';
       if (problem === 'token' || problem === 'scope') return 'Sync error — token rejected';
       if (problem === 'notfound') return 'Sync error — gist not found';
-      if (problem === 'newer') return 'Update needed — reload the app';
+      if (problem === 'newer') return 'Update needed — restart My Tasks';
       if (problem === 'toolarge') return 'Sync error — too large';
       if (problem === 'server') return 'GitHub error — will retry';
       if (problem === 'malformed') return 'Sync error — gist file unreadable';

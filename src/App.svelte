@@ -171,6 +171,10 @@
   <!-- Reading this device's sync settings: a moment, so nothing flashes. -->
 {:else if !sync.config}
   <Setup />
+  {#if update.available && !update.dismissed}
+    <!-- Setup too (1.28.0): "a newer version" there can only be cured by Restart. -->
+    <UpdateBanner />
+  {/if}
 {:else}
   <div class="app">
     {#if showSidebar}

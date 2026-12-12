@@ -24,6 +24,7 @@ Fixes and enhancements to improve reliability and usability. After the problems 
 
 ### Fixed
 
+- "Reload the app to update it" (tasks or a backup from a newer version) didn't work: a reload doesn't switch to a new version, the installed iPhone and iPad app has no reload, and the Setup screen didn't show the Update available banner. The messages now say to click Restart on the banner or close My Tasks completely, and Setup shows the banner too.
 - **Change Token** gave the new token to the device's other gists only when it could check them; one it couldn't reach just then (offline, or GitHub busy) quietly kept the old, often revoked, token, though the Guide said every gist gets the new one. Settings › Sync and gists now names those gists and says to use Change Token on each.
 - Three sync problems showed a bare **Sync error** with no step, and two of them stopped syncing with no way out in the app. Each now has its own line and says what to do: **GitHub error — will retry** tries again in a minute by itself; **Sync error — gist file unreadable** offers Save Backup and the new **Replace Gist With This Device**; **Sync error — check failed** offers Save Backup and Replace With Gist, and is logged for Report it.
 - When the daily notes stopped syncing (the gist's notes unreadable here, or over the size limit), the sidebar still said "Synced" and the only sign was a line in Settings › Your data with no step. The sidebar now shows **Daily notes not syncing** or **Daily notes too large to sync**, with Fix, and Settings says what to do.

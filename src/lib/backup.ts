@@ -19,6 +19,7 @@
  * Restoring the file is SyncEngine.restore (sync/sync.svelte.ts).
  */
 import { MAX_FILE_CHARS } from './sync/crypto';
+import { UPDATE_STEP } from './sync/messages';
 import { MAX_TASKS, formatCount } from './model/limits';
 import { SyncError, checkList } from './sync/cycle';
 import { readLocal } from './sync/local';
@@ -86,7 +87,7 @@ export function backupProblemText(code: BackupProblem): string {
     case 'notbackup':
       return `This file isn’t a My Tasks backup. ${unchanged}`;
     case 'newer':
-      return `This backup was saved by a newer version of My Tasks. Reload the app to update it, then try again. ${unchanged}`;
+      return `This backup was saved by a newer version of My Tasks, so this one must update first. ${UPDATE_STEP} Then try again. ${unchanged}`;
     case 'invalid':
       return `This backup is damaged or has been edited, so it can’t be restored. ${unchanged}`;
   }
