@@ -24,6 +24,7 @@ Fixes and enhancements to improve reliability and usability, from a review of ho
 
 ### Fixed
 
+- When the calendar helper couldn't read Calendar (its access turned off, say), it skipped the reminders too, so new reminders didn't reach Apple Reminders and ticks didn't reach My Tasks, and its log named only Calendar. Now the reminders are brought up to date all the same, and each part reports its own problem.
 - **Recreate Gist** on a second device made a second gist, so the devices quietly stopped syncing with each other. Now it first looks for the gist another device already made again, and joins it, merging this device's tasks.
 - A failed **Restore from Backup** always said it "needs a working sync connection", whatever the cause: a backup too large for your gist got that message plus "your changes are still on this device", and the Guide sent you to Settings › Sync and gists, which showed nothing. Each cause now has its own message saying what to do. And if this device can't save the backup's daily notes (when storage is full, say), My Tasks now says the tasks were restored, instead of "nothing was changed", and sends them to your gist at the next sync.
 - A short limit GitHub sets after many requests in a short time could show as **Sync error — token rejected**, stopping sync and sending you to make a new token for one that worked. GitHub sends this limit with the same code as a bad token; My Tasks now reads GitHub's reason too, shows **GitHub busy — will retry**, and syncs again by itself once the limit lifts.

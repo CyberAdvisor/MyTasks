@@ -761,15 +761,25 @@ def sync_once(config: dict, keys: dict, gh: GitHub, state: dict, read=read_calen
     state['remindersError']. A gist whose resync.json asks for a resync not
     yet done has its reminders put back in step (reminders.for_resync), and
     state['gists'][id]['resync'] records it for helper.json.
+
+    Calendar failing to read doesn't stop the reminders (1.28.0): their
+    pass still runs, the calendar files are left as they were, and the
+    Calendar error is raised at the end, for read_once to report on its own.
     """
     today = today or dt.date.today()
     last = last_day(today, config_months(config))
-    raw = read((last - today).days + 1)
+    with_reminders = bool(config.get('reminders'))
+    calendar_error = None
+    try:
+        raw = read((last - today).days + 1)
+    except HelperError as e:
+        if not with_reminders:
+            raise
+        raw, calendar_error = None, e
     state['lastCheck'] = now_iso()
     listing = gh.task_gists()
     listed = {g['id'] for g in listing}
     gists = state.setdefault('gists', {})
-    with_reminders = bool(config.get('reminders'))
     lists = {}  # gist id: its decrypted tasks, for reminders
     resync = {}  # gist id: the resync asked for and not yet done
     wrote = 0
@@ -782,8 +792,8 @@ def sync_once(config: dict, keys: dict, gh: GitHub, state: dict, read=read_calen
         if g['id'] not in listed:
             gs['error'] = NOT_FOUND
             continue
-        payload = build_payload(raw, g['calendars'], last, today, with_reminders)
-        h = digest(payload)
+        payload = None if raw is None else build_payload(raw, g['calendars'], last, today, with_reminders)
+        h = gs.get('hash') if payload is None else digest(payload)
         if h == gs.get('hash') and not with_reminders:
             gs['error'] = None
             continue
@@ -803,7 +813,7 @@ def sync_once(config: dict, keys: dict, gh: GitHub, state: dict, read=read_calen
                 asked = resync_request(keys[g['id']], g['salt'], files[RESYNC_FILE])
                 if asked and asked != (gs.get('resync') or {}).get('requestedAt'):
                     resync[g['id']] = asked
-            if h != gs.get('hash'):
+            if payload is not None and h != gs.get('hash'):
                 sealed = seal(keys[g['id']], g['salt'], json.dumps(payload, separators=(',', ':')), now_iso())
                 gh.write(g['id'], CALENDAR_FILE, json.dumps(sealed))
                 gs.update(hash=h, lastWrite=state['lastCheck'], events=len(payload['events']))
@@ -842,6 +852,8 @@ def sync_once(config: dict, keys: dict, gh: GitHub, state: dict, read=read_calen
                 gs['marked'] = True
             except HelperError:
                 pass  # tried again at the next reading
+    if calendar_error:
+        raise calendar_error
     return wrote
 
 

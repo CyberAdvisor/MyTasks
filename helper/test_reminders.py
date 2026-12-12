@@ -546,6 +546,19 @@ class WithTheCalendar(unittest.TestCase):
         self.sync()
         self.assertEqual(cs.run_problems(self.config, self.state), [])
 
+    def test_a_calendar_problem_leaves_the_reminders_alone(self):
+        # 1.28.0: Calendar failing no longer stops the reminders pass; its error still reaches the app.
+        def no_calendar(days):
+            raise cs.HelperError('Calendar could not be read: no access', 'calendar-access')
+        before = self.gh.gists['g1'].get(cs.CALENDAR_FILE)
+        with self.assertRaises(cs.HelperError) as caught:
+            cs.sync_once(self.config, self.keys, self.gh, self.state, read=no_calendar, today=TODAY,
+                         reminder_state=self.pairing, remind=self.list)
+        self.assertEqual(caught.exception.code, 'calendar-access')
+        self.assertEqual(len(self.list.open()), 1)  # the reminder was made all the same
+        self.assertIsNone(self.state['remindersError'])
+        self.assertEqual(self.gh.gists['g1'].get(cs.CALENDAR_FILE), before)  # the calendar file left as it was
+
     def test_an_older_download_without_reminders_py_says_so(self):
         with mock.patch.object(cs, 'reminders', None):
             self.sync()
