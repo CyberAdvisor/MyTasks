@@ -3,8 +3,9 @@
  * the sidebar, and the full explanation in Settings and the dialogs.
  */
 import { LOCALE, formatTimestamp, formatShort, toLocalDate } from '../model/dates';
-import { MIN_PASSPHRASE } from './crypto';
-import { SyncError } from './cycle';
+import { MAX_FILE_CHARS, MIN_PASSPHRASE } from './crypto';
+import { failureKind } from '../db/failures';
+import { NotesNotRestored, SyncError } from './cycle';
 import { GistError } from './github';
 import type { DeviceKind, PassphraseChange } from './passphraseChange';
 import { AWAY_DAYS } from './payload';
@@ -69,7 +70,7 @@ export function problemText(code: SyncCode, retryAt: Date | null = null, change:
     case 'invalid':
       return 'The tasks on this device failed their check, so they were not uploaded. Your gist is unchanged.';
     case 'toolarge':
-      return 'Your tasks are too large to upload: the encrypted file would be over 5 MB. Your gist is unchanged, and your changes are still on this device.';
+      return `Your tasks are too large to upload: the encrypted file would be over ${MAX_MB} MB. Your gist is unchanged, and your changes are still on this device.`;
     case 'otheraccount':
       return 'This token belongs to a different GitHub account from the one that owns your gist. Use a token from the account that owns it.';
     case 'away':
@@ -89,6 +90,33 @@ export function errorText(e: unknown): string {
   if (e instanceof SyncError) return problemText(e.code, null, e.change);
   console.error(e);
   return 'Something went wrong. Try again.';
+}
+
+/** The gist file limit in MB, for messages. */
+const MAX_MB = MAX_FILE_CHARS / (1024 * 1024);
+
+/**
+ * Why Restore from Backup failed, and what to do (1.28.0). Every cause
+ * but one changed nothing; NotesNotRestored left the tasks restored here.
+ */
+export function restoreErrorText(e: unknown): string {
+  if (e instanceof NotesNotRestored) {
+    const step = failureKind(e.reason) === 'storageFull'
+      ? 'This device has no room left: free up space, then restore again.'
+      : 'Reload My Tasks and restore again.';
+    return `Your tasks were restored on this device, and reach your gist at the next sync, but the backup’s daily notes couldn’t be saved here. ${step}`;
+  }
+  const code = e instanceof GistError || e instanceof SyncError ? e.code : null;
+  if (code === 'toolarge') {
+    return `This backup is too large to restore: its tasks or daily notes would be over ${MAX_MB} MB in your gist. Nothing was changed.`;
+  }
+  if (code === 'passphrase') {
+    return `${changedText((e as SyncError).change)} Enter the new passphrase in Settings › Sync and gists, then restore again. Nothing was changed.`;
+  }
+  if (code === null && failureKind(e) === 'storageFull') {
+    return 'This device has no room left to restore the backup. Nothing was changed. Free up space, then restore again.';
+  }
+  return `Nothing was changed. ${errorText(e)}`;
 }
 
 /** The sidebar's sync line (FR-19.8): Syncing… while a sync runs, otherwise the last sync. */

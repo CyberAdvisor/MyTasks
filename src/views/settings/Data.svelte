@@ -17,7 +17,7 @@
   import SiteLink from '../../components/SiteLink.svelte';
   import { notesChars, notesProblem } from '../../lib/notes/sync';
   import { sync } from '../../lib/sync/sync.svelte';
-  import { errorText, whenSynced } from '../../lib/sync/messages';
+  import { restoreErrorText, whenSynced } from '../../lib/sync/messages';
   import { BackupError, backupProblemText, countsOf, countsText, readBackup, type Backup } from '../../lib/backup';
   import { saveBackup } from '../../lib/backupFile';
   import { fileSizeText } from '../../lib/model/overview';
@@ -97,7 +97,7 @@
       if (result === 'synced') backupMessage = from;
       else if (result === 'pending') backupMessage = `${from} Your gist will be updated at the next sync.`;
     } catch (e) {
-      backupError = `Restore needs a working sync connection, so nothing was changed. ${errorText(e)}`;
+      backupError = restoreErrorText(e);
     } finally {
       backupBusy = false;
     }

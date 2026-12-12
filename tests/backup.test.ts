@@ -29,6 +29,7 @@ import { readLocal } from '../src/lib/sync/local';
 import type { Payload } from '../src/lib/sync/payload';
 import { createList, joinList } from '../src/lib/sync/setup';
 import { SyncEngine, sync } from '../src/lib/sync/sync.svelte';
+import { restoreErrorText } from '../src/lib/sync/messages';
 import { DEFAULT_SETTINGS, readSettings } from '../src/lib/model/settings';
 import { uuidv7 } from '../src/lib/model/ids';
 import { MAX_TASKS } from '../src/lib/model/limits';
@@ -481,10 +482,14 @@ describe('restore (FR-12.8)', () => {
     await repo.createTodo({ title: 'two' });
     await syncOnce(config);
     failMethod = 'GET';
-    await expect(sync.restore(backup.list)).rejects.toMatchObject({ code: 'offline' });
+    const offline = await sync.restore(backup.list).catch((e: unknown) => e);
+    expect(offline).toMatchObject({ code: 'offline' });
+    expect(restoreErrorText(offline)).toBe('Nothing was changed. Couldn’t reach GitHub. Check your connection and try again.');
     failMethod = null;
     gh.gists.get(config.gistId)!.files['mytasks.json'].content = '{"app":"mytasks"}';
-    await expect(sync.restore(backup.list)).rejects.toMatchObject({ code: 'malformed' });
+    const malformed = await sync.restore(backup.list).catch((e: unknown) => e);
+    expect(malformed).toMatchObject({ code: 'malformed' });
+    expect(restoreErrorText(malformed)).toMatch(/^Nothing was changed\. Your gist holds a file that isn’t a valid My Tasks file\./);
     expect(await titles()).toEqual(['one', 'two']);
   });
 
@@ -494,7 +499,10 @@ describe('restore (FR-12.8)', () => {
     const backup = readBackup(await buildBackup());
     const big = { ...backup.list.tables.todos[0], id: uuidv7(), notes: 'x'.repeat(4_500_000) };
     const list = { ...backup.list, tables: { ...backup.list.tables, todos: [...backup.list.tables.todos, big] } };
-    await expect(sync.restore(list)).rejects.toMatchObject({ code: 'toolarge' });
+    const e = await sync.restore(list).catch((x: unknown) => x);
+    expect(e).toMatchObject({ code: 'toolarge' });
+    // The backup's size, not the connection or "your changes" (1.28.0).
+    expect(restoreErrorText(e)).toBe('This backup is too large to restore: its tasks or daily notes would be over 5 MB in your gist. Nothing was changed.');
     expect(await titles()).toEqual(['one']);
     expect(gh.file(config.gistId)).toBe(before);
   });
@@ -511,6 +519,24 @@ describe('restore (FR-12.8)', () => {
     failMethod = null;
     // Even from the mark before the restore (the gist unchanged since), the restored list is pushed (NFR-7).
     await syncOnce({ ...config, lastSync: mark });
+    expect(await gistTitles(config)).toEqual(['one']);
+  });
+
+  it('says the tasks were restored when only the daily notes couldn’t be saved here, and sends the tasks at the next sync (1.28.0)', async () => {
+    const config = await connected('one');
+    await saveNote('2026-11-26', '- Called Sam');
+    const backup = readBackup(await buildBackup());
+    await repo.createTodo({ title: 'two' });
+    await syncOnce(config);
+    const full = new DOMException('No room', 'QuotaExceededError');
+    const transaction = notesDb.transaction.bind(notesDb);
+    vi.spyOn(notesDb, 'transaction').mockImplementation(((mode: string, ...rest: unknown[]) =>
+      mode === 'rw' ? Promise.reject(full) : (transaction as (...a: unknown[]) => unknown)(mode, ...rest)) as typeof notesDb.transaction);
+    const e = await sync.restore(backup.list, backup.notes).catch((x: unknown) => x);
+    vi.mocked(notesDb.transaction).mockRestore();
+    expect(restoreErrorText(e)).toBe('Your tasks were restored on this device, and reach your gist at the next sync, but the backup’s daily notes couldn’t be saved here. This device has no room left: free up space, then restore again.');
+    expect(await titles()).toEqual(['one']);
+    await syncOnce((await loadConfig())!);
     expect(await gistTitles(config)).toEqual(['one']);
   });
 

@@ -23,7 +23,7 @@ import { db } from '../db/database';
 import { onLocalChange } from '../db/history';
 import { nowIso } from '../model/ids';
 import { KDF_ITERATIONS, deriveKey, newSalt } from './crypto';
-import { SyncError, envelopeOf, mergeAndPush, openPayload, sealPayload, syncOnce, type SyncProblem } from './cycle';
+import { NotesNotRestored, SyncError, envelopeOf, mergeAndPush, openPayload, sealPayload, syncOnce, type SyncProblem } from './cycle';
 import { clearConfig, listGists, loadConfig, otherGistsWithToken, replaceToken, saveConfig, type DeviceConfig, type SyncMark } from './device';
 import { FIRST_DB, activeDbName, setActiveDbName } from '../gists/active';
 import { saveAllNow } from '../state/onHide';
@@ -506,8 +506,17 @@ export class SyncEngine {
       const notesPlan = notes ? await prepareNotesRestore(config, notes, files.notes, now) : null;
       if (notesPlan?.tooLarge) throw new SyncError('toolarge');
       await replaceLocal(backup, gistIds, now);
-      if (notesPlan) await applyNotes(notesPlan.notes, []);
       clearUndo();
+      if (notesPlan) {
+        try {
+          await applyNotes(notesPlan.notes, []);
+        } catch (e) {
+          // The tasks are restored here; they reach the gist at the next sync, a full one (1.28.0).
+          await saveConfig({ ...config, lastSync: undefined });
+          this.config = { ...config, lastSync: undefined };
+          throw new NotesNotRestored(e);
+        }
+      }
       try {
         await writeGist(config.token, config.gistId, await sealPayload(config, await readLocal()));
         if (notesPlan?.content) await writeRestoredNotes(config, notesPlan.content);

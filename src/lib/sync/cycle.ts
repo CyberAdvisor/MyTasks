@@ -56,6 +56,17 @@ export class SyncError extends Error {
   }
 }
 
+/**
+ * Restore replaced the tasks on this device, but couldn't save the backup's
+ * daily notes here (1.28.0): `reason` is the device's error. Nothing else
+ * a restore throws has changed anything.
+ */
+export class NotesNotRestored extends Error {
+  constructor(readonly reason: unknown) {
+    super('The daily notes could not be restored on this device');
+  }
+}
+
 /** The envelope in a gist file, or SyncError('malformed'). */
 export function envelopeOf(content: string | null): Envelope {
   if (content === null) throw new SyncError('notfound');
