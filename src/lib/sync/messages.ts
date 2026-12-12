@@ -56,11 +56,11 @@ export function problemText(code: SyncCode, retryAt: Date | null = null, change:
         ? `GitHub is limiting requests. Try again after ${clock(retryAt)}.`
         : 'GitHub is limiting requests. Try again in a few minutes.';
     case 'server':
-      return 'GitHub returned an error. Try again.';
+      return 'GitHub returned an error, so this sync didn’t finish. Nothing was lost: changes stay on this device. My Tasks tries again in a minute, or use Sync Now. If it keeps happening, GitHub may be having problems: try again later.';
     case 'notfound':
       return 'Your My Tasks gist was not found. It may have been deleted on GitHub. Recreate Gist makes it again from the tasks on this device; if another device already made it again, this device joins that one instead, so they keep syncing together.';
     case 'malformed':
-      return 'Your gist holds a file that isn’t a valid My Tasks file. It was not applied, and the tasks on this device are unchanged.';
+      return 'The tasks file in your gist can’t be read: it may have been edited on GitHub, or damaged. It was not applied, and the tasks on this device are unchanged. If the tasks on this device are right, save a backup, then use Replace Gist With This Device. Your other devices then sync with it.';
     case 'passphrase':
       return `${changedText(change)} Enter the new passphrase to keep syncing.`;
     case 'wrong-passphrase':
@@ -68,7 +68,7 @@ export function problemText(code: SyncCode, retryAt: Date | null = null, change:
     case 'newer':
       return 'Your tasks were saved by a newer version of My Tasks. Reload the app to update it.';
     case 'invalid':
-      return 'The tasks on this device failed their check, so they were not uploaded. Your gist is unchanged.';
+      return 'The tasks on this device failed their check, so they were not uploaded. Your gist is unchanged. Save a backup to keep them, then use Replace With Gist to take the tasks from your gist. Then open Something went wrong at the bottom of the sidebar and use Report it.';
     case 'toolarge':
       return `Your tasks are too large to upload: the encrypted file would be over ${MAX_MB} MB. Your gist is unchanged, and your changes are still on this device.`;
     case 'otheraccount':
@@ -156,6 +156,9 @@ export function syncMessage(status: SyncStatus, problem: SyncCode | null, lastSy
       if (problem === 'notfound') return 'Sync error — gist not found';
       if (problem === 'newer') return 'Update needed — reload the app';
       if (problem === 'toolarge') return 'Sync error — too large';
+      if (problem === 'server') return 'GitHub error — will retry';
+      if (problem === 'malformed') return 'Sync error — gist file unreadable';
+      if (problem === 'invalid') return 'Sync error — check failed';
       if (problem === 'storagefull') return 'Sync error — storage full';
       if (problem === 'device') return 'Sync error — on this device';
       if (problem === 'away') return lastSyncedAt ? `Not synced since ${formatShort(toLocalDate(new Date(lastSyncedAt)))}` : 'Not synced for months';

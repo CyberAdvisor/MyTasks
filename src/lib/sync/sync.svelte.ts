@@ -339,11 +339,13 @@ export class SyncEngine {
       this.problem = 'device';
       problems.record('error', e);
     }
-    // A rate limit: try again just after it ends.
+    // Tasks failing their check is a fault in the app: logged, for Report it (1.28.0).
+    if (this.problem === 'invalid') problems.record('error', e);
+    // A rate limit: try again just after it ends. A GitHub error: again in a minute (1.28.0).
     if (this.problem === 'ratelimit') {
       const wait = this.retryAt ? this.retryAt.getTime() - Date.now() + RATE_LIMIT_MARGIN_MS : RATE_LIMIT_FALLBACK_MS;
       this.schedule(Math.max(wait, 0));
-    }
+    } else if (this.problem === 'server') this.schedule(RATE_LIMIT_FALLBACK_MS);
   }
 
   // -------------------------------------------------------------------------
@@ -451,6 +453,18 @@ export class SyncEngine {
       // Notes deleted elsewhere may have lost their tombstones too (FR-24.1).
       await adoptNotes(config, files.notes);
       clearUndo();
+      await this.saved({ ...config, lastSyncedAt: nowIso(), lastSync: undefined });
+    });
+  }
+
+  /**
+   * The gist's tasks file can't be read (`malformed`): write this device's
+   * tasks over it (1.28.0). The daily notes and the helper's files are left
+   * as they are. Other devices merge with it at their next sync.
+   */
+  async replaceGistWithDevice(): Promise<void> {
+    await this.exclusive(async (config) => {
+      await writeGist(config.token, config.gistId, await sealPayload(config, await readLocal()));
       await this.saved({ ...config, lastSyncedAt: nowIso(), lastSync: undefined });
     });
   }

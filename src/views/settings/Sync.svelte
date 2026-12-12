@@ -58,6 +58,16 @@
   });
   /** Replace With Gist (a device away too long) waiting for its confirmation. */
   let askReplace = $state(false);
+  /** Replace Gist With This Device's confirmation is open (1.28.0). */
+  let askOverwrite = $state(false);
+
+  async function keepBackup(): Promise<void> {
+    try {
+      awayBackup = await saveBackup();
+    } catch {
+      awayBackup = 'The backup file couldn’t be saved. Try again.';
+    }
+  }
   /** The note under the away message after its Save Backup. */
   let awayBackup = $state('');
 
@@ -102,19 +112,19 @@
     <p class="sync-problem" role="alert"><Icon name="alert" size={15} color="var(--danger)" /> {problemText(sync.problem, sync.retryAt, sync.passphraseChange)}</p>
     {#if sync.problem === 'passphrase'}
       <p><button type="button" class="btn-primary" onclick={() => (syncForm = 'enter-passphrase')}>Enter New Passphrase</button></p>
+    {:else if sync.problem === 'malformed' || sync.problem === 'invalid'}
+      <p class="sync-buttons">
+        <button type="button" class="outline" onclick={() => void keepBackup()}>Save Backup</button>
+        {#if sync.problem === 'malformed'}
+          <button type="button" class="btn-primary" disabled={syncBusy} onclick={() => (askOverwrite = true)}>Replace Gist With This Device</button>
+        {:else}
+          <button type="button" class="btn-primary" disabled={syncBusy} onclick={() => (askReplace = true)}>Replace With Gist</button>
+        {/if}
+      </p>
+      {#if awayBackup}<p class="help">{awayBackup}</p>{/if}
     {:else if sync.problem === 'away'}
       <p class="sync-buttons">
-        <button
-          type="button"
-          class="outline"
-          onclick={async () => {
-            try {
-              awayBackup = await saveBackup();
-            } catch {
-              awayBackup = 'The backup file couldn’t be saved. Try again.';
-            }
-          }}>Save Backup</button
-        >
+        <button type="button" class="outline" onclick={() => void keepBackup()}>Save Backup</button>
         <button type="button" class="btn-primary" disabled={syncBusy} onclick={() => (askReplace = true)}>Replace With Gist</button>
       </p>
       {#if awayBackup}<p class="help">{awayBackup}</p>{/if}
@@ -188,6 +198,18 @@
         await sync.replaceWithGist();
         await sync.syncNow();
       });
+    }}
+  />
+{/if}
+
+{#if askOverwrite}
+  <ChoiceDialog
+    title="Replace the tasks in your gist?"
+    message="The tasks file in your gist becomes this device’s tasks and settings. Your daily notes there are kept. Your other devices then sync with it, keeping changes they haven’t synced yet."
+    choices={[{ label: 'Replace Gist', value: 'replace', danger: true }]}
+    onchoose={(v) => {
+      askOverwrite = false;
+      if (v === 'replace') void syncAction(() => sync.replaceGistWithDevice());
     }}
   />
 {/if}

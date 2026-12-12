@@ -175,6 +175,13 @@ describe('rate limits (FR-19.8)', () => {
     vi.stubGlobal('fetch', gh.fetch);
     await vi.advanceTimersByTimeAsync(RATE_LIMIT_FALLBACK_MS);
     await vi.waitFor(() => expect(sync.status).toBe('synced'));
+    // A GitHub error (500) also tries again in a minute by itself, with nothing else to prompt it (1.28.0).
+    vi.stubGlobal('fetch', async () => new Response('{}', { status: 500 }));
+    await sync.syncNow();
+    expect(sync.problem).toBe('server');
+    vi.stubGlobal('fetch', gh.fetch);
+    await vi.advanceTimersByTimeAsync(RATE_LIMIT_FALLBACK_MS);
+    await vi.waitFor(() => expect(sync.status).toBe('synced'));
     // Any other 403 is still the token.
     vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ message: 'Resource not accessible by personal access token' }), { status: 403 }));
     const e = (await readGist('good', 'x').catch((x: unknown) => x)) as GistError;

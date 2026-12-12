@@ -638,6 +638,19 @@ describe('syncing a connected device (FR-19.4, FR-19.5)', () => {
     gh.gists.get(config.gistId)!.files['mytasks.json'].content = '{"app":"mytasks"}';
     await expect(syncOnce(config)).rejects.toMatchObject({ code: 'malformed' });
     expect(await titles()).toEqual(['keep me']);
+    // Replace Gist With This Device writes this device's tasks over it, and syncing carries on (1.28.0).
+    sync.connected(config);
+    await sync.syncNow();
+    expect([sync.status, sync.problem]).toEqual(['error', 'malformed']);
+    await sync.replaceGistWithDevice();
+    expect([sync.status, sync.problem]).toEqual(['synced', null]);
+    expect((await gistList(config)).tables.todos.map((t) => (t as unknown as { title: string }).title)).toEqual(['keep me']);
+    // Tasks on this device that fail their check: not uploaded, and logged for Report it.
+    const logged = problems.log.length;
+    await db.todos.toCollection().modify({ title: 42 as unknown as string });
+    await repo.createTodo({ title: 'nudge' });
+    await sync.syncNow();
+    expect([sync.problem, problems.log.length]).toEqual(['invalid', logged + 1]);
   });
 });
 

@@ -114,6 +114,25 @@ test('a device that hasn’t synced for over 25 days waits for Replace With Gist
   await expect(page.getByText('Kept in the gist')).toBeVisible();
 });
 
+test('a gist file that can’t be read: Replace Gist With This Device writes this device’s tasks over it (1.28.0)', async ({ context, page }) => {
+  const gh = await fakeGitHub(context);
+  await connect(page);
+  await addTask(page, 'Right here');
+  await page.getByRole('button', { name: /Sync now/ }).click();
+  await synced(page);
+  const id = [...gh.gists.keys()][0];
+  gh.gists.get(id)!.files['mytasks.json'] = { content: '{"app":"mytasks"}' };
+  await page.getByRole('button', { name: /Sync now/ }).click();
+  const nav = page.getByRole('navigation', { name: 'Lists' });
+  await nav.getByRole('link', { name: 'Sync error — gist file unreadable Fix' }).click();
+  await expect(page.getByRole('alert')).toContainText('may have been edited on GitHub, or damaged');
+  await page.getByRole('button', { name: 'Replace Gist With This Device' }).click();
+  await page.getByRole('dialog', { name: 'Replace the tasks in your gist?' }).getByRole('button', { name: 'Replace Gist' }).click();
+  await synced(page);
+  expect(JSON.parse(gh.file(id)!)).toMatchObject({ app: 'mytasks' });
+  await expect(nav.getByText('Sync error')).toHaveCount(0);
+});
+
 /**
  * Take one device off GitHub, or back on. `setOffline` alone doesn't stop
  * requests the faked GitHub answers, so they're refused here too.

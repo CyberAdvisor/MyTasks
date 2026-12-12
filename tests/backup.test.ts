@@ -489,7 +489,7 @@ describe('restore (FR-12.8)', () => {
     gh.gists.get(config.gistId)!.files['mytasks.json'].content = '{"app":"mytasks"}';
     const malformed = await sync.restore(backup.list).catch((e: unknown) => e);
     expect(malformed).toMatchObject({ code: 'malformed' });
-    expect(restoreErrorText(malformed)).toMatch(/^Nothing was changed\. Your gist holds a file that isn’t a valid My Tasks file\./);
+    expect(restoreErrorText(malformed)).toMatch(/^Nothing was changed\. The tasks file in your gist can’t be read/);
     expect(await titles()).toEqual(['one', 'two']);
   });
 
