@@ -12,7 +12,9 @@ the project's name in the notes):
   reminder, built from its rule, at the template's time on its next date;
   its copies get none of their own;
 - an after-completion repeat, and a repeating project's copies: a reminder
-  for each copy, since a copy carries the date and time itself.
+  for each copy, since a copy carries the date and time itself; for an
+  after-completion repeat, made ahead of the copy from the template's next
+  date (1.28.0, wanted).
 
 Only the title, notes, due date and repeat are ever set, and only when the
 task's own title, project, reminder or rule changes, so what the user sets in
@@ -358,10 +360,18 @@ def wanted(gist_id: str, payload: dict) -> tuple[dict, set]:
     The reminders one gist's tasks call for, by key, and the keys of its
     completed tasks (whose reminders are completed rather than removed; a
     canceled task's is removed).
+
+    An "after completion" repeat (1.28.0) gets its next copy's reminder
+    ahead of the copy: the app makes the copy only on its day, once opened,
+    so waiting for it made the reminder late, or missed it. The reminder is
+    keyed by the id the app gives that copy (copy_id), so once the copy is
+    made it is the same reminder, and a tick on it names the template and
+    the day, for the app to make and complete that copy.
     """
     todos, projects = records(payload, 'todos'), records(payload, 'projects')
     out, completed = {}, set()
     regular = {}  # template id: its repeat reminder's spec, before the date is worked out
+    ahead = {}  # after-completion template id: its next copy's (date, time, base)
     for t in todos.values():
         key = f'{gist_id}:{t["id"]}'
         if t.get('status') == 'completed' and not t.get('trashedAt') and not t.get('deletedAt'):
@@ -378,6 +388,9 @@ def wanted(gist_id: str, payload: dict) -> tuple[dict, set]:
             if (rule.get('mode') == 'fixed' and not rule.get('paused') and spec and TIME.match(reminder)
                     and isinstance(t.get('startDate'), str)):
                 regular[t['id']] = dict(base, kind='repeat', rule=spec, date=t['startDate'], time=reminder)
+            elif (rule.get('mode') == 'afterCompletion' and not rule.get('paused') and TIME.match(reminder)
+                    and isinstance(t.get('startDate'), str)):
+                ahead[t['id']] = (t['startDate'], reminder, base)
         elif AT.match(reminder):
             out[key] = dict(base, kind='once', rule=None, due=reminder)
     for t in todos.values():  # a regular repeat's copies are its one reminder's occurrences
@@ -390,11 +403,20 @@ def wanted(gist_id: str, payload: dict) -> tuple[dict, set]:
     for template, spec in regular.items():
         date, time_ = spec.pop('date'), spec.pop('time')
         out[f'{gist_id}:{template}'] = dict(spec, due=f'{date}T{time_}')
+    for template, (date, time_, base) in ahead.items():
+        copy = copy_id(template, date)
+        if copy in todos:
+            continue  # made: it has its own reminder, under the same key
+        due = f'{date}T{time_}'
+        out[f'{gist_id}:{copy}'] = dict(base, kind='once', rule=None, due=due, value=due, template=template, day=date)
     return out, completed
 
 
 # ---------------------------------------------------------------------------
 # Matching the tasks to the list.
+
+
+AHEAD = ('template', 'day')  # a reminder made ahead of its copy: the template and the copy's day (wanted)
 
 
 def plan(want: dict, completed: set, items: dict, open_list: list) -> tuple[list, dict]:
@@ -433,15 +455,16 @@ def plan(want: dict, completed: set, items: dict, open_list: list) -> tuple[list
             change['due'] = w['due']  # its occurrence was done in My Tasks: on to the next
         if change:
             ops.append(dict(change, op='change', id=e['id']))
-        after[key] = dict(e, title=w['title'], notes=w['notes'], rule=w['rule'], value=w['value'],
-                          due=change.get('due', e['due']))
+        kept = {f: v for f, v in e.items() if f not in AHEAD}
+        after[key] = dict(kept, title=w['title'], notes=w['notes'], rule=w['rule'], value=w['value'],
+                          due=change.get('due', e['due']), **{f: w[f] for f in AHEAD if f in w})
     for key, w in want.items():
         if key in after:
             continue
         found = next((r for r in open_list if r['id'] not in claimed and r['title'] == w['title'] and r['due']
                       and (r['due'] == w['due'] if w['kind'] == 'once' else r['repeats'] and r['due'][10:] == w['due'][10:])),
                      None)
-        entry = {f: w[f] for f in ('kind', 'title', 'notes', 'due', 'rule', 'value')}
+        entry = {f: w[f] for f in ('kind', 'title', 'notes', 'due', 'rule', 'value') + AHEAD if f in w}
         if found:  # made earlier, by a lost pairing or another Mac
             claimed.add(found['id'])
             after[key] = dict(entry, id=found['id'])
@@ -583,6 +606,8 @@ def note_ticks(state: dict, done: list, items: dict) -> None:
         if key is None:
             continue
         gist_id, task_id = key.split(':', 1)
+        if items[key].get('template'):  # made ahead of its copy: the app makes that copy, then completes it
+            task_id, day = items[key]['template'], items[key]['day']
         ticks[r['id']] = dict({'gist': gist_id, 'task': task_id, 'at': r['at']}, **({'day': day} if day else {}))
 
 

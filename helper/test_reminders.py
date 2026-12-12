@@ -291,6 +291,23 @@ class Repeats(unittest.TestCase):
         self.assertEqual(sorted((r['title'], r['due'], r['rule']) for r in self.list.open().values()),
                          [('Call Sam', '2026-11-26T08:00', None), ('Pack', '2026-11-30T10:00', None)])
 
+    def test_after_completion_makes_the_next_copys_reminder_ahead_of_the_copy(self):
+        # 1.28.0: once a copy is done, the next copy's reminder is made at once, not when the app makes the copy.
+        done = task('c1', reminder='2026-11-26T08:00', repeatOf='tp', status='completed')
+        dated = task('tp', reminder='08:00', startDate='2026-11-28', repeat=rule(mode='afterCompletion'))
+        self.sync(dated, done)
+        (r,) = self.list.open().values()
+        self.assertEqual((r['title'], r['due'], r['rule']), ('Call Sam', '2026-11-28T08:00', None))
+        # The app makes that copy, under the id the reminder was made for: the same reminder, nothing made again.
+        made, self.list.ops[:] = self.list.made, []
+        next_copy = task(rm.copy_id('tp', '2026-11-28'), reminder='2026-11-28T08:00', repeatOf='tp')
+        self.sync(dict(dated, startDate=None), done, next_copy)
+        self.assertEqual((self.list.made, self.list.ops), (made, []))
+        # Paused: none ahead.
+        self.setUp()
+        self.sync(task('tp', reminder='08:00', startDate='2026-11-28', repeat=rule(mode='afterCompletion', paused=True)))
+        self.assertEqual(self.list.open(), {})
+
     def test_rules(self):
         def spec(**kw):
             return rm.recurrence(rule(**kw))
@@ -358,6 +375,21 @@ class Ticks(unittest.TestCase):
         self.sync(self.template(), copy, now=T3)  # the copy, still open, keeps it
         self.assertEqual(len(rm.ticks_for(self.state, 'g1')), 1)
         self.sync(self.template(), dict(copy, status='completed'), now=T3)
+        self.assertEqual(rm.ticks_for(self.state, 'g1'), [])
+
+    def test_a_tick_on_a_reminder_made_ahead_names_the_template_and_its_day(self):
+        # 1.28.0: the copy doesn't exist yet, so the app is told the template and day, and makes it to complete it.
+        ahead = task(TEMPLATE, title='Water plants', reminder='08:00', startDate='2026-11-27',
+                     repeat=rule(mode='afterCompletion'))
+        self.sync(ahead, now=T0)
+        (rid,) = self.list.open()
+        self.list.tick(rid, T1)
+        self.sync(ahead, now=T2)
+        self.assertEqual(rm.ticks_for(self.state, 'g1'), [{'task': TEMPLATE, 'at': T1, 'day': '2026-11-27'}])
+        self.assertEqual(self.list.open(), {})  # not made again
+        # The app made the copy and completed it: the tick is done with.
+        copy = task(COPY, title='Water plants', reminder='2026-11-27T08:00', repeatOf=TEMPLATE, status='completed')
+        self.sync(dict(ahead, startDate='2026-11-30'), copy, now=T3)
         self.assertEqual(rm.ticks_for(self.state, 'g1'), [])
 
     def test_a_copys_own_reminder_is_found_by_its_id(self):
