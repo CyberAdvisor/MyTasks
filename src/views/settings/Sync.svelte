@@ -41,6 +41,9 @@
     }
   }
 
+  /** What Recreate Gist did (1.28.0). */
+  let recreated = $state('');
+
   /** Rename… is open (FR-19.14). */
   let renaming = $state(false);
   /** Several gists on this device: Disconnect then removes only the open one (FR-19.16). */
@@ -116,13 +119,18 @@
       </p>
       {#if awayBackup}<p class="help">{awayBackup}</p>{/if}
     {:else if sync.problem === 'notfound'}
-      <p><button type="button" class="btn-primary" disabled={syncBusy} onclick={() => syncAction(() => sync.recreateGist())}>Recreate Gist</button></p>
+      <p><button type="button" class="btn-primary" disabled={syncBusy} onclick={() => syncAction(async () => {
+        recreated = (await sync.recreateGist()) === 'joined'
+          ? 'Another device had already made your gist again, so this device joined it and merged its tasks.'
+          : 'Your gist was made again from the tasks on this device. On your other devices, use Recreate Gist too: they join this one.';
+      })}>Recreate Gist</button></p>
     {/if}
   {:else if sync.status === 'offline'}
     <p class="sync-state"><Icon name="cloud-off" size={16} /> Offline — changes are saved on this device and sync when you’re back online.</p>
   {:else}
     <p class="sync-state"><Icon name="check" size={16} color="var(--c-logbook)" /> Connected to GitHub Gist</p>
   {/if}
+  {#if recreated}<p class="help" role="status">{recreated}</p>{/if}
   {#if sync.config}
     <p class="help">
       Gist {sync.config.gistId.slice(0, 8)}…{#if sync.config.lastSyncedAt}&nbsp;· Last synced {whenSynced(sync.config.lastSyncedAt)}{/if}{#if helperUpdatedAt}&nbsp;· Calendar helper last updated {whenSynced(helperUpdatedAt)}{/if}

@@ -6,9 +6,9 @@ Versions follow [Semantic Versioning](https://semver.org). The first change to t
 
 <a id="v1.28.0"></a>
 
-## 1.28.0 — 2026-12-11
+## 1.28.0 — 2026-12-11 · Reliability and usability
 
-Fixes from a review of how My Tasks tells you when something goes wrong, and what to do about it. The app and the calendar helper change: copy the helper's two files again (as in the Guide's setup steps) and restart it with the shortcut.
+Fixes and enhancements to improve reliability and usability, from a review of how My Tasks tells you when something goes wrong, and what to do about it. The app and the calendar helper change: copy the helper's two files again (as in the Guide's setup steps) and restart it with the shortcut.
 
 ### Added
 
@@ -24,6 +24,7 @@ Fixes from a review of how My Tasks tells you when something goes wrong, and wha
 
 ### Fixed
 
+- **Recreate Gist** on a second device made a second gist, so the devices quietly stopped syncing with each other. Now it first looks for the gist another device already made again, and joins it, merging this device's tasks.
 - A failed **Restore from Backup** always said it "needs a working sync connection", whatever the cause: a backup too large for your gist got that message plus "your changes are still on this device", and the Guide sent you to Settings › Sync and gists, which showed nothing. Each cause now has its own message saying what to do. And if this device can't save the backup's daily notes (when storage is full, say), My Tasks now says the tasks were restored, instead of "nothing was changed", and sends them to your gist at the next sync.
 - A short limit GitHub sets after many requests in a short time could show as **Sync error — token rejected**, stopping sync and sending you to make a new token for one that worked. GitHub sends this limit with the same code as a bad token; My Tasks now reads GitHub's reason too, shows **GitHub busy — will retry**, and syncs again by itself once the limit lifts.
 - Archive… and Archive Notes… removed the items for good even when their file never arrived: a download can't tell My Tasks whether it was kept, so a blocked download, or "Allow downloads?" declined, looked the same as a saved file. After a download, My Tasks now asks **Did the file save?** and removes nothing until you click Remove Them; Keep Them leaves everything as it was and says what to do. The share sheet in the installed iPhone and iPad app works as before.

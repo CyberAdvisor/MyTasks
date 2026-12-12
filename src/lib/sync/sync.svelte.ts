@@ -22,13 +22,13 @@
 import { db } from '../db/database';
 import { onLocalChange } from '../db/history';
 import { nowIso } from '../model/ids';
-import { KDF_ITERATIONS, deriveKey, newSalt } from './crypto';
+import { KDF_ITERATIONS, deriveKey, newSalt, parseEnvelope } from './crypto';
 import { NotesNotRestored, SyncError, envelopeOf, mergeAndPush, openPayload, sealPayload, syncOnce, type SyncProblem } from './cycle';
 import { clearConfig, listGists, loadConfig, otherGistsWithToken, replaceToken, saveConfig, type DeviceConfig, type SyncMark } from './device';
 import { FIRST_DB, activeDbName, setActiveDbName } from '../gists/active';
 import { saveAllNow } from '../state/onHide';
 import { SYNCED_TABLES, idsOf, replacement, type Payload } from './payload';
-import { GistError, checkToken, createGist, gistOwner, readGist, readGistFiles, writeGist, writeResync, type GistErrorCode } from './github';
+import { GistError, checkToken, createGist, findGists, gistOwner, readGist, readGistFiles, writeGist, writeResync, type GistErrorCode } from './github';
 import { receiveResync, resyncAsked, sealResync } from '../reminders/resync';
 import { adoptRemote, readLocal, replaceLocal } from './local';
 import { clearUndo } from '../db/history';
@@ -73,6 +73,17 @@ export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'offline' | 'error';
 export type SyncCode = GistErrorCode | SyncProblem;
 
 /** Problems that need the user before syncing can work again. */
+/** Another gist in the account holding this set (same salt and iterations): one a device made again after a deletion. */
+async function sameSetGist(config: DeviceConfig): Promise<string | null> {
+  for (const ref of await findGists(config.token)) {
+    if (ref.id === config.gistId) continue;
+    const content = await readGist(config.token, ref.id);
+    const env = content === null ? null : parseEnvelope(content);
+    if (env && env.kdf.salt === config.salt && env.kdf.iterations === config.iterations) return ref.id;
+  }
+  return null;
+}
+
 const NEEDS_USER: SyncCode[] = ['token', 'scope', 'passphrase', 'newer', 'malformed', 'notfound', 'invalid', 'toolarge', 'away'];
 
 /**
@@ -457,12 +468,27 @@ export class SyncEngine {
     });
   }
 
-  /** The gist was deleted on GitHub: make a new one from this device's tasks (FR-19.8). */
-  async recreateGist(): Promise<void> {
-    await this.exclusive(async (config) => {
+  /**
+   * The gist was deleted on GitHub: make a new one from this device's tasks
+   * (FR-19.8). If another device already made it again (a gist in the account
+   * sealed with this set's salt), this device joins that one and merges with
+   * it instead, so the devices don't split into two gists that never sync
+   * with each other (1.28.0). Resolves to which it did.
+   */
+  async recreateGist(): Promise<'created' | 'joined'> {
+    const did = await this.exclusive(async (config): Promise<'created' | 'joined'> => {
+      const remade = await sameSetGist(config);
+      if (remade) {
+        await saveConfig({ ...config, gistId: remade, lastSync: undefined });
+        this.config = { ...config, gistId: remade, lastSync: undefined };
+        return 'joined';
+      }
       const gistId = await createGist(config.token, await sealPayload(config, await readLocal()));
       await this.saved({ ...config, gistId, lastSyncedAt: nowIso(), lastSync: undefined });
+      return 'created';
     });
+    if (did === 'joined') await this.syncNow();
+    return did ?? 'created';
   }
 
   /**

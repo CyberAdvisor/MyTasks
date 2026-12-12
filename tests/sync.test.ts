@@ -8,7 +8,7 @@ import * as repo from '../src/lib/db/repo';
 import { clearUndo, onLocalChange, undo } from '../src/lib/db/history';
 import { DecryptError, base64Bytes, deriveKey, newSalt, parseEnvelope, seal, toBase64, unseal } from '../src/lib/sync/crypto';
 import { SyncError, sealPayload, syncOnce } from '../src/lib/sync/cycle';
-import { clearConfig, listGists, loadConfig, type DeviceConfig } from '../src/lib/sync/device';
+import { clearConfig, listGists, loadConfig, saveConfig, type DeviceConfig } from '../src/lib/sync/device';
 import { GistError, checkToken, nameFromDescription, readGist, writeGist } from '../src/lib/sync/github';
 import { readSettings } from '../src/lib/model/settings';
 import { adoptRemote, applyRemote, readLocal } from '../src/lib/sync/local';
@@ -911,10 +911,21 @@ describe('Settings › Sync (FR-19.6 to FR-19.8)', () => {
     gh.gists.delete(config.gistId);
     await sync.syncNow();
     expect(sync.problem).toBe('notfound');
-    await sync.recreateGist();
+    const old = (await loadConfig())!;
+    expect(await sync.recreateGist()).toBe('created');
+    const remade = sync.config!.gistId;
+    // A second device still on the deleted gist joins the one made again, and merges (1.28.0).
     await newDevice();
-    await joinList('good', sync.config!.gistId, 'correct horse', ACK);
-    expect(await titles()).toEqual(['survivor']);
+    await saveConfig(old);
+    sync.connected(old);
+    await repo.createTodo({ title: 'on the other device' });
+    const count = gh.gists.size;
+    expect(await sync.recreateGist()).toBe('joined');
+    expect([sync.config!.gistId, gh.gists.size, sync.status]).toEqual([remade, count, 'synced']);
+    expect(await titles()).toEqual(['on the other device', 'survivor']);
+    await newDevice();
+    await joinList('good', remade, 'correct horse', ACK);
+    expect(await titles()).toEqual(['on the other device', 'survivor']);
   });
 
   it('Disconnect forgets this device’s settings and list', async () => {

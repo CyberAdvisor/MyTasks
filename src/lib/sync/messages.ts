@@ -58,7 +58,7 @@ export function problemText(code: SyncCode, retryAt: Date | null = null, change:
     case 'server':
       return 'GitHub returned an error. Try again.';
     case 'notfound':
-      return 'Your My Tasks gist was not found. It may have been deleted on GitHub. Recreate it from the tasks on this device.';
+      return 'Your My Tasks gist was not found. It may have been deleted on GitHub. Recreate Gist makes it again from the tasks on this device; if another device already made it again, this device joins that one instead, so they keep syncing together.';
     case 'malformed':
       return 'Your gist holds a file that isn’t a valid My Tasks file. It was not applied, and the tasks on this device are unchanged.';
     case 'passphrase':
