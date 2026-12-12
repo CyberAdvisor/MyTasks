@@ -10,6 +10,8 @@ import * as repo from '../db/repo';
 import { nowIso, uuidv7 } from '../model/ids';
 import { today } from '../model/dates';
 import { MAX_FILE_CHARS } from '../sync/crypto';
+import { failureKind } from '../db/failures';
+import { problems } from '../state/problems.svelte';
 import { CsvError, parseCsv } from './csv';
 import { ImportError, readRows, type ImportRow } from './rows';
 import { buildPlan, planCounts, planMatches, type ImportPlan } from './plan';
@@ -79,8 +81,18 @@ export async function prepareImport(files: PickedFile[]): Promise<PreparedImport
   };
 }
 
-/** The message for a file that can't be imported. */
+/**
+ * The message for a file that can't be imported. A failure on this device
+ * (1.28.0) isn't blamed on the file: full storage says so, and a database
+ * failure says to reload and is logged for Report it.
+ */
 export function importProblem(e: unknown): string {
   if (e instanceof ImportError || e instanceof CsvError) return `${e.message} Nothing was imported.`;
+  const kind = failureKind(e);
+  if (kind === 'storageFull') return 'This device has no room left, so nothing was imported. Free up space on this device, then import again.';
+  if (kind === 'database') {
+    problems.record('error', e);
+    return 'The import couldn’t be saved on this device, so nothing was imported. Reload My Tasks and try again. If it keeps happening, open Something went wrong at the bottom of the sidebar and use Report it.';
+  }
   return 'This file couldn’t be read. Nothing was imported.';
 }

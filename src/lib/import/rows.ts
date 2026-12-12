@@ -95,10 +95,17 @@ const DAY_NAMES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const MONTH_NAMES = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const ORDINALS: Record<string, number> = { '1st': 1, '2nd': 2, '3rd': 3, '4th': 4, '5th': 5, last: -1 };
 
+/** A file whose columns are mostly not My Tasks' (1.28.0). */
+export const NOT_A_FORMAT =
+  'This file isn’t in a format My Tasks can import. It reads a CSV file in My Tasks’ own format, Todoist’s own export files and OmniFocus’s plain-text export, unchanged. The Import page on the website (Import from other apps) shows how to make each.';
+
 /** Check the header and every row; throws ImportError at the first problem. */
 export function readRows(table: string[][]): ImportRow[] {
   if (!table.length) throw new ImportError(null, 'The file is empty.');
   const header = table[0].map((h) => h.trim().toLowerCase());
+  // Mostly unknown columns: another app's file, or an export whose format changed, not a typo (1.28.0).
+  const unknown = header.filter((h) => !(h in COLUMNS)).length;
+  if (unknown > header.length / 2 || (unknown && !header.includes('title'))) throw new ImportError(null, NOT_A_FORMAT);
   for (const h of header) {
     if (!(h in COLUMNS)) throw new ImportError(1, `“${h}” isn’t a column My Tasks knows. Check its spelling against the Import page.`);
   }

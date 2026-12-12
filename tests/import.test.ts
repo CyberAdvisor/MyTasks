@@ -13,7 +13,8 @@ import { bySortKey } from '../src/lib/model/order';
 import { MAX_TASKS, TaskLimitError } from '../src/lib/model/limits';
 import { isValidRecord } from '../src/lib/sync/validate';
 import { CsvError, parseCsv } from '../src/lib/import/csv';
-import { ImportError, readRows } from '../src/lib/import/rows';
+import { ImportError, NOT_A_FORMAT, readRows } from '../src/lib/import/rows';
+import Dexie from 'dexie';
 import { MAX_IMPORT_BYTES, checkImportSize, importProblem, planCounts, planMatches, prepareImport } from '../src/lib/import';
 import { todo } from './helpers';
 import type { EntityName } from '../src/lib/model/types';
@@ -53,6 +54,10 @@ describe('the size check', () => {
     expect(() => checkImportSize([{ size: MAX_IMPORT_BYTES + 1 }])).toThrow('This file is too large to import.');
     expect(() => checkImportSize([{ size: MAX_IMPORT_BYTES / 2 }, { size: MAX_IMPORT_BYTES / 2 + 1 }])).toThrow('These files are too large to import together.');
     expect(importProblem(new ImportError(null, 'This file is too large to import.'))).toBe('This file is too large to import. Nothing was imported.');
+    // A failure on this device isn't blamed on the file (1.28.0).
+    expect(importProblem(new DOMException('No room', 'QuotaExceededError'))).toMatch(/^This device has no room left, so nothing was imported\./);
+    expect(importProblem(new Dexie.DatabaseClosedError())).toMatch(/^The import couldn’t be saved on this device/);
+    expect(importProblem(new Error('?'))).toBe('This file couldn’t be read. Nothing was imported.');
   });
 });
 
@@ -74,6 +79,9 @@ describe('the CSV reader', () => {
 describe('the row checks', () => {
   it('names the row and the problem', () => {
     expect(problem('type,title,deadine\ntask,A,')).toMatch(/^Row 1: “deadine” isn’t a column/);
+    // Mostly other columns: another app's file, or a changed export, not a typo (1.28.0).
+    expect(problem('Task Name,Due Date,List,Priority\nA,2026-01-01,Home,1')).toBe(NOT_A_FORMAT);
+    expect(problem('TYPE,CONTENT,DESCRIPTION,PRIORITY,DUE\ntask,A,,1,')).toBe(NOT_A_FORMAT);
     expect(problem('type,title\nnote,A')).toBe('Row 2: “note” isn’t a type: use area, project, heading, task or checklist.');
     expect(problem('type,title\ntask,')).toBe('Row 2: The title is empty.');
     expect(problem('type,title,deadline\ntask,A,2026-02-30')).toMatch(/^Row 2: deadline “2026-02-30” isn’t a date/);
