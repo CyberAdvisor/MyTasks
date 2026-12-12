@@ -41,6 +41,14 @@
     }
   }
 
+  /** The other gists Change Token couldn't check, by name (1.28.0). */
+  let skippedNames = $derived(
+    sync.tokenSkipped.map((d) => {
+      const g = deviceGists.list.find((x) => x.db === d);
+      return g ? gistName(g.label) : 'a gist removed since';
+    }),
+  );
+
   /** What Recreate Gist did (1.28.0). */
   let recreated = $state('');
 
@@ -141,6 +149,13 @@
     <p class="sync-state"><Icon name="check" size={16} color="var(--c-logbook)" /> Connected to GitHub Gist</p>
   {/if}
   {#if recreated}<p class="help" role="status">{recreated}</p>{/if}
+  {#if skippedNames.length}
+    <p class="sync-problem" role="alert">
+      <Icon name="alert" size={15} color="var(--danger)" /> Change Token couldn’t check {skippedNames.length === 1 ? 'this gist' : 'these gists'},
+      so {skippedNames.length === 1 ? 'it keeps' : 'they keep'} the old token: {skippedNames.join(', ')}. Switch to each one and use
+      Change Token there too.
+    </p>
+  {/if}
   {#if sync.config}
     <p class="help">
       Gist {sync.config.gistId.slice(0, 8)}…{#if sync.config.lastSyncedAt}&nbsp;· Last synced {whenSynced(sync.config.lastSyncedAt)}{/if}{#if helperUpdatedAt}&nbsp;· Calendar helper last updated {whenSynced(helperUpdatedAt)}{/if}

@@ -903,8 +903,15 @@ describe('Settings › Sync (FR-19.6 to FR-19.8)', () => {
     gh.gists.delete(gone.slice('mytasks-'.length));
     gh.tokens.set('own', 'gist');
     const separate = await addNewGist('own', 'fourth passphrase', label('Own'), ACK);
+    // One that can't be checked now (GitHub unreachable for it): kept on the old token, and named (1.28.0).
+    const busy = await addNewGist('good', 'fifth passphrase', label('Busy'), ACK);
+    const busyId = busy.slice('mytasks-'.length);
+    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) =>
+      String(input).includes(busyId) ? Promise.reject(new TypeError('Load failed')) : gh.fetch(input, init));
     gh.tokens.set('new', 'gist');
     await sync.changeToken('new');
+    vi.stubGlobal('fetch', gh.fetch);
+    expect(sync.tokenSkipped).toEqual([busy]);
     const tokenOf = async (dbName: string) => {
       setActiveDbName(dbName);
       const token = (await loadConfig())!.token;
@@ -917,6 +924,7 @@ describe('Settings › Sync (FR-19.6 to FR-19.8)', () => {
     // The new token can't reach it: it keeps its own. Added with another token: untouched.
     expect(await tokenOf(gone)).toBe('good');
     expect(await tokenOf(separate)).toBe('own');
+    expect(await tokenOf(busy)).toBe('good');
   });
 
   it('Recreate Gist: a deleted gist is made again from this device', async () => {

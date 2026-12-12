@@ -362,6 +362,12 @@ export class SyncEngine {
    * check passes for it; one that fails it, or can't be checked (offline),
    * keeps its own token.
    */
+  /**
+   * The other gists on this device (by database name) that the last Change
+   * Token couldn't check, so they kept the old token (1.28.0).
+   */
+  tokenSkipped = $state<string[]>([]);
+
   async changeToken(token: string): Promise<void> {
     const changed = await this.exclusive(async (config) => {
       const account = await checkToken(token);
@@ -371,10 +377,19 @@ export class SyncEngine {
       if (owner.toLowerCase() !== account.toLowerCase()) throw new SyncError('otheraccount');
       await saveConfig({ ...config, token, lastSync: undefined });
       this.config = { ...config, token, lastSync: undefined };
+      const skipped: string[] = [];
       for (const other of await otherGistsWithToken(config.token)) {
-        const ownerOfOther = await gistOwner(token, other.gistId).catch(() => null);
+        let ownerOfOther: string | null;
+        try {
+          ownerOfOther = await gistOwner(token, other.gistId);
+        } catch {
+          // Couldn't check it (offline, GitHub busy): it keeps the old token, and Settings says so (1.28.0).
+          skipped.push(other.db);
+          continue;
+        }
         if (ownerOfOther?.toLowerCase() === account.toLowerCase()) await replaceToken(other.db, config.token, token);
       }
+      this.tokenSkipped = skipped;
       this.problem = null;
       this.status = 'idle';
       return true;
