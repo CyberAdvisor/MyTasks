@@ -15,7 +15,7 @@
   import * as repo from '../../lib/db/repo';
   import { calendar, helperState, remindersOn } from '../../lib/calendar/calendar';
   import { formatTimestamp } from '../../lib/model/dates';
-  import { helperNoticeList, helperStatus } from '../../lib/calendar/helperStatus';
+  import { PAUSED, helperNoticeList, helperStatus } from '../../lib/calendar/helperStatus';
   import { resyncRequested, resyncState } from '../../lib/reminders/resync';
   import { ticksProblem } from '../../lib/reminders/ticks';
   import { errorText, whenSynced } from '../../lib/sync/messages';
@@ -65,7 +65,8 @@
     {#if $calendar.problem === 'passphrase' && !$helperStatus?.problems.includes('passphrase')}
       <p class="sync-problem" role="alert">
         <Icon name="alert" size={15} color="var(--danger)" /> The calendar events were written with a different passphrase.
-        On your Mac, run the calendar helper’s setup again.
+        Events, reminders and ticks from Reminders are paused. {PAUSED} On your Mac, run the calendar helper’s setup again
+        with the new passphrase.
       </p>
     {:else if $calendar.problem === 'unreadable'}
       <p class="sync-problem" role="alert">

@@ -72,6 +72,8 @@ describe('helper.json: how the helper is doing (1.28.0)', () => {
     const notices = helperNotices(s, at(1));
     expect(notices.map((n) => n.line)).toEqual(['Mac helper needs the new passphrase', 'Mac helper: no Reminders access']);
     expect(notices[1].text).toContain('System Settings › Privacy & Security › Reminders');
+    // Paused by a passphrase change: what that means for reminders already in Apple Reminders (1.28.0).
+    expect(notices[0].text).toContain('some may still ring for tasks you’ve completed or changed since, and the Reminder field is hidden');
     expect(helperNotices({ checkedAt: s!.checkedAt, problems: ['from-a-later-helper'] }, at(1))[0].text).toContain('Update My Tasks');
     expect(helperNotices({ checkedAt: s!.checkedAt, problems: [] }, at(1))).toEqual([]);
     expect(helperNotices(null, at(1000))).toEqual([]); // a helper before 1.28.0: nothing said

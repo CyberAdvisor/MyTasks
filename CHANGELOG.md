@@ -24,6 +24,7 @@ Fixes and enhancements to improve reliability and usability, from a review of ho
 
 ### Fixed
 
+- After a passphrase change, nothing said that reminders already in Apple Reminders stay as they were until the helper's setup is run again, so some ring for tasks already completed, or why the Reminder field had gone. The "Mac helper needs the new passphrase" message and Settings › Calendar and reminders now say so.
 - A tick from Apple Reminders that My Tasks couldn't read (after a passphrase change, from a helper of another version, or a failure on this device) was dropped without a word, and its task never completed. Settings › Calendar and reminders now says why and what to do, and a failure is also logged in Something went wrong.
 - When the calendar helper couldn't read Calendar (its access turned off, say), it skipped the reminders too, so new reminders didn't reach Apple Reminders and ticks didn't reach My Tasks, and its log named only Calendar. Now the reminders are brought up to date all the same, and each part reports its own problem.
 - **Recreate Gist** on a second device made a second gist, so the devices quietly stopped syncing with each other. Now it first looks for the gist another device already made again, and joins it, merging this device's tasks.

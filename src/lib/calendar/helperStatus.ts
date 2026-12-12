@@ -67,6 +67,9 @@ export function readHelperStatus(file: string | null): HelperStatus | null {
 
 const ACCESS_STEP = 'turn on Shortcuts (or Terminal, if you start the helper there), then run the helper’s shortcut again.';
 const KEEP = 'Reminders and ticks from Reminders still work.';
+/** What a paused gist means for reminders (1.28.0); also in Settings › Calendar and reminders. */
+export const PAUSED =
+  'Reminders already in Apple Reminders stay as they were, so some may still ring for tasks you’ve completed or changed since, and the Reminder field is hidden until it’s fixed.';
 
 /** What each code means and what to do. A code this version doesn't know gets UNKNOWN. */
 const NOTICES: Record<string, HelperNotice> = {
@@ -96,7 +99,7 @@ const NOTICES: Record<string, HelperNotice> = {
   },
   passphrase: {
     line: 'Mac helper needs the new passphrase',
-    text: 'Your passphrase was changed, so the helper on your Mac has paused this gist: events, reminders and ticks aren’t updated. On the Mac, run the helper’s setup again with the new passphrase.',
+    text: `Your passphrase was changed, so the helper on your Mac has paused this gist: events, reminders and ticks aren’t updated. ${PAUSED} On the Mac, run the helper’s setup again with the new passphrase.`,
   },
   unexpected: {
     line: 'Mac helper hit an error',
