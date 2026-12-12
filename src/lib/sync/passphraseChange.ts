@@ -1,5 +1,5 @@
 /**
- * The note a passphrase change leaves for the other devices (1.28.1):
+ * The note a passphrase change leaves for the other devices (1.28.0):
  * passphrase.json in the gist, saying when the passphrase was changed and on
  * what kind of device. It is encrypted with the OLD passphrase's key, so only
  * a device that still holds that key (one that hasn't had the new passphrase

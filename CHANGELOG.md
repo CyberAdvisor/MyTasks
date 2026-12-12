@@ -4,41 +4,28 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
-<a id="v1.28.1"></a>
-
-## 1.28.1 — 2026-12-11
-
-### Changed
-
-- **Change Passphrase** no longer asks for the current passphrase: a connected device already holds its key. So a forgotten passphrase can be replaced from any device still connected, as the Guide said; before, it answered "Wrong passphrase." The Security page says what this means for an unlocked device.
-- When the passphrase was changed on another device, the message now says when and on what kind of device (a Mac, an iPhone…), for example "The passphrase was changed on an iPhone, today at 3:42 PM." This comes from a short note, passphrase.json, that Change Passphrase leaves in the gist, encrypted with the old passphrase so only your devices that haven't had the new one can read it (see the Privacy page). A device that changed it on an older version gives no note, and the message reads as before.
-
-### Fixed
-
-- A Change Passphrase cut short after the tasks were written (offline, or a GitHub error) left the daily notes under the old passphrase, unreadable on every device for good, and the device that made the change then said the passphrase "was changed on another device". Now the change stands on that device, and the next sync, there or on a device that enters the new passphrase, rewrites the notes with it.
-
 <a id="v1.28.0"></a>
 
 ## 1.28.0 — 2026-12-11
 
-The app and the calendar helper change: copy the helper's two files again (as in the Guide's setup steps) and restart it with the shortcut.
+Fixes from a review of how My Tasks tells you when something goes wrong, and what to do about it. The app and the calendar helper change: copy the helper's two files again (as in the Guide's setup steps) and restart it with the shortcut.
 
 ### Added
 
 - The calendar helper tells My Tasks how it's doing. Each reading, it writes a small file, helper.json, to each of your gists: when it last checked in, and a code for anything wrong (no calendar or Reminders access, the Reminders list missing, a changed passphrase, an unexpected error). It's rewritten when something changes, or every six hours, and isn't encrypted, so My Tasks can read it after a passphrase change; it holds no events, tasks or names (see the Privacy page). Before, a helper that failed or stopped left only a log on the Mac, and My Tasks showed old events and silent reminders with no sign of why.
 - A **Mac helper** line at the bottom of the sidebar, under the sync line, when the helper reports a problem or hasn't checked in for two days, with Fix opening Settings › Calendar and reminders. There, each problem is explained with what to do, and **Your Mac last checked in** shows the time. The Guide's Troubleshooting has a new section, [Mac helper problems](https://mytasks.fyi/guide/troubleshooting/#helper).
+- When the passphrase was changed on another device, the message now says when and on what kind of device (a Mac, an iPhone…), for example "The passphrase was changed on an iPhone, today at 3:42 PM." This comes from a short note, passphrase.json, that Change Passphrase leaves in the gist, encrypted with the old passphrase so only your devices that haven't had the new one can read it (see the Privacy page). A device that changed it on an older version gives no note, and the message reads as before.
 
-### Fixed
+### Changed
 
-- An unexpected error in the helper (such as an answer from Calendar, Reminders or GitHub it couldn't read) stopped it until the shortcut next ran. It's now logged, reported to the app, and the next reading tries again.
-
-<a id="v1.27.1"></a>
-
-## 1.27.1 — 2026-12-11
+- **Change Passphrase** no longer asks for the current passphrase: a connected device already holds its key. So a forgotten passphrase can be replaced from any device still connected, as the Guide said; before, it answered "Wrong passphrase." The Security page says what this means for an unlocked device.
 
 ### Fixed
 
 - Archive… and Archive Notes… removed the items for good even when their file never arrived: a download can't tell My Tasks whether it was kept, so a blocked download, or "Allow downloads?" declined, looked the same as a saved file. After a download, My Tasks now asks **Did the file save?** and removes nothing until you click Remove Them; Keep Them leaves everything as it was and says what to do. The share sheet in the installed iPhone and iPad app works as before.
+- A Change Passphrase cut short after the tasks were written (offline, or a GitHub error) left the daily notes under the old passphrase, unreadable on every device for good, and the device that made the change then said the passphrase "was changed on another device". Now the change stands on that device, and the next sync, there or on a device that enters the new passphrase, rewrites the notes with it.
+- A sync that failed on this device (storage full, a database error, a bug) was reported as "GitHub returned an error. Try again.", which never helped. Storage full now says so, with what to do; anything else says the sync failed on this device, and goes in the problems log at the bottom of the sidebar, where Copy details and Report it show what happened. The Guide's [Troubleshooting](https://mytasks.fyi/guide/troubleshooting/#sync) has both messages.
+- An unexpected error in the helper (such as an answer from Calendar, Reminders or GitHub it couldn't read) stopped it until the shortcut next ran. It's now logged, reported to the app, and the next reading tries again.
 
 <a id="v1.27.0"></a>
 

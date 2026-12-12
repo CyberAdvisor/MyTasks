@@ -1,7 +1,7 @@
 /**
  * Archive (FR-12.11; v1.4.2) in a real browser: Settings › Archive saves old
  * completed items to a CSV file after a confirmation, then, once the user
- * says the downloaded file is there (v1.27.1), removes them; recent ones stay.
+ * says the downloaded file is there (v1.28.0), removes them; recent ones stay.
  */
 import { expect, test } from '@playwright/test';
 import { connect, pickImportFile } from './app';

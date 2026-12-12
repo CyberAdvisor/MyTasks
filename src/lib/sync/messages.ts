@@ -35,7 +35,7 @@ const CHANGED_ON: Record<DeviceKind, string> = {
 
 /**
  * "The passphrase was changed on an iPhone, today at 3:42 PM." from the
- * gist's note, or "…on another device." without one (1.28.1).
+ * gist's note, or "…on another device." without one (1.28.0).
  */
 export function changedText(change: PassphraseChange | null, now = new Date()): string {
   if (!change) return 'The passphrase was changed on another device.';
@@ -74,6 +74,10 @@ export function problemText(code: SyncCode, retryAt: Date | null = null, change:
       return 'This token belongs to a different GitHub account from the one that owns your gist. Use a token from the account that owns it.';
     case 'away':
       return `This device hasn’t synced for over ${AWAY_DAYS} days. Tasks deleted on your other devices since then could come back if it synced now, so it waits. If you changed anything here while it was away, save a backup first. Then replace this device’s tasks with the ones in your gist.`;
+    case 'storagefull':
+      return 'This device has no room left, so the sync couldn’t save what it brought from your gist. Your gist is unaffected. Free up space on this device, then use Sync Now.';
+    case 'device':
+      return 'The sync failed on this device, not in your gist or at GitHub. Reload My Tasks and use Sync Now. If it keeps happening, open Something went wrong at the bottom of the sidebar and use Report it.';
     case 'unreachable':
       return 'This token can’t reach your My Tasks gist. Use a token from the GitHub account that owns it. If the gist was deleted, disconnect this device in Settings › Sync and gists and set it up again.';
   }
@@ -109,6 +113,8 @@ export function syncMessage(status: SyncStatus, problem: SyncCode | null, lastSy
       if (problem === 'notfound') return 'Sync error — gist not found';
       if (problem === 'newer') return 'Update needed — reload the app';
       if (problem === 'toolarge') return 'Sync error — too large';
+      if (problem === 'storagefull') return 'Sync error — storage full';
+      if (problem === 'device') return 'Sync error — on this device';
       if (problem === 'away') return lastSyncedAt ? `Not synced since ${formatShort(toLocalDate(new Date(lastSyncedAt)))}` : 'Not synced for months';
       return 'Sync error';
     default:

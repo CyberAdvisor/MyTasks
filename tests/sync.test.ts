@@ -21,6 +21,7 @@ import { CHANGE_FILE, deviceKind, readChange } from '../src/lib/sync/passphraseC
 import { notesDb, readNotes, saveNote } from '../src/lib/notes/store';
 import { notesProblem } from '../src/lib/notes/sync';
 import { get } from 'svelte/store';
+import { problems } from '../src/lib/state/problems.svelte';
 import { OFFLINE_RETRY_MS, SyncEngine, sync } from '../src/lib/sync/sync.svelte';
 import { FakeGitHub } from './fakeGitHub';
 import { FIRST_DB, dbNameFor, setActiveDbName } from '../src/lib/gists/active';
@@ -852,6 +853,22 @@ describe('Settings › Sync (FR-19.6 to FR-19.8)', () => {
     await sync.changeToken('new');
     expect(sync.status).toBe('synced');
     expect(gh.file(config.gistId)).toBeDefined();
+    // A failure on this device isn't blamed on GitHub (1.28.0): storage full has its own
+    // message, and anything else is said to be on this device and goes in the problems log.
+    const tx = vi.spyOn(db, 'transaction') as unknown as { mockRejectedValueOnce(e: unknown): unknown; mockRestore(): void };
+    tx.mockRejectedValueOnce(new DOMException('No room', 'QuotaExceededError'));
+    await sync.syncNow();
+    expect([sync.status, sync.problem]).toEqual(['error', 'storagefull']);
+    expect(syncMessage(sync.status, sync.problem)).toBe('Sync error — storage full');
+    tx.mockRejectedValueOnce(new Error('a bug'));
+    await sync.syncNow();
+    expect([sync.status, sync.problem]).toEqual(['error', 'device']);
+    expect(problems.shown).toMatchObject({ where: 'error', message: expect.stringContaining('a bug') });
+    tx.mockRestore();
+    problems.clear();
+    problems.dismiss();
+    await sync.syncNow();
+    expect(sync.status).toBe('synced');
     expect(await titles()).toEqual(['offline edit']);
   });
 

@@ -56,7 +56,8 @@ test('a failed daily check shows in the sidebar until it next succeeds', async (
   await expect(line).toHaveCount(0);
   await openSettings(page, 'about');
   const log = page.getByRole('region', { name: 'Problems on this device' });
-  await expect(log.getByRole('listitem')).toHaveCount(1);
+  // (The refused read can break a sync too, which is logged as its own problem.)
+  await expect(log.getByRole('listitem').filter({ hasText: 'The daily check' })).toHaveCount(1);
   await expect(log).toContainText('Read refused by the test');
   await log.getByRole('button', { name: 'Clear' }).click();
   await expect(log).toContainText('None.');

@@ -174,7 +174,7 @@ test('Change Token in one gist also changes it for the device’s other gists th
   expect(errors).toEqual([]);
 });
 
-test('Change Passphrase needs only the new one; a change elsewhere says when and where (1.28.1)', async ({ context, page }) => {
+test('Change Passphrase needs only the new one; a change elsewhere says when and where (1.28.0)', async ({ context, page }) => {
   const errors = watchErrors(page);
   const gh = await fakeGitHub(context);
   await connect(page);

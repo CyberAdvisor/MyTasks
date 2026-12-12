@@ -39,6 +39,8 @@ import { receiveHelperStatus } from '../calendar/helperStatus';
 import { adoptNotes, notesProblem, prepareNotesRestore, rewriteNotes, writeRestoredNotes } from '../notes/sync';
 import { CHANGE_FILE, deviceKind, sealChange, type PassphraseChange } from './passphraseChange';
 import { get } from 'svelte/store';
+import { failureKind } from '../db/failures';
+import { problems } from '../state/problems.svelte';
 import { applyNotes, deleteNotesDb } from '../notes/store';
 import type { DayNote } from '../notes/model';
 import type { LostChange } from './lost';
@@ -309,9 +311,12 @@ export class SyncEngine {
     this.retryAt = e instanceof GistError ? e.retryAt : null;
     this.passphraseChange = e instanceof SyncError ? e.change : null;
     if (e instanceof GistError || e instanceof SyncError) this.problem = e.code;
+    else if (failureKind(e) === 'storageFull') this.problem = 'storagefull';
     else {
-      console.error('Sync failed', e);
-      this.problem = 'server';
+      // Not the gist or GitHub, so not 'server' (1.28.0): something on this device.
+      // It goes in the problems log, where Copy details and Report it can show what.
+      this.problem = 'device';
+      problems.record('error', e);
     }
     // A rate limit: try again just after it ends.
     if (this.problem === 'ratelimit') {
@@ -356,7 +361,7 @@ export class SyncEngine {
 
   /**
    * Change the passphrase (FR-19.6), then encrypt the gist again under a new
-   * salt and key. The current passphrase isn't asked for (1.28.1): this
+   * salt and key. The current passphrase isn't asked for (1.28.0): this
    * device already holds its key, so a forgotten passphrase can be replaced
    * from any device still connected. The key must still open the gist (one
    * changed elsewhere is `passphrase`), and a sync runs first.

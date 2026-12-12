@@ -40,7 +40,7 @@ export interface DeviceConfig {
    */
   acknowledged?: Acknowledgment;
   /**
-   * After a passphrase change (1.28.1): the old key, kept until the gist's
+   * After a passphrase change (1.28.0): the old key, kept until the gist's
    * notes file is no longer under it (notes/sync.ts). A change cut short
    * after the tasks were written, or a device entering the new passphrase
    * before the notes were rewritten, can still open the old notes and

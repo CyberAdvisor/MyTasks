@@ -29,6 +29,9 @@ import { readChange, type PassphraseChange } from './passphraseChange';
  * - `toolarge`: this device's list, encrypted, is over MAX_FILE_CHARS (never pushed)
  * - `otheraccount`: a new token belongs to a GitHub account that doesn't own the gist
  * - `unreachable`: a new token can't reach this device's gist
+ * - `storagefull`: this device had no room to save what the sync brought (1.28.0)
+ * - `device`: anything else that failed on this device, not in the gist or at
+ *   GitHub: a database error or a bug (1.28.0); it's also logged as a problem
  */
 export type SyncProblem =
   | 'malformed'
@@ -41,7 +44,9 @@ export type SyncProblem =
   | 'otheraccount'
   | 'unreachable'
   /** Not synced for over AWAY_DAYS: waits to be replaced with the gist (payload.ts). */
-  | 'away';
+  | 'away'
+  | 'storagefull'
+  | 'device';
 
 export class SyncError extends Error {
   /** For `passphrase`: when and where it was changed, when the gist's note says (passphraseChange.ts). */

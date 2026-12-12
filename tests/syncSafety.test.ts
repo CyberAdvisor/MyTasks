@@ -193,6 +193,9 @@ describe('GitHub requests', () => {
     });
     await expect(readGist('good', 'x')).rejects.toMatchObject({ code: 'server' });
     expect(requests).toEqual(['https://api.github.com/gists/x']);
+    // An answer that isn't JSON is GitHub's error too, not this device's (1.28.0).
+    vi.stubGlobal('fetch', async () => new Response('<html>Unicorn!</html>'));
+    await expect(readGist('good', 'x')).rejects.toMatchObject({ code: 'server' });
   });
 });
 

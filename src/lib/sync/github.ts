@@ -98,7 +98,7 @@ function errorFor(res: Response): GistError {
 /**
  * Fetch `url` and read its answer with `read`, all within REQUEST_TIMEOUT_MS.
  * No answer in time, or no network, is `offline`; an unsuccessful answer
- * becomes its GistError.
+ * becomes its GistError, and one that can't be read as JSON is `server`.
  */
 async function timedFetch<T>(url: string, init: RequestInit, read: (res: Response) => Promise<T>): Promise<T> {
   const abort = new AbortController();
@@ -114,7 +114,9 @@ async function timedFetch<T>(url: string, init: RequestInit, read: (res: Respons
     try {
       return await read(res);
     } catch (e) {
-      if (abort.signal.aborted) throw new GistError('offline');
+      // Cut off while reading: offline. An answer that isn't JSON: GitHub's fault, not this device's.
+      if (abort.signal.aborted || e instanceof TypeError) throw new GistError('offline');
+      if (e instanceof SyntaxError) throw new GistError('server');
       throw e;
     }
   } finally {
