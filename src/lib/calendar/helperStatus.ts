@@ -66,17 +66,17 @@ export function readHelperStatus(file: string | null): HelperStatus | null {
 }
 
 const ACCESS_STEP = 'turn on Shortcuts (or Terminal, if you start the helper there), then run the helper’s shortcut again.';
-const WAIT = 'Reminders and ticks from Reminders wait until it’s fixed.';
+const KEEP = 'Reminders and ticks from Reminders still work.';
 
 /** What each code means and what to do. A code this version doesn't know gets UNKNOWN. */
 const NOTICES: Record<string, HelperNotice> = {
   'calendar-access': {
     line: 'Mac helper: no calendar access',
-    text: `The helper on your Mac isn’t allowed to read your calendars, so events aren’t updated. ${WAIT} On the Mac, open System Settings › Privacy & Security › Calendars and ${ACCESS_STEP}`,
+    text: `The helper on your Mac isn’t allowed to read your calendars, so events aren’t updated. ${KEEP} On the Mac, open System Settings › Privacy & Security › Calendars and ${ACCESS_STEP}`,
   },
   'calendar-read': {
     line: 'Mac helper can’t read Calendar',
-    text: `The helper on your Mac couldn’t read Calendar, so events aren’t updated. ${WAIT} Open Calendar on the Mac to check it works, then restart the Mac. If it keeps happening, report it.`,
+    text: `The helper on your Mac couldn’t read Calendar, so events aren’t updated. ${KEEP} Open Calendar on the Mac to check it works, then restart the Mac. If it keeps happening, report it.`,
   },
   'reminders-access': {
     line: 'Mac helper: no Reminders access',

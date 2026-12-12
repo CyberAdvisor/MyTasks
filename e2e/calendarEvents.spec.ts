@@ -203,6 +203,15 @@ test('Settings shows how to set up the helper until it writes this gist, then th
   await page.getByText(/^Synced /).click();
   await expect(line).toHaveCount(0);
 
+  // A ticks file the app can't read says so, with what to do (1.28.0); a good one clears it.
+  files['ticks.json'] = { content: '{"app":"mytasks-ticks"}' };
+  await page.getByText(/^Synced /).click();
+  const ticksLine = page.getByRole('alert').filter({ hasText: 'the helper’s ticks file couldn’t be read' });
+  await expect(ticksLine).toContainText('copy its two files again');
+  await addTicks(gh, [], ticksAt);
+  await page.getByText(/^Synced /).click();
+  await expect(ticksLine).toHaveCount(0);
+
   // Resync Reminders (1.28.0), with reminders on: a helper too old to report is asked to be updated first.
   delete files['helper.json'];
   await addCalendar(gh, { format: 1, from: today, to: today, calendars: [], events: [], reminders: true }, calendarAt);
@@ -221,7 +230,7 @@ test('Settings shows how to set up the helper until it writes this gist, then th
   files['helper.json'] = { content: JSON.stringify({ ...JSON.parse(files['helper.json'].content), resync: { requestedAt, doneAt } }) };
   await page.getByText(/^Synced /).click();
   await expect(page.getByRole('status').filter({ hasText: `Reminders resynced ${whenSynced(doneAt)}.` })).toBeVisible();
-  expect(errors).toEqual([]);
+  expect(errors.filter((e) => !e.includes('not a ticks file'))).toEqual([]); // the bad ticks file is logged, as meant
 });
 
 test('the events stay on the device for the next launch, offline included', async ({ page, context }) => {

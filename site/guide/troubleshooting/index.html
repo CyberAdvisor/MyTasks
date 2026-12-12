@@ -74,13 +74,16 @@
   <thead><tr><th>You see</th><th>What to do</th></tr></thead>
   <tbody>
     <tr><td>Mac helper quiet since …</td><td>The helper hasn't checked in for two days. The Mac may be asleep or off: wake it and wait a few minutes. If the line stays, the helper's GitHub token may have expired, or the helper stopped: on the Mac, see <a href="/guide/calendar-events/#check">Check that it's working</a>, and if its token expired, make a new one and run the helper's setup again.</td></tr>
-    <tr><td>Mac helper: no calendar access</td><td>On the Mac, open System Settings › Privacy &amp; Security › Calendars, turn on Shortcuts (or Terminal, if you start the helper there), then run the helper's shortcut again. Until then, reminders and ticks wait too.</td></tr>
+    <tr><td>Mac helper: no calendar access</td><td>On the Mac, open System Settings › Privacy &amp; Security › Calendars, turn on Shortcuts (or Terminal, if you start the helper there), then run the helper's shortcut again. Meanwhile, reminders and ticks from Reminders still work.</td></tr>
     <tr><td>Mac helper can't read Calendar</td><td>Open Calendar on the Mac to check it works, then restart the Mac. If it keeps happening, report it.</td></tr>
     <tr><td>Mac helper: no Reminders access</td><td>On the Mac, open System Settings › Privacy &amp; Security › Reminders, turn on Shortcuts (or Terminal), then run the helper's shortcut again.</td></tr>
     <tr><td>Mac helper: Reminders list missing</td><td>The list the helper uses was deleted or renamed. Run the helper's setup again and choose a list (see <a href="/guide/calendar-events/#again">When to run setup again</a>).</td></tr>
     <tr><td>Mac helper can't reach Reminders</td><td>Open Reminders on the Mac to check it works, then restart the Mac. If it keeps happening, report it.</td></tr>
     <tr><td>Mac helper needs downloading again</td><td>A file is missing from the helper's folder. Download the helper again, as in <a href="/guide/calendar-events/#setup">Set up the helper</a>.</td></tr>
     <tr><td>Mac helper needs the new passphrase</td><td>Your passphrase was changed, so the helper paused these tasks. Run the helper's setup again with the new passphrase.</td></tr>
+    <tr><td>Tasks ticked in Reminders aren't being completed here: the calendar helper on your Mac still uses the old passphrase</td><td>Your passphrase was changed. On the Mac, run the helper's setup again with the new passphrase (see <a href="/guide/calendar-events/#again">When to run setup again</a>). Complete those tasks in My Tasks meanwhile.</td></tr>
+    <tr><td>Tasks ticked in Reminders aren't being completed here: the helper's ticks file couldn't be read</td><td>The helper may be older or newer than the app. Copy the helper's two files to your Mac again (see <a href="/guide/calendar-events/#setup">Set up the helper</a>), reload My Tasks, and complete those tasks in My Tasks meanwhile.</td></tr>
+    <tr><td>Tasks ticked in Reminders couldn't be completed on this device</td><td>Reload My Tasks. If it keeps happening, open <strong>Something went wrong</strong> at the bottom of the sidebar and use <strong>Report it</strong>.</td></tr>
     <tr><td>Mac helper hit an error</td><td>It tries again at each reading. If the line stays, on the Mac run its <code>status</code> command (see <a href="/guide/calendar-events/#check">Check that it's working</a>) and report what it says.</td></tr>
   </tbody>
 </table></div>

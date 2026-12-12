@@ -15,7 +15,8 @@
  */
 import { writable, type Readable } from 'svelte/store';
 import { completeTicked } from '../db/repo';
-import { parseEnvelope, unseal } from '../sync/crypto';
+import { DecryptError, parseEnvelope, unseal } from '../sync/crypto';
+import { problems } from '../state/problems.svelte';
 import { isId, isLocalDate, isTimestamp } from '../sync/validate';
 import type { ID, LocalDate } from '../model/types';
 
@@ -65,24 +66,51 @@ const writtenAt = writable<string | null>(null);
 export const ticksWrittenAt: Readable<string | null> = { subscribe: writtenAt.subscribe };
 
 /**
- * After a sync read the gist: complete the tasks ticked in Reminders, from
- * the gist's ticks.json (null when it has none). Never fails the sync: a file
- * that can't be opened is left alone.
+ * Why the last ticks.json couldn't be applied (1.28.0), for Settings ›
+ * Calendar and reminders; null when it was, or there was none:
+ * - `passphrase`: written with another passphrase (the helper's setup needs
+ *   running again with the new one);
+ * - `unreadable`: not a ticks file this version can read;
+ * - `device`: read, but completing the tasks failed on this device.
+ * Until it clears, ticking a reminder doesn't complete its task.
  */
-export async function receiveTicks(keys: { key: CryptoKey }, file: string | null): Promise<void> {
+export type TicksProblem = 'passphrase' | 'unreadable' | 'device';
+
+const problem = writable<TicksProblem | null>(null);
+export const ticksProblem: Readable<TicksProblem | null> = { subscribe: problem.subscribe };
+
+/**
+ * After a sync read the gist: complete the tasks ticked in Reminders, from
+ * the gist's ticks.json (null when it has none). Never fails the sync; a
+ * file that can't be applied sets ticksProblem, and an unreadable file or a
+ * failure on this device is also logged in Something went wrong (1.28.0).
+ */
+export async function receiveTicks(keys: { key: CryptoKey; salt: string; iterations: number }, file: string | null): Promise<void> {
   if (file === null) {
     writtenAt.set(null);
+    problem.set(null);
     return;
   }
+  const env = parseEnvelope(file, 'mytasks-ticks');
+  writtenAt.set(env && isTimestamp(env.updatedAt) ? env.updatedAt : null);
+  if (!env) return fail('unreadable', new Error('ticks.json is not a ticks file this version can read'));
+  if (env.kdf.salt !== keys.salt || env.kdf.iterations !== keys.iterations) return fail('passphrase');
+  let ticks: Tick[];
   try {
-    const env = parseEnvelope(file, 'mytasks-ticks');
-    writtenAt.set(env && isTimestamp(env.updatedAt) ? env.updatedAt : null);
-    if (!env) return;
-    const ticks = readTicks(JSON.parse(await unseal(keys.key, env)));
-    if (!ticks.length) return;
-    const titles = await completeTicked(ticks);
+    ticks = readTicks(JSON.parse(await unseal(keys.key, env)));
+  } catch (e) {
+    return fail(e instanceof DecryptError ? 'passphrase' : 'unreadable', e instanceof DecryptError ? undefined : e);
+  }
+  try {
+    const titles = ticks.length ? await completeTicked(ticks) : [];
+    problem.set(null);
     if (titles.length) for (const l of listeners) l(tickedMessage(titles));
   } catch (e) {
-    console.error('Reading the Reminders ticks failed', e);
+    fail('device', e);
   }
+}
+
+function fail(kind: TicksProblem, e?: unknown): void {
+  problem.set(kind);
+  if (e !== undefined) problems.record('error', e);
 }

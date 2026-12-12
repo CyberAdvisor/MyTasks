@@ -17,6 +17,7 @@
   import { formatTimestamp } from '../../lib/model/dates';
   import { helperNoticeList, helperStatus } from '../../lib/calendar/helperStatus';
   import { resyncRequested, resyncState } from '../../lib/reminders/resync';
+  import { ticksProblem } from '../../lib/reminders/ticks';
   import { errorText, whenSynced } from '../../lib/sync/messages';
   import { sync } from '../../lib/sync/sync.svelte';
 
@@ -86,6 +87,24 @@
         {notice.text} <SiteLink page="guideCalendar" hash="check">Check that it’s working</SiteLink>
       </p>
     {/each}
+    {#if $ticksProblem === 'passphrase' && !$helperStatus?.problems.includes('passphrase')}
+      <p class="sync-problem" role="alert">
+        <Icon name="alert" size={15} color="var(--danger)" /> Tasks ticked in Reminders aren’t being completed here: the
+        calendar helper on your Mac still uses the old passphrase. Run its setup again on the Mac with the new one.
+      </p>
+    {:else if $ticksProblem === 'unreadable'}
+      <p class="sync-problem" role="alert">
+        <Icon name="alert" size={15} color="var(--danger)" /> Tasks ticked in Reminders aren’t being completed here: the
+        helper’s ticks file couldn’t be read. Update the calendar helper on your Mac (copy its two files again), and
+        complete those tasks in My Tasks meanwhile.
+      </p>
+    {:else if $ticksProblem === 'device'}
+      <p class="sync-problem" role="alert">
+        <Icon name="alert" size={15} color="var(--danger)" /> Tasks ticked in Reminders couldn’t be completed on this
+        device. Reload My Tasks. If it keeps happening, open Something went wrong at the bottom of the sidebar and use
+        Report it.
+      </p>
+    {/if}
     {#if $helperStatus}
       <p class="help">Your Mac last checked in {formatTimestamp($helperStatus.checkedAt)}.</p>
     {/if}

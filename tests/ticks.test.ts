@@ -13,7 +13,8 @@ import { addDays, today } from '../src/lib/model/dates';
 import { copyId } from '../src/lib/model/repeat';
 import type { RepeatRule } from '../src/lib/model/types';
 import { KDF_ITERATIONS, deriveKey, parseEnvelope, seal, unseal } from '../src/lib/sync/crypto';
-import { onTicked, readTicks, receiveTicks, tickedMessage, ticksWrittenAt } from '../src/lib/reminders/ticks';
+import { onTicked, readTicks, receiveTicks, tickedMessage, ticksProblem, ticksWrittenAt } from '../src/lib/reminders/ticks';
+import { problems } from '../src/lib/state/problems.svelte';
 import { get } from 'svelte/store';
 
 /** The template id in the fixture, and its copy for 2026-11-27 (also checked in helper/test_reminders.py). */
@@ -134,12 +135,29 @@ describe('completing ticked tasks', () => {
     const env = await seal(key, { salt, iterations: KDF_ITERATIONS }, JSON.stringify({ format: 1, ticks: [{ task: id, at: ago() }] }), ago());
     const said: string[] = [];
     const stop = onTicked((m) => said.push(m));
-    await receiveTicks({ key }, JSON.stringify({ ...env, app: 'mytasks-ticks' }));
+    const keys = { key, salt, iterations: KDF_ITERATIONS };
+    const file = JSON.stringify({ ...env, app: 'mytasks-ticks' });
+    await receiveTicks(keys, file);
     expect(get(ticksWrittenAt)).toBe(env.updatedAt); // when the helper wrote it, for Settings › Sync
-    await receiveTicks({ key }, JSON.stringify({ ...env, app: 'mytasks-ticks' })); // read again at the next sync: nothing to do
-    await receiveTicks({ key }, JSON.stringify(env)); // not a ticks file
-    await receiveTicks({ key }, null);
-    expect(get(ticksWrittenAt)).toBeNull(); // the gist has none
+    await receiveTicks(keys, file); // read again at the next sync: nothing to do
+    expect(get(ticksProblem)).toBeNull();
+    // 1.28.0: a file that can't be applied says why, and a failure is logged in Something went wrong.
+    const logged = problems.log.length;
+    await receiveTicks(keys, JSON.stringify(env)); // not a ticks file
+    expect([get(ticksProblem), problems.log.length]).toEqual(['unreadable', logged + 1]);
+    await receiveTicks({ ...keys, salt: 'BBBBBBBBBBBBBBBBBBBBBB==' }, file); // the helper still on the old passphrase
+    expect(get(ticksProblem)).toBe('passphrase');
+    const other = await deriveKey('another passphrase', salt);
+    await receiveTicks({ ...keys, key: other }, file);
+    expect(get(ticksProblem)).toBe('passphrase');
+    const id2 = await repo.createTodo({ title: 'Pay rent' });
+    const env2 = await seal(key, { salt, iterations: KDF_ITERATIONS }, JSON.stringify({ format: 1, ticks: [{ task: id2, at: ago() }] }), ago());
+    vi.spyOn(db, 'transaction').mockRejectedValueOnce(new Error('the database is closed'));
+    await receiveTicks(keys, JSON.stringify({ ...env2, app: 'mytasks-ticks' })); // fails on this device
+    expect(get(ticksProblem)).toBe('device');
+    expect(problems.log[0].message).toContain('the database is closed');
+    await receiveTicks(keys, null);
+    expect([get(ticksWrittenAt), get(ticksProblem)]).toEqual([null, null]); // the gist has none
     stop();
     expect(said).toEqual(['Completed in Reminders: Call Sam']);
     expect((await row(id)).status).toBe('completed');
