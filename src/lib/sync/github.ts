@@ -76,14 +76,22 @@ interface GistRef {
   description: string | null;
 }
 
+/** GitHub's reason for a secondary rate limit, which can come as a plain 403 (1.28.0). */
+const RATE_LIMIT_TEXT = /rate limit|abuse/i;
+
 /**
  * Turn an unsuccessful response into a GistError. A rate limit carries when
- * it ends: GitHub's reset time, or else its Retry-After seconds.
+ * it ends: GitHub's reset time, or else its Retry-After seconds. A 403
+ * without the rate-limit headers is read for GitHub's reason: a secondary
+ * rate limit can come that way, and calling it a bad token would stop sync
+ * and send the user to replace a token that works (1.28.0).
  */
-function errorFor(res: Response): GistError {
+async function errorFor(res: Response): Promise<GistError> {
   const remaining = res.headers.get('x-ratelimit-remaining');
   const retryAfter = res.headers.get('retry-after');
-  if ((res.status === 403 || res.status === 429) && (remaining === '0' || retryAfter !== null || res.status === 429)) {
+  const limited = remaining === '0' || retryAfter !== null || res.status === 429
+    || (res.status === 403 && RATE_LIMIT_TEXT.test(await res.text().catch(() => '')));
+  if ((res.status === 403 || res.status === 429) && limited) {
     const reset = Number(res.headers.get('x-ratelimit-reset'));
     const after = Number(retryAfter);
     if (reset) return new GistError('ratelimit', new Date(reset * 1000));
@@ -110,7 +118,7 @@ async function timedFetch<T>(url: string, init: RequestInit, read: (res: Respons
     } catch {
       throw new GistError('offline');
     }
-    if (!res.ok) throw errorFor(res);
+    if (!res.ok) throw await errorFor(res);
     try {
       return await read(res);
     } catch (e) {

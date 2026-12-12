@@ -164,6 +164,22 @@ describe('rate limits (FR-19.8)', () => {
     await vi.advanceTimersByTimeAsync(RATE_LIMIT_FALLBACK_MS);
     await vi.waitFor(() => expect(sync.status).toBe('synced'));
   });
+
+  it('reads a secondary rate limit sent as a plain 403 as a rate limit, not a bad token (1.28.0)', async () => {
+    await connectedDevice();
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const secondary = JSON.stringify({ message: 'You have exceeded a secondary rate limit. Please wait a few minutes before you try again.' });
+    vi.stubGlobal('fetch', async () => new Response(secondary, { status: 403 }));
+    await sync.syncNow();
+    expect([sync.problem, sync.retryAt]).toEqual(['ratelimit', null]);
+    vi.stubGlobal('fetch', gh.fetch);
+    await vi.advanceTimersByTimeAsync(RATE_LIMIT_FALLBACK_MS);
+    await vi.waitFor(() => expect(sync.status).toBe('synced'));
+    // Any other 403 is still the token.
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ message: 'Resource not accessible by personal access token' }), { status: 403 }));
+    const e = (await readGist('good', 'x').catch((x: unknown) => x)) as GistError;
+    expect(e.code).toBe('token');
+  });
 });
 
 describe('GitHub requests', () => {
