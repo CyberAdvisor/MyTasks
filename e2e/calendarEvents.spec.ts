@@ -213,14 +213,18 @@ test('Settings shows how to set up the helper until it writes this gist, then th
   await expect(ticksLine).toHaveCount(0);
 
   // Resync Reminders (1.28.0), with reminders on: a helper too old to report is asked to be updated first.
+  // Recent events but no helper.json: the sidebar asks for the helper to be updated, with the Guide's steps (1.28.1).
   delete files['helper.json'];
-  await addCalendar(gh, { format: 1, from: today, to: today, calendars: [], events: [], reminders: true }, calendarAt);
+  await addCalendar(gh, { format: 1, from: today, to: today, calendars: [], events: [], reminders: true });
   await page.getByText(/^Synced /).click();
+  await expect(page.getByRole('link', { name: 'Mac helper needs updating Fix' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Update the helper' }).first()).toHaveAttribute('href', 'https://mytasks.fyi/guide/calendar-events/#update');
   const resync = page.getByRole('button', { name: 'Resync Reminders' });
   await expect(page.getByText(/^To resync your reminders from here, update the helper on your Mac/)).toBeVisible();
   await expect(resync).toHaveCount(0);
   files['helper.json'] = status([]);
   await page.getByText(/^Synced /).click();
+  await expect(page.getByRole('link', { name: 'Mac helper needs updating Fix' })).toHaveCount(0);
   await resync.click();
   await expect(page.getByRole('status').filter({ hasText: /^Resync asked for today at .+ Your Mac does it at its next reading/ })).toBeVisible();
   // The request is in the gist, encrypted; the helper reports it done in helper.json.

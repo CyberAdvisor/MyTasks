@@ -85,7 +85,8 @@
     {#each $helperNoticeList as notice (notice.line)}
       <p class="sync-problem" role="alert">
         <Icon name="alert" size={15} color="var(--p2)" />
-        {notice.text} <SiteLink page="guideCalendar" hash="check">Check that it’s working</SiteLink>
+        {notice.text}
+        <SiteLink page="guideCalendar" hash={notice.hash ?? 'check'}>{notice.hash === 'update' ? 'Update the helper' : 'Check that it’s working'}</SiteLink>
       </p>
     {/each}
     {#if $ticksProblem === 'passphrase' && !$helperStatus?.problems.includes('passphrase')}
@@ -132,8 +133,8 @@
         {/if}
       {:else}
         <p class="help">
-          To resync your reminders from here, update the helper on your Mac: copy its two files again and restart it.
-          <SiteLink page="guideCalendar" hash="setup">Set up the calendar helper</SiteLink>
+          To resync your reminders from here, update the helper on your Mac: copy its two files again and run its shortcut.
+          <SiteLink page="guideCalendar" hash="update">Update the helper</SiteLink>
         </p>
       {/if}
     {/if}

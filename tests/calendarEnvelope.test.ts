@@ -14,7 +14,7 @@ import { readResync, resyncState, sealResync } from '../src/lib/reminders/resync
 import { readCalendar } from '../src/lib/calendar/events';
 import { isSetupMarker } from '../src/lib/calendar/calendar';
 import status from '../helper/testdata/helper-status.json?raw';
-import { helperNotices, readHelperStatus, STALE_HOURS } from '../src/lib/calendar/helperStatus';
+import { helperNotices, readHelperStatus, STALE_HOURS, OLD_HELPER_DAYS, OUTDATED } from '../src/lib/calendar/helperStatus';
 
 describe('calendar.json from the helper', () => {
   it('decrypts with the gist passphrase and holds the events with their details', async () => {
@@ -76,7 +76,13 @@ describe('helper.json: how the helper is doing (1.28.0)', () => {
     expect(notices[0].text).toContain('some may still ring for tasks you’ve completed or changed since, and the Reminder field is hidden');
     expect(helperNotices({ checkedAt: s!.checkedAt, problems: ['from-a-later-helper'] }, at(1))[0].text).toContain('Update My Tasks');
     expect(helperNotices({ checkedAt: s!.checkedAt, problems: [] }, at(1))).toEqual([]);
-    expect(helperNotices(null, at(1000))).toEqual([]); // a helper before 1.28.0: nothing said
+    expect(helperNotices(null, at(1000))).toEqual([]); // no helper, or none that writes events: nothing said
+    // Recent events but no helper.json: a helper from before 1.28.0 is running, and is asked to be updated (1.28.1).
+    const written = (days: number) => new Date(checked - days * 86_400_000).toISOString();
+    expect(helperNotices(null, at(0), written(1))).toEqual([OUTDATED]);
+    expect(OUTDATED).toMatchObject({ line: 'Mac helper needs updating', hash: 'update' });
+    expect(helperNotices(null, at(0), written(OLD_HELPER_DAYS + 1))).toEqual([]); // events long unchanged: a helper long gone
+    expect(helperNotices({ checkedAt: s!.checkedAt, problems: [] }, at(1), written(1))).toEqual([]); // an up-to-date helper
   });
 
   it('says the helper has gone quiet only after STALE_HOURS, naming the likely causes', () => {

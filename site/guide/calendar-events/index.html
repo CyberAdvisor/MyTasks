@@ -46,7 +46,7 @@
 <p class="crumbs"><a href="/guide/">Guide</a> › Features</p>
 <h1>Calendar events</h1>
 <p class="lede">See your Mac's calendar events beside your tasks, on all your devices, with a small helper on your Mac.</p>
-<div class="toc"><strong>On this page</strong><ol><li><a href="#what">What you'll see</a></li><li><a href="#setup">Set up the helper</a></li><li><a href="#check">Check that it's working</a></li><li><a href="#show">Show or hide events</a></li><li><a href="#again">When to run setup again</a></li></ol></div>
+<div class="toc"><strong>On this page</strong><ol><li><a href="#what">What you'll see</a></li><li><a href="#setup">Set up the helper</a></li><li><a href="#update">Update the helper</a></li><li><a href="#check">Check that it's working</a></li><li><a href="#show">Show or hide events</a></li><li><a href="#again">When to run setup again</a></li></ol></div>
 <h2 id="what">What you'll see</h2>
 <p>My Tasks can show the events from your Mac's calendars beside your tasks, on all your devices. A small helper on your Mac reads the calendars you choose and puts the events in your GitHub account, beside your tasks, encrypted with your passphrase like them.</p>
 <ul>
@@ -87,7 +87,16 @@ python3 -m pip install --user cryptography</code></pre>
   <li>Run the shortcut. The first time, macOS asks whether Shortcuts may access your calendars and, with a Reminders list chosen, your reminders: click <strong>Allow</strong> each time. The helper then keeps running in the background.</li>
 </ol>
 <aside class="note"><strong>Note:</strong> the helper runs only while your Mac is awake. While it sleeps, new events and new or changed reminder times wait until it wakes; reminders already in Reminders still ring. To keep it awake, answer yes to setup's question: the display still turns off, but a laptop with its lid closed still sleeps, and on battery it uses more power. Or change your Mac's own sleep settings.</aside>
-<aside class="tip"><strong>Tip:</strong> so the helper starts again after your Mac restarts, add an automation in Shortcuts: <strong>Automation › Time of Day</strong>, daily, running My Tasks Calendar. Running it while the helper is already running just replaces it. The same three lines also update a helper you already have.</aside>
+<aside class="tip"><strong>Tip:</strong> so the helper starts again after your Mac restarts, add an automation in Shortcuts: <strong>Automation › Time of Day</strong>, daily, running My Tasks Calendar. Running it while the helper is already running just replaces it.</aside>
+
+<h2 id="update">Update the helper</h2>
+<p>When a new version of My Tasks changes the helper, its release notes say so, and if your Mac's helper is too old, a <strong>Mac helper needs updating</strong> line shows at the bottom of the sidebar. Your token, passphrases and choices are kept, so there's no need to run setup again.</p>
+<ol>
+  <li>On your Mac, open <strong>Terminal</strong> (in Applications › Utilities).</li>
+  <li>Paste the same three lines as in <a href="#setup">Set up the helper</a>, step 2, and press <kbd>Return</kbd>. They download the helper's two files again, over the old ones.</li>
+  <li>Open <strong>Shortcuts</strong> and run <strong>My Tasks Calendar</strong>. It replaces the helper that's running with the new one.</li>
+  <li>In My Tasks, open <strong>Settings › Calendar and reminders</strong>: within a few minutes, <strong>Your Mac last checked in</strong> shows the time, and the sidebar line goes away.</li>
+</ol>
 
 <h2 id="check">Check that it's working</h2>
 <p>Within a few minutes the events appear: allow up to the helper's interval after setup, plus the app's next sync.</p>

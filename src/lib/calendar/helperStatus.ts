@@ -8,14 +8,17 @@
  * `STALE_HOURS` means the helper hasn't run: the Mac asleep or off, its
  * token refused, or the helper stopped. It can't tell which, so it says so.
  *
- * Helpers before 1.28.0 write no helper.json: then nothing is shown.
+ * Helpers before 1.28.0 write no helper.json. When the gist still has
+ * calendar events written within OLD_HELPER_DAYS, a helper is running that
+ * old (1.28.1): "Mac helper needs updating", with the Guide's steps.
+ * Without recent events, nothing is shown (no helper, or one long gone).
  * The sidebar shows the first notice under the sync line (SyncStatus), with
  * Fix opening Settings › Calendar and reminders, which lists them all.
  */
 import { derived, writable, type Readable } from 'svelte/store';
 import { isTimestamp } from '../sync/validate';
 import { formatTimestamp } from '../model/dates';
-import { minuteClock } from './calendar';
+import { calendar, minuteClock } from './calendar';
 
 /** The file in the gist. */
 export const HELPER_STATUS_FILE = 'helper.json';
@@ -26,6 +29,8 @@ export const STALE_HOURS = 48;
 /** The most problem codes read, and the longest code: the helper sends a few short ones. */
 export const MAX_PROBLEMS = 10;
 export const MAX_CODE_CHARS = 40;
+/** Calendar events written within this many days, with no helper.json: a helper from before 1.28.0 is running. */
+export const OLD_HELPER_DAYS = 30;
 
 export interface HelperStatus {
   /** When the helper last read, an ISO timestamp. */
@@ -40,6 +45,8 @@ export interface HelperStatus {
 export interface HelperNotice {
   line: string;
   text: string;
+  /** The Guide section on Calendar events that helps: Check that it's working unless given. */
+  hash?: 'check' | 'update';
 }
 
 /** helper.json's contents, checked field by field; null when there's no file or it doesn't fit. */
@@ -121,9 +128,20 @@ function quiet(checkedAt: string, now: Date): HelperNotice {
   };
 }
 
-/** What to tell the user about a status, most pressing first; empty when all is well or there's no status. */
-export function helperNotices(s: HelperStatus | null, now: Date): HelperNotice[] {
-  if (!s) return [];
+/** A helper from before 1.28.0 (1.28.1). */
+export const OUTDATED: HelperNotice = {
+  line: 'Mac helper needs updating',
+  text: 'The helper on your Mac is older than this version of My Tasks, so it can’t tell the app when something is wrong, and reminders miss fixes it needs (such as Resync Reminders). Update it on the Mac: copy its two files again, then run its shortcut. Your settings are kept.',
+  hash: 'update',
+};
+
+/**
+ * What to tell the user about a status, most pressing first; empty when all
+ * is well. With no status, `calendarAt` (when the gist's calendar events
+ * were last written) says whether an old helper is still running.
+ */
+export function helperNotices(s: HelperStatus | null, now: Date, calendarAt: string | null = null): HelperNotice[] {
+  if (!s) return calendarAt && now.getTime() - Date.parse(calendarAt) < OLD_HELPER_DAYS * 86_400_000 ? [OUTDATED] : [];
   const out: HelperNotice[] = [];
   if (now.getTime() - Date.parse(s.checkedAt) > STALE_HOURS * 3_600_000) out.push(quiet(s.checkedAt, now));
   for (const code of s.problems) {
@@ -139,7 +157,9 @@ const state = writable<HelperStatus | null>(null);
 export const helperStatus: Readable<HelperStatus | null> = { subscribe: state.subscribe };
 
 /** The notices for it, kept up to date as time passes. */
-export const helperNoticeList: Readable<HelperNotice[]> = derived([state, minuteClock], ([s, now]) => helperNotices(s, now));
+export const helperNoticeList: Readable<HelperNotice[]> = derived([state, minuteClock, calendar], ([s, now, c]) =>
+  helperNotices(s, now, c.updatedAt),
+);
 
 /** After a sync read the gist: its helper.json (null when it has none). */
 export function receiveHelperStatus(file: string | null): void {
