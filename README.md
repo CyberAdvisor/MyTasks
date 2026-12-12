@@ -4,6 +4,8 @@
 
 A better task manager that is **free**, **private** and **secure**. My Tasks gives you a calm, focused way to plan your work, on every device you own, without a subscription or an account with us.
 
+It is part of the "My" family of free utilities from [Michael Lines](https://michaellines.fyi/tools).
+
 **Website:** [mytasks.fyi](https://mytasks.fyi) · **Open the app:** [mytasks.fyi/app](https://mytasks.fyi/app/) · **Guide:** [mytasks.fyi/guide](https://mytasks.fyi/guide/)
 
 > [!NOTE]
