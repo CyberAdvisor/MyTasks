@@ -132,7 +132,10 @@ describe('website pages', () => {
     const footer = block(home, '<footer class="site">', '</footer>');
     expect([...footer.matchAll(/<h2>([^<]+)<\/h2>/g)].map((m) => m[1])).toEqual(['Product', 'Help', 'Project']);
     expect(footer).toContain('href="/about/"');
-    expect(block(footer, '<div class="base">', '</div>')).toContain('href="/privacy/"');
+    const base = block(footer, '<div class="base">', '</div>');
+    expect(base).toContain('href="/privacy/"');
+    // The credit shared with the other "My" utilities (as on My Books).
+    expect(base).toContain('<span>A free &ldquo;My&rdquo; utility from <a href="https://michaellines.fyi/tools">Michael Lines</a></span>');
   });
 
   it('offers the book as EPUB and PDF, linked from Home, the footer, the Guide and the app', () => {
