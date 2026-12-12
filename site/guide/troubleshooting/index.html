@@ -46,7 +46,7 @@
 <p class="crumbs"><a href="/guide/">Guide</a> › Troubleshooting</p>
 <h1>Troubleshooting</h1>
 <p class="lede">What each message means, and what to do: sync errors, an expired token, a changed passphrase, a failed check.</p>
-<div class="toc"><strong>On this page</strong><ol><li><a href="#sync">Sync problems</a></li><li><a href="#helper">Mac helper problems</a></li><li><a href="#app">Other messages</a></li><li><a href="#other">Other problems</a></li><li><a href="#fails">When something fails</a></li><li><a href="#help">Still stuck?</a></li></ol></div>
+<div class="toc"><strong>On this page</strong><ol><li><a href="#sync">Sync problems</a></li><li><a href="#helper">Mac helper problems</a></li><li><a href="#app">Other messages</a></li><li><a href="#other">Other problems</a></li><li><a href="#storage">My Tasks can't store data in this browser</a></li><li><a href="#fails">When something fails</a></li><li><a href="#help">Still stuck?</a></li></ol></div>
 <h2 id="sync">Sync problems</h2>
 <p>Your tasks are kept in your own GitHub account, encrypted with your passphrase; the app and its messages call the stored copy your <em>gist</em>.</p>
 <p>A sync problem shows at the bottom of the sidebar, with <strong>Fix</strong>, which opens <strong>Settings › Sync and gists</strong>, where the full message is.</p>
@@ -107,6 +107,22 @@
   <li><strong>A shortcut does nothing.</strong> In a browser tab, some keys belong to the browser. See <a href="/guide/keyboard/">Keyboard shortcuts</a>.</li>
   <li><strong>Printing does nothing on iPhone or iPad.</strong> The installed app can't print there. See <a href="/guide/printing/#iphone">Printing</a>.</li>
 </ul>
+
+<h2 id="storage">My Tasks can't store data in this browser</h2>
+<p>My Tasks keeps your tasks on your device, in the browser's storage. If the browser refuses it, My Tasks shows this page instead of opening. Tasks already in your gist are unaffected. Then:</p>
+<ol>
+  <li><strong>Leave private browsing.</strong> Some private or incognito windows don't let websites store data. Open My Tasks in a normal window.</li>
+  <li><strong>Allow website data for My Tasks.</strong> If the browser blocks cookies and website data:
+    <ul>
+      <li>Safari on iPhone or iPad: <strong>Settings › Apps › Safari</strong>, turn off <strong>Block All Cookies</strong>.</li>
+      <li>Safari on a Mac: <strong>Safari › Settings › Privacy</strong>, turn off <strong>Block all cookies</strong>.</li>
+      <li>Chrome or Edge: <strong>Settings › Privacy and security › Site settings › Additional content settings › On-device site data</strong> (in Edge, <strong>Cookies and site permissions › Manage and delete cookies and site data</strong>), and allow mytasks.fyi.</li>
+      <li>Firefox: <strong>Settings › Privacy &amp; Security › Cookies and Site Data › Manage Exceptions</strong>, and allow mytasks.fyi.</li>
+    </ul>
+    A device managed by an employer or school may block it for you; ask its administrator.</li>
+  <li><strong>Make room.</strong> If the page says the device is out of space, delete apps, photos or files you don't need.</li>
+  <li>Click <strong>Reload</strong>. If it still fails, click <strong>Report it</strong>: the browser's data for My Tasks may be damaged.</li>
+</ol>
 
 <h2 id="fails">When something fails</h2>
 <p>Each time you open My Tasks, come back to it, or pass midnight, it runs a daily check: it sets automatic priorities, makes the next copies of repeating tasks and moves completed items to Completed. If that check fails, or something else goes wrong unexpectedly, a red line appears above the sync line at the bottom of the sidebar, such as <strong>The daily check failed</strong>. Being offline doesn't count; the sync line shows that.</p>

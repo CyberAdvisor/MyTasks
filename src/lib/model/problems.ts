@@ -105,10 +105,9 @@ export function isHarmless(message: string): boolean {
  * `PROBLEMS_KEPT` kept.
  */
 export function addProblem(log: readonly Problem[], p: Problem): Problem[] {
-  const last = log[0];
-  if (last && last.where === p.where && last.message === p.message && last.version === p.version && p.at - last.at < REPEAT_MS) {
-    return [...log];
-  }
+  // Any entry within REPEAT_MS, not just the newest: another problem can come between two repeats.
+  const same = (q: Problem) => q.where === p.where && q.message === p.message && q.version === p.version && p.at - q.at < REPEAT_MS;
+  if (log.some(same)) return [...log];
   return [p, ...log].slice(0, PROBLEMS_KEPT);
 }
 

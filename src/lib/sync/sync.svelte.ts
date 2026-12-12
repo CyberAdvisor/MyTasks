@@ -87,6 +87,8 @@ function keepStorage(): void {
 export class SyncEngine {
   /** False until the device's sync settings have been read. */
   ready = $state(false);
+  /** The error when they couldn't be read: the browser refused its storage (StorageProblem.svelte shows it). */
+  startFailed = $state.raw<unknown>(null);
   /** This device's sync settings; null shows Setup. Raw: it holds a CryptoKey. */
   config = $state.raw<DeviceConfig | null>(null);
   status = $state<SyncStatus>('idle');
@@ -115,8 +117,15 @@ export class SyncEngine {
   }
 
   private async begin(): Promise<void> {
-    this.config = await loadConfig();
-    if (!this.config && (await this.repairActive())) return;
+    try {
+      this.config = await loadConfig();
+      if (!this.config && (await this.repairActive())) return;
+    } catch (e) {
+      // Website data blocked, a private window, no space, damaged data: a page saying so, not a blank one (1.28.0).
+      console.error('Couldn’t read this device’s storage', e);
+      this.startFailed = e ?? new Error('Storage refused');
+      return;
+    }
     this.ready = true;
     if (this.config) {
       keepStorage();

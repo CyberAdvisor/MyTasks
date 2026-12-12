@@ -10,6 +10,7 @@
   import { PHONE_QUERY, TOUCH_QUERY, isPhoneWidth } from './lib/breakpoints';
   import Sidebar from './components/Sidebar.svelte';
   import ResizeHandle from './components/ResizeHandle.svelte';
+  import StorageProblem from './components/StorageProblem.svelte';
   import RevealHandle from './components/RevealHandle.svelte';
   import MoveDialog from './components/MoveDialog.svelte';
   import RepeatDialog from './components/RepeatDialog.svelte';
@@ -164,7 +165,9 @@
   let showMain = $derived(!isPhone || $route.kind !== 'home');
 </script>
 
-{#if !sync.ready}
+{#if sync.startFailed}
+  <StorageProblem error={sync.startFailed} />
+{:else if !sync.ready}
   <!-- Reading this device's sync settings: a moment, so nothing flashes. -->
 {:else if !sync.config}
   <Setup />

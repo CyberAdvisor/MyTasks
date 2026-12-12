@@ -85,3 +85,20 @@ test('a failed save says so, once, and changes nothing', async ({ context }) => 
   // The failures are logged, nothing else.
   expect(errors.filter((e) => !e.startsWith('console: Save failed'))).toEqual([]);
 });
+
+test('a browser that refuses storage shows what to do, not a blank page (1.28.0)', async ({ context, page }) => {
+  // As Safari does with website data blocked: opening a database throws.
+  await context.addInitScript(() => {
+    IDBFactory.prototype.open = function () {
+      throw new DOMException('The operation is insecure.', 'SecurityError');
+    };
+  });
+  await page.goto('/app/');
+  await expect(page.getByRole('heading', { name: 'My Tasks can’t store data in this browser' })).toBeVisible();
+  await expect(page.getByText('If this is a private or incognito window, open My Tasks in a normal window.')).toBeVisible();
+  await expect(page.getByText(/allow them for localhost:\d+\./)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Open the Guide' })).toHaveAttribute('href', 'https://mytasks.fyi/guide/troubleshooting/#storage');
+  await expect(page.getByRole('link', { name: 'Report it' })).toHaveAttribute('href', /^https:\/\/github\.com\/CyberAdvisor\/MyTasks\/issues\/new\?title=Something\+went\+wrong/);
+  await expect(page.getByText('SecurityError')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
+});

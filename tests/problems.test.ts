@@ -41,6 +41,10 @@ describe('the problem log', () => {
     expect(log).toHaveLength(2);
     log = addProblem(log, problem(3 * REPEAT_MS, 'TypeError: x is undefined', 'completed'));
     expect(log).toHaveLength(3);
+    // Another problem in between doesn't make a repeat count as new (a failed sync between two failed checks, 1.28.0).
+    log = addProblem(log, problem(3 * REPEAT_MS + 1, 'Error: sync', 'error'));
+    log = addProblem(log, problem(3 * REPEAT_MS + 2, 'TypeError: x is undefined', 'completed'));
+    expect(log).toHaveLength(4);
   });
 
   it('reads the stored log field by field, leaving out what doesn\'t fit', () => {

@@ -20,6 +20,7 @@ export const SITE_PAGES = {
   guideTitleWords: '/guide/title-words/',
   guideCalendar: '/guide/calendar-events/',
   guideTaskLimit: '/guide/how-many-tasks/',
+  guideTroubleshooting: '/guide/troubleshooting/',
   limitations: '/limitations/',
   privacy: '/privacy/',
   security: '/security/',
