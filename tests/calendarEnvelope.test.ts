@@ -8,7 +8,9 @@
 import { describe, expect, it } from 'vitest';
 import fixture from '../helper/testdata/calendar-envelope.json?raw';
 import marker from '../helper/testdata/calendar-setup-marker.json?raw';
-import { deriveKey, KDF_ITERATIONS, parseEnvelope, unseal, type Envelope } from '../src/lib/sync/crypto';
+import { deriveKey, KDF_ITERATIONS, parseEnvelope, seal, unseal, type Envelope } from '../src/lib/sync/crypto';
+import resyncFixture from '../helper/testdata/resync-envelope.json?raw';
+import { readResync, resyncState, sealResync } from '../src/lib/reminders/resync';
 import { readCalendar } from '../src/lib/calendar/events';
 import { isSetupMarker } from '../src/lib/calendar/calendar';
 import status from '../helper/testdata/helper-status.json?raw';
@@ -62,7 +64,11 @@ describe('helper.json: how the helper is doing (1.28.0)', () => {
 
   it('reads the helper\'s file and puts each code into words with a step', () => {
     const s = readHelperStatus(status);
-    expect(s).toEqual({ checkedAt: '2026-12-11T15:00:00.000Z', problems: ['passphrase', 'reminders-access'] });
+    expect(s).toEqual({
+      checkedAt: '2026-12-11T15:00:00.000Z',
+      problems: ['passphrase', 'reminders-access'],
+      resync: { requestedAt: '2026-12-11T15:42:00.000Z', doneAt: '2026-12-11T15:50:00.000Z' },
+    });
     const notices = helperNotices(s, at(1));
     expect(notices.map((n) => n.line)).toEqual(['Mac helper needs the new passphrase', 'Mac helper: no Reminders access']);
     expect(notices[1].text).toContain('System Settings › Privacy & Security › Reminders');
@@ -90,9 +96,31 @@ describe('helper.json: how the helper is doing (1.28.0)', () => {
       JSON.stringify({ ...good, problems: [''] }),
       JSON.stringify({ ...good, problems: ['x'.repeat(41)] }),
       JSON.stringify({ ...good, problems: Array(11).fill('unexpected') }),
+      JSON.stringify({ ...good, resync: null }),
+      JSON.stringify({ ...good, resync: { requestedAt: '2026-12-11T15:42:00.000Z', doneAt: 'later' } }),
     ]) {
       expect(readHelperStatus(bad)).toBeNull();
     }
     expect(readHelperStatus(null)).toBeNull();
+  });
+});
+
+describe('resync.json: Resync Reminders (1.28.0)', () => {
+  it('writes the request the helper reads, reads it back, and says where it stands', async () => {
+    const env = parseEnvelope(resyncFixture, 'mytasks-resync')!;
+    const config = { key: await deriveKey('correct horse battery staple', env.kdf.salt), salt: env.kdf.salt, iterations: KDF_ITERATIONS };
+    // The helper's fixture (helper/test_reminders.py reads the same file) reads here.
+    await expect(readResync(config, resyncFixture)).resolves.toBe('2026-12-11T15:42:00.000Z');
+    // What the app writes reads back the same way, in the same envelope.
+    const mine = await sealResync(config, '2026-12-11T16:00:00.000Z');
+    expect(Object.keys(JSON.parse(mine))).toEqual(Object.keys(JSON.parse(resyncFixture)));
+    await expect(readResync(config, mine)).resolves.toBe('2026-12-11T16:00:00.000Z');
+    for (const bad of [null, '{"app":"mytasks-resync"}', await seal(config.key, config, JSON.stringify({ format: 1, requestedAt: 'now' }), '2026-12-11T16:00:00.000Z', 'mytasks-resync').then(JSON.stringify)]) {
+      await expect(readResync(config, bad)).resolves.toBeNull();
+    }
+    const helper = readHelperStatus(status)!;
+    expect(resyncState(null, helper)).toEqual({ kind: 'none' });
+    expect(resyncState('2026-12-11T15:42:00.000Z', helper)).toEqual({ kind: 'done', at: '2026-12-11T15:50:00.000Z' });
+    expect(resyncState('2026-12-11T16:00:00.000Z', helper)).toEqual({ kind: 'waiting', at: '2026-12-11T16:00:00.000Z' });
   });
 });

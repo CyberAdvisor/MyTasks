@@ -451,13 +451,16 @@ def plan(want: dict, completed: set, items: dict, open_list: list) -> tuple[list
     return ops, after
 
 
-def sync(settings: dict, lists: dict, state: dict, js=run_js, now: str | None = None) -> int:
+def sync(settings: dict, lists: dict, state: dict, js=run_js, now: str | None = None, resync=frozenset()) -> int:
     """
     Bring the Reminders list in line with the gists read this time (`lists`:
     {gist id: decrypted mytasks.json}), and note the reminders ticked since
     the last run (FR-21.11). `settings` is the helper's reminders setting
     ({list, title}); `state` the pairing and the ticks, kept between runs;
     `now` (an ISO time) is for tests. How many changes were made.
+
+    `resync`: the gists whose tasks asked for Resync Reminders (1.28.0), whose
+    reminders are put back in step with My Tasks (`for_resync`).
     """
     now = now or utc_now()
     if state.get('list') != settings['list']:
@@ -477,6 +480,8 @@ def sync(settings: dict, lists: dict, state: dict, js=run_js, now: str | None = 
     open_list = answer['open']
     note_ticks(state, answer.get('done') or [], items)
     state['ticksSince'] = now  # the first run only starts the count: nothing earlier is sent
+    if resync:
+        mine = for_resync(mine, resync, {r['id'] for r in open_list}, state.get('ticks') or {})
     ops, after = plan(want, completed, mine, open_list)
     if ops:
         answer = js({'action': 'apply', 'list': settings['list'], 'ops': ops})
@@ -497,6 +502,33 @@ def sync(settings: dict, lists: dict, state: dict, js=run_js, now: str | None = 
     state['items'].update(after)
     prune_ticks(state, lists, now)
     return len(ops)
+
+
+def for_resync(items: dict, gists, open_ids: set, ticks: dict) -> dict:
+    """
+    The pairing made ready for Resync Reminders (1.28.0) for the gists in
+    `gists`, so `plan` puts their reminders back in step with My Tasks:
+
+    - a reminder deleted or ticked in Reminders while its task is still open
+      is forgotten, so it's made again (or matched again by title and time);
+      but one ticked for a task whose tick is still on its way to the app
+      (`ticks`) stays done, so a completion isn't undone;
+    - every other reminder has its title, notes, date, time and repeat set
+      again, undoing changes made to them in Reminders. Flags and anything
+      else the helper never sets are left alone.
+    """
+    pending = {(t['gist'], t['task']) for t in ticks.values() if not t.get('day')}
+    out = {}
+    for key, e in items.items():
+        gist_id, task_id = key.split(':', 1)
+        if gist_id not in gists:
+            out[key] = e
+        elif e.get('done') or e.get('id') not in open_ids:
+            if e['kind'] == 'once' and (gist_id, task_id) in pending:
+                out[key] = dict(e, done=True)
+        else:
+            out[key] = dict(e, title=None, notes=None, due='', rule=None)
+    return out
 
 
 # ---------------------------------------------------------------------------

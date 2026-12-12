@@ -101,6 +101,9 @@ class FakeGitHub:
     def file(self, gist_id, name):
         return self.gists[gist_id].get(name)
 
+    def files(self, gist_id, names):
+        return {n: self.gists[gist_id].get(n) for n in names}
+
     def write(self, gist_id, name, content):
         self.writes.append((gist_id, name))
         self.gists[gist_id][name] = content
@@ -356,7 +359,8 @@ class Status(unittest.TestCase):
     def test_fixture(self):
         # The app reads this file (tests/calendarEnvelope.test.ts).
         with open(STATUS_FIXTURE) as f:
-            self.assertEqual(json.load(f), cs.status_file('2026-12-11T15:00:00.000Z', ['passphrase', 'reminders-access']))
+            self.assertEqual(json.load(f), cs.status_file('2026-12-11T15:00:00.000Z', ['passphrase', 'reminders-access'],
+                                                          {'requestedAt': '2026-12-11T15:42:00.000Z', 'doneAt': '2026-12-11T15:50:00.000Z'}))
 
     def test_written_when_the_problems_change_or_hours_later(self):
         cs.report_status(self.config, self.gh, self.state, [], now=1000.0)

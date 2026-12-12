@@ -1,0 +1,16 @@
+{
+  "app": "mytasks-resync",
+  "format": 1,
+  "updatedAt": "2026-12-11T15:42:00.000Z",
+  "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 600000,
+    "salt": "AAECAwQFBgcICQoLDA0ODw=="
+  },
+  "cipher": {
+    "name": "AES-GCM",
+    "iv": "ZGVmZ2hpamtsbW5v"
+  },
+  "data": "8cLp7c5mmRGj4yzJUWHZqbHzxvFoWHU+0o5z20F11aFojiBqdA4SwYZ9gNCv2wGiFGK0H61vPskbGX8eClH5gcxJAOPi"
+}

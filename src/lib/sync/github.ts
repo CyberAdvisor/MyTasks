@@ -214,6 +214,9 @@ const HELPER_FILE = 'helper.json';
 /** The note a passphrase change leaves for the other devices (passphraseChange.ts, CHANGE_FILE). */
 const CHANGE_FILE = 'passphrase.json';
 
+/** A request for Resync Reminders, for the Mac helper (reminders/resync.ts, RESYNC_FILE). */
+const RESYNC_FILE = 'resync.json';
+
 /** A gist file as the API describes it. */
 interface GistFile {
   content?: string;
@@ -230,6 +233,7 @@ export interface GistFiles {
   ticks: string | null;
   helper: string | null;
   change: string | null;
+  resync: string | null;
 }
 
 /**
@@ -277,7 +281,7 @@ export async function readGistFiles(token: string, id: string): Promise<GistFile
   const gist = await request('GET', `/gists/${id}`, token, json<{ files?: Record<string, GistFile | undefined> }>);
   const tasks = await fullText(gist.files?.[GIST_FILE]);
   // Only read the other files when the tasks file is there: no tasks file is a sync error anyway.
-  if (tasks === null) return { tasks, notes: null, calendar: null, ticks: null, helper: null, change: null };
+  if (tasks === null) return { tasks, notes: null, calendar: null, ticks: null, helper: null, change: null, resync: null };
   return {
     tasks,
     notes: await fullText(gist.files?.[NOTES_FILE]),
@@ -285,6 +289,7 @@ export async function readGistFiles(token: string, id: string): Promise<GistFile
     ticks: await fullText(gist.files?.[TICKS_FILE]),
     helper: await fullText(gist.files?.[HELPER_FILE]),
     change: await fullText(gist.files?.[CHANGE_FILE]),
+    resync: await fullText(gist.files?.[RESYNC_FILE]),
   };
 }
 
@@ -302,6 +307,11 @@ export async function createGist(token: string, write: GistWrite): Promise<strin
     files: { [GIST_FILE]: { content: write.content } },
   });
   return created.id;
+}
+
+/** Write the request for Resync Reminders (reminders/resync.ts); the description and other files are left as they are. */
+export async function writeResync(token: string, id: string, content: string): Promise<void> {
+  await request('PATCH', `/gists/${id}`, token, async () => undefined, { files: { [RESYNC_FILE]: { content } } });
 }
 
 /** Replace the daily notes file (FR-24.1) in an existing gist; the description and other files are left as they are. */

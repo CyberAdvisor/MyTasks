@@ -46,7 +46,7 @@
 <p class="crumbs"><a href="/guide/">Guide</a> › Features</p>
 <h1>Reminders</h1>
 <p class="lede">Be alerted at a set time on your iPhone, iPad, Mac and Apple Watch, through Apple Reminders.</p>
-<div class="toc"><strong>On this page</strong><ol><li><a href="#how">How reminders work</a></li><li><a href="#set">Set a reminder</a></li><li><a href="#ring">When it rings</a></li><li><a href="#tick">Tick it off in Reminders</a></li><li><a href="#import">Reminders from another app</a></li></ol></div>
+<div class="toc"><strong>On this page</strong><ol><li><a href="#how">How reminders work</a></li><li><a href="#set">Set a reminder</a></li><li><a href="#ring">When it rings</a></li><li><a href="#tick">Tick it off in Reminders</a></li><li><a href="#resync">Resync Reminders</a></li><li><a href="#import">Reminders from another app</a></li></ol></div>
 <h2 id="how">How reminders work</h2>
 <p>A task can have a reminder: a date and time at which you're alerted. My Tasks can't send alerts itself, so reminders ring through Apple Reminders: the calendar helper on your Mac adds each one to a Reminders list, and Apple Reminders alerts you on your iPhone, iPad, Mac and Apple Watch.</p>
 <aside class="note"><strong>Note:</strong> it's Mac only for now: you need a Mac running the helper, set up with a Reminders list. Until then, tasks have no Reminder field. Setting up the helper is in <a href="/guide/calendar-events/#setup">Calendar events</a>; its last question is the Reminders list. There's no switch for reminders in the app: <strong>Settings › Calendar and reminders</strong> says when they're on, and to stop them or use another list, you run the helper's setup again and answer 0 or another list.</aside>
@@ -91,6 +91,16 @@
 <h2 id="tick">Tick it off in Reminders</h2>
 <p>Ticking a reminder in Reminders completes its task in My Tasks, at the time you ticked it. It arrives after the helper's next reading and the app's next sync, and the app says <strong>Completed in Reminders</strong>, with <strong>Undo</strong> to reopen the task. For a repeating task, the copy for that day is completed.</p>
 <aside class="note"><strong>Note:</strong> unticking a reminder doesn't reopen its task, and deleting a reminder doesn't complete it. A task you reopen in My Tasks stays open.</aside>
+
+<h2 id="resync">Resync Reminders</h2>
+<p>A reminder you delete, tick or change in Reminders while its task is still open stays as you left it: My Tasks doesn't make it again or change it back, so the two can disagree. To put every reminder back as My Tasks has it:</p>
+<ol>
+  <li>Open <strong>Settings › Calendar and reminders</strong> on any device.</li>
+  <li>Click <strong>Resync Reminders</strong>. The page says when you asked.</li>
+  <li>At the helper's next reading, your Mac makes again the reminders that are missing and sets each one's title, date, time and repeat to what My Tasks says. The page then says <strong>Reminders resynced</strong>, with the time.</li>
+</ol>
+<p>Urgent, and anything else My Tasks doesn't set, stays as you set it. A reminder you ticked whose task hasn't been completed in My Tasks yet isn't made again.</p>
+<aside class="note"><strong>Note:</strong> if the page says to update the helper, copy its two files to your Mac again and restart it (see <a href="/guide/calendar-events/#setup">Set up the helper</a>).</aside>
 
 <h2 id="import">Reminders from another app</h2>
 <p>Reminders come across when you import from Todoist, or from Things 3 with its script. See <a href="/import/">Import from other apps</a>.</p>

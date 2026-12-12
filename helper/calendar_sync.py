@@ -73,6 +73,11 @@ into words: {"app": "mytasks-helper", "format": 1, "checkedAt": ...,
 written when the problems change, or STATUS_HOURS after it last was, so the
 app can tell a quiet calendar from a helper that has stopped.
 
+Resync Reminders (1.28.0): the app's resync.json in a gist, encrypted like
+the tasks, asks for that gist's reminders to be put back in step with My
+Tasks (reminders.for_resync). Each request is done once, and helper.json
+then says so: "resync": {"requestedAt": ..., "doneAt": ...}.
+
 Adding tasks with Siri was removed in 1.27.0. Helpers before it wrote what
 was added with Siri to a gist's inbox.json; each reading now removes that
 file from the set-up gists, once, as the app no longer reads it.
@@ -86,6 +91,7 @@ import getpass
 import hashlib
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -117,6 +123,7 @@ TASKS_FILE = 'mytasks.json'
 CALENDAR_FILE = 'calendar.json'
 TICKS_FILE = 'ticks.json'  # reminders ticked in Reminders, for the app to complete (FR-21.11)
 STATUS_FILE = 'helper.json'  # how the helper is doing, for the app to show (report_status)
+RESYNC_FILE = 'resync.json'  # Resync Reminders, asked for in the app (1.28.0, resync_request)
 INBOX_FILE = 'inbox.json'  # left by helpers before 1.27.0 (adding tasks with Siri): removed
 DESCRIPTION_PREFIX = 'My Tasks · '  # the app's gist description, "My Tasks · <name>" (gistDescription in github.ts)
 REQUEST_TIMEOUT = 30  # seconds, as the app's REQUEST_TIMEOUT_MS
@@ -128,6 +135,8 @@ IV_BYTES = 12
 ENVELOPE_APP = 'mytasks-calendar'
 TICKS_APP = 'mytasks-ticks'
 STATUS_APP = 'mytasks-helper'
+RESYNC_APP = 'mytasks-resync'
+TIMESTAMP = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$')  # as the app writes times (toISOString)
 STATUS_HOURS = 6  # helper.json is written again at least this often, so the app can tell the helper is running
 
 MIN_EVERY, MAX_EVERY, DEFAULT_EVERY = 1, 60, 15  # minutes
@@ -314,6 +323,23 @@ class GitHub:
         if not raw.startswith(RAW_PREFIX):
             raise HelperError('GitHub gave an unexpected address for the file.')
         return self.request('GET', raw)
+
+    def files(self, gist_id: str, names: list) -> dict:
+        """Several files' full text from one read of the gist: {name: text or None}."""
+        gist = self.request('GET', f'{API}/gists/{gist_id}')
+        out = {}
+        for name in names:
+            f = (gist.get('files') or {}).get(name)
+            if not f:
+                out[name] = None
+            elif not f.get('truncated') and isinstance(f.get('content'), str):
+                out[name] = f['content']
+            else:
+                raw = f.get('raw_url') or ''
+                if not raw.startswith(RAW_PREFIX):
+                    raise HelperError('GitHub gave an unexpected address for the file.')
+                out[name] = self.request('GET', raw)
+        return out
 
     def write(self, gist_id: str, name: str, content: str) -> None:
         """Replace one file in the gist; the others are left as they are."""
@@ -691,6 +717,22 @@ def load_config() -> dict:
 # One reading, and the loop.
 
 
+def resync_request(key: bytes, salt: str, content) -> str | None:
+    """
+    When Resync Reminders was last asked for in the app (resync.json, 1.28.0),
+    or None: no file, another passphrase's, or one that fails a check.
+    """
+    env = parse_envelope(content or '', RESYNC_APP)
+    if not env or env['kdf']['salt'] != salt:
+        return None
+    try:
+        body = json.loads(unseal(key, env))
+    except (HelperError, ValueError):
+        return None
+    at = body.get('requestedAt') if isinstance(body, dict) and body.get('format') == 1 else None
+    return at if isinstance(at, str) and TIMESTAMP.match(at) else None
+
+
 def task_list(key: bytes, envelope: dict) -> dict:
     """A gist's decrypted mytasks.json."""
     try:
@@ -716,7 +758,9 @@ def sync_once(config: dict, keys: dict, gh: GitHub, state: dict, read=read_calen
     tasks are read too and the list brought in line with them
     (reminders.sync, with `remind` in place of EventKit in tests); the
     pairing is kept in `reminder_state`, and a problem in
-    state['remindersError'].
+    state['remindersError']. A gist whose resync.json asks for a resync not
+    yet done has its reminders put back in step (reminders.for_resync), and
+    state['gists'][id]['resync'] records it for helper.json.
     """
     today = today or dt.date.today()
     last = last_day(today, config_months(config))
@@ -727,6 +771,7 @@ def sync_once(config: dict, keys: dict, gh: GitHub, state: dict, read=read_calen
     gists = state.setdefault('gists', {})
     with_reminders = bool(config.get('reminders'))
     lists = {}  # gist id: its decrypted tasks, for reminders
+    resync = {}  # gist id: the resync asked for and not yet done
     wrote = 0
     for g in config['gists']:
         gs = gists.setdefault(g['id'], {})
@@ -743,12 +788,21 @@ def sync_once(config: dict, keys: dict, gh: GitHub, state: dict, read=read_calen
             gs['error'] = None
             continue
         try:
-            envelope = tasks_envelope(gh, g['id'])
+            if with_reminders:
+                files = gh.files(g['id'], [TASKS_FILE, RESYNC_FILE])
+                envelope = parse_envelope(files[TASKS_FILE] or '', 'mytasks')
+                if not envelope:
+                    raise HelperError('The gist has no My Tasks file the helper can read.')
+            else:
+                envelope = tasks_envelope(gh, g['id'])
             if envelope['kdf']['salt'] != g['salt']:
                 gs.update(stopped=True, error=CHANGED_IN_APP)
                 continue
             if with_reminders:
                 lists[g['id']] = task_list(keys[g['id']], envelope)
+                asked = resync_request(keys[g['id']], g['salt'], files[RESYNC_FILE])
+                if asked and asked != (gs.get('resync') or {}).get('requestedAt'):
+                    resync[g['id']] = asked
             if h != gs.get('hash'):
                 sealed = seal(keys[g['id']], g['salt'], json.dumps(payload, separators=(',', ':')), now_iso())
                 gh.write(g['id'], CALENDAR_FILE, json.dumps(sealed))
@@ -759,7 +813,11 @@ def sync_once(config: dict, keys: dict, gh: GitHub, state: dict, read=read_calen
             gs['error'] = str(e)
     if with_reminders:
         reminder_state = reminder_state if reminder_state is not None else {}
-        state['remindersError'], state['remindersProblem'] = sync_reminders(config['reminders'], lists, reminder_state, remind)
+        state['remindersError'], state['remindersProblem'] = sync_reminders(config['reminders'], lists, reminder_state, remind, set(resync))
+        if not state['remindersError']:
+            for gist_id, asked in resync.items():
+                gists[gist_id]['resync'] = {'requestedAt': asked, 'doneAt': now_iso()}
+                print(f'{now_iso()} Resynced the reminders of gist {gist_id[:8]}…, as asked in My Tasks.', flush=True)
         if reminders is not None:
             write_ticks(config, keys, gh, state, reminder_state, lists)
     known = {g['id'] for g in config['gists']}
@@ -787,12 +845,12 @@ def sync_once(config: dict, keys: dict, gh: GitHub, state: dict, read=read_calen
     return wrote
 
 
-def sync_reminders(settings: dict, lists: dict, reminder_state: dict, remind=None):
+def sync_reminders(settings: dict, lists: dict, reminder_state: dict, remind=None, resync=frozenset()):
     """One pass of reminders.sync; the problem to report and its code for the app, or (None, None)."""
     if reminders is None:
         return NO_REMINDERS_FILE, 'reminders-file'
     try:
-        reminders.sync(settings, lists, reminder_state, **({'js': remind} if remind else {}))
+        reminders.sync(settings, lists, reminder_state, **({'js': remind} if remind else {}), resync=resync)
     except reminders.RemindersError as e:
         return str(e), e.code
     reminder_state['lastSync'] = now_iso()
@@ -835,9 +893,15 @@ def run_problems(config: dict, state: dict, error=None) -> list:
     return sorted(codes)
 
 
-def status_file(checked_at: str, problems: list) -> dict:
-    """helper.json's contents: when the helper last read, and what's wrong, as codes."""
-    return {'app': STATUS_APP, 'format': 1, 'checkedAt': checked_at, 'problems': problems}
+def status_file(checked_at: str, problems: list, resync: dict | None = None) -> dict:
+    """
+    helper.json's contents: when the helper last read, and what's wrong, as
+    codes; with `resync`, the last Resync Reminders done ({requestedAt, doneAt}).
+    """
+    out = {'app': STATUS_APP, 'format': 1, 'checkedAt': checked_at, 'problems': problems}
+    if resync:
+        out['resync'] = resync
+    return out
 
 
 def report_status(config: dict, gh: GitHub, state: dict, problems: list, now: float | None = None) -> None:
@@ -857,11 +921,13 @@ def report_status(config: dict, gh: GitHub, state: dict, problems: list, now: fl
         if gs.get('error') == NOT_FOUND:
             continue
         mine = sorted(set(problems) | ({'passphrase'} if gs.get('stopped') else set()))
-        if mine == gs.get('statusProblems') and now - (gs.get('statusAt') or 0) < STATUS_HOURS * 3600:
+        resync = gs.get('resync')
+        if (mine == gs.get('statusProblems') and resync == gs.get('statusResync')
+                and now - (gs.get('statusAt') or 0) < STATUS_HOURS * 3600):
             continue
         try:
-            gh.write(g['id'], STATUS_FILE, json.dumps(status_file(iso(now), mine)))
-            gs.update(statusAt=now, statusProblems=mine)
+            gh.write(g['id'], STATUS_FILE, json.dumps(status_file(iso(now), mine, resync)))
+            gs.update(statusAt=now, statusProblems=mine, statusResync=resync)
         except HelperError:
             pass
 

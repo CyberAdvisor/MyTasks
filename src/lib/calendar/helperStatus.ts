@@ -32,6 +32,8 @@ export interface HelperStatus {
   checkedAt: string;
   /** What's wrong, as the helper's codes; empty when nothing is. */
   problems: string[];
+  /** The last Resync Reminders it did (reminders/resync.ts): the request's time and when it was done. */
+  resync?: { requestedAt: string; doneAt: string };
 }
 
 /** One thing to tell the user: a short sidebar line and the full text, with its step, for Settings. */
@@ -54,7 +56,13 @@ export function readHelperStatus(file: string | null): HelperStatus | null {
   if (o.app !== HELPER_STATUS_APP || o.format !== 1 || !isTimestamp(o.checkedAt)) return null;
   if (!Array.isArray(o.problems) || o.problems.length > MAX_PROBLEMS) return null;
   if (!o.problems.every((p) => typeof p === 'string' && p.length > 0 && p.length <= MAX_CODE_CHARS)) return null;
-  return { checkedAt: o.checkedAt as string, problems: o.problems as string[] };
+  const out: HelperStatus = { checkedAt: o.checkedAt as string, problems: o.problems as string[] };
+  if (Object.hasOwn(o, 'resync')) {
+    const r = o.resync as Record<string, unknown> | null;
+    if (typeof r !== 'object' || r === null || !isTimestamp(r.requestedAt) || !isTimestamp(r.doneAt)) return null;
+    out.resync = { requestedAt: r.requestedAt as string, doneAt: r.doneAt as string };
+  }
+  return out;
 }
 
 const ACCESS_STEP = 'turn on Shortcuts (or Terminal, if you start the helper there), then run the helper’s shortcut again.';

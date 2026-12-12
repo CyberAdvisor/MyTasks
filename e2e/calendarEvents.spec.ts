@@ -7,7 +7,8 @@
  * fixed at noon, so the day's events are the same whenever the test runs.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { addCalendar, addTicks, connect, openList, restoreSample, synced, titleGaps, watchErrors, openSettings } from './app';
+import { PASSPHRASE, addCalendar, addTicks, connect, openList, restoreSample, synced, titleGaps, watchErrors, openSettings } from './app';
+import { deriveKey, parseEnvelope, unseal } from '../src/lib/sync/crypto';
 import { fakeGitHub, type FakeGitHub } from './fakeGitHub';
 import { addDays, addMonths, formatShort, toLocalDate } from '../src/lib/model/dates';
 import { whenSynced } from '../src/lib/sync/messages';
@@ -201,6 +202,25 @@ test('Settings shows how to set up the helper until it writes this gist, then th
   files['helper.json'] = status([]);
   await page.getByText(/^Synced /).click();
   await expect(line).toHaveCount(0);
+
+  // Resync Reminders (1.28.0), with reminders on: a helper too old to report is asked to be updated first.
+  delete files['helper.json'];
+  await addCalendar(gh, { format: 1, from: today, to: today, calendars: [], events: [], reminders: true }, calendarAt);
+  await page.getByText(/^Synced /).click();
+  const resync = page.getByRole('button', { name: 'Resync Reminders' });
+  await expect(page.getByText(/^To resync your reminders from here, update the helper on your Mac/)).toBeVisible();
+  await expect(resync).toHaveCount(0);
+  files['helper.json'] = status([]);
+  await page.getByText(/^Synced /).click();
+  await resync.click();
+  await expect(page.getByRole('status').filter({ hasText: /^Resync asked for today at .+ Your Mac does it at its next reading/ })).toBeVisible();
+  // The request is in the gist, encrypted; the helper reports it done in helper.json.
+  const env = parseEnvelope(files['resync.json'].content, 'mytasks-resync')!;
+  const { requestedAt } = JSON.parse(await unseal(await deriveKey(PASSPHRASE, env.kdf.salt), env)) as { requestedAt: string };
+  const doneAt = new Date().toISOString();
+  files['helper.json'] = { content: JSON.stringify({ ...JSON.parse(files['helper.json'].content), resync: { requestedAt, doneAt } }) };
+  await page.getByText(/^Synced /).click();
+  await expect(page.getByRole('status').filter({ hasText: `Reminders resynced ${whenSynced(doneAt)}.` })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

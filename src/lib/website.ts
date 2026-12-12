@@ -21,6 +21,7 @@ export const SITE_PAGES = {
   guideCalendar: '/guide/calendar-events/',
   guideTaskLimit: '/guide/how-many-tasks/',
   guideTroubleshooting: '/guide/troubleshooting/',
+  guideReminders: '/guide/reminders/',
   limitations: '/limitations/',
   privacy: '/privacy/',
   security: '/security/',

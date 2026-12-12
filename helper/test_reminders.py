@@ -23,6 +23,7 @@ from test_calendar_sync import IV, PASSPHRASE, SALT, TODAY, FakeGitHub, event, r
 LIST = 'L1'
 SETTINGS = {'list': LIST, 'title': 'My Tasks Reminders'}
 TICKS_FIXTURE = os.path.join(os.path.dirname(__file__), 'testdata', 'ticks-envelope.json')
+RESYNC_FIXTURE = os.path.join(os.path.dirname(__file__), 'testdata', 'resync-envelope.json')  # written by the app's format
 TEMPLATE = '0193a4b2-7c11-7000-8000-000000000001'  # a template id, and its copy for 2026-11-27 as the app makes it
 COPY = '6f55af28-0313-854e-b4ba-7a14201cb326'  # copyId(TEMPLATE, '2026-11-27'), also checked in tests/ticks.test.ts
 T0, T1, T2, T3 = ('2026-11-25T17:00:00.000Z', '2026-11-25T17:05:00.000Z', '2026-11-25T17:10:00.000Z',
@@ -123,8 +124,8 @@ class Reminders(unittest.TestCase):
         self.list = FakeReminders()
         self.state = {}
 
-    def sync(self, *todos, projects=(), gist='g1'):
-        return rm.sync(SETTINGS, {gist: tasks(*todos, projects=projects)}, self.state, js=self.list)
+    def sync(self, *todos, projects=(), gist='g1', resync=frozenset()):
+        return rm.sync(SETTINGS, {gist: tasks(*todos, projects=projects)}, self.state, js=self.list, resync=resync)
 
     def only(self):
         (r,) = self.list.open().values()
@@ -144,6 +145,14 @@ class Reminders(unittest.TestCase):
         self.sync(task(title='Call Sam back', reminder='2026-11-27T10:30'))
         self.assertEqual(self.list.ops, [{'op': 'change', 'id': 'R1', 'title': 'Call Sam back', 'due': '2026-11-27T10:30'}])
         self.assertTrue(self.only()['urgent'])
+        # Edited in Reminders: left as it is, until Resync Reminders puts back what My Tasks says (1.28.0).
+        self.only().update(title='Ring Sam', due='2026-11-30T12:00')
+        self.sync(task(title='Call Sam back', reminder='2026-11-27T10:30'))
+        self.assertEqual(self.only()['title'], 'Ring Sam')
+        self.sync(task(title='Call Sam back', reminder='2026-11-27T10:30'), resync={'g1'})
+        r = self.only()
+        self.assertEqual((r['title'], r['notes'], r['due'], r['urgent']), ('Call Sam back', '', '2026-11-27T10:30', True))
+        self.assertEqual(self.list.made, 1)  # put right in place, not made again
 
     def test_completing_completes_it_and_other_endings_remove_it(self):
         for ending, how in (({'status': 'completed'}, 'complete'), ({'status': 'canceled'}, 'delete'),
@@ -173,6 +182,13 @@ class Reminders(unittest.TestCase):
         self.assertEqual(rm.counts(self.state), {})
         self.sync(task(reminder='2026-11-28T08:00'))  # a new reminder in My Tasks
         self.assertEqual(self.only()['due'], '2026-11-28T08:00')
+        # Deleted in Reminders, then Resync Reminders (1.28.0): made again. One asked for in another gist changes nothing here.
+        self.sync(task(reminder='2026-11-28T08:00'), task('t2', title='Pay rent', reminder='2026-12-01T09:00'))
+        del self.list.items[next(i for i, r in self.list.open().items() if r['title'] == 'Pay rent')]
+        self.sync(task(reminder='2026-11-28T08:00'), task('t2', title='Pay rent', reminder='2026-12-01T09:00'), resync={'g2'})
+        self.assertEqual(len(self.list.open()), 1)
+        self.sync(task(reminder='2026-11-28T08:00'), task('t2', title='Pay rent', reminder='2026-12-01T09:00'), resync={'g1'})
+        self.assertEqual(sorted(r['title'] for r in self.list.open().values()), ['Call Sam', 'Pay rent'])
 
     def test_a_lost_pairing_finds_the_reminders_again_by_title_and_time(self):
         self.sync(task(), task('t2', title='Pay rent', reminder='2026-12-01T09:00'))
@@ -297,8 +313,8 @@ class Ticks(unittest.TestCase):
         self.list = FakeReminders()
         self.state = {}
 
-    def sync(self, *todos, now, gist='g1'):
-        return rm.sync(SETTINGS, {gist: tasks(*todos)}, self.state, js=self.list, now=now)
+    def sync(self, *todos, now, gist='g1', resync=frozenset()):
+        return rm.sync(SETTINGS, {gist: tasks(*todos)}, self.state, js=self.list, now=now, resync=resync)
 
     def template(self, **kw):
         return task(TEMPLATE, title='Water plants', reminder='08:00', startDate='2026-11-27', repeat=rule(), **kw)
@@ -317,7 +333,8 @@ class Ticks(unittest.TestCase):
         self.assertEqual(rm.ticks_for(self.state, 'g1'), [{'task': 't1', 'at': T1}])
         self.assertEqual(rm.waiting(self.state), {'g1': 1})
         self.assertEqual(self.list.open(), {})  # not made again
-        self.sync(task(), now=T3)
+        self.sync(task(), now=T3, resync={'g1'})
+        self.assertEqual(self.list.open(), {})  # nor by Resync Reminders: its tick is still on its way to the app
         self.assertEqual(len(rm.ticks_for(self.state, 'g1')), 1)  # read once, kept while the task is open
         self.sync(task(status='completed'), now=T3)  # the app applied it
         self.assertEqual(rm.ticks_for(self.state, 'g1'), [])
@@ -452,6 +469,32 @@ class WithTheCalendar(unittest.TestCase):
         del self.config['reminders']
         self.sync()
         self.assertNotIn('reminders', self.calendar())  # off: the field hides again
+
+    def test_resync_reminders_asked_for_in_the_app(self):
+        # resync.json, as the app writes it (tests/calendarEnvelope.test.ts reads the same file).
+        with open(RESYNC_FIXTURE) as f:
+            asked = f.read()
+        self.sync()
+        del self.list.items['R1']  # deleted in Reminders: not made again
+        self.sync()
+        self.assertEqual(self.list.open(), {})
+        self.gh.gists['g1'][cs.RESYNC_FILE] = asked
+        with mock.patch('builtins.print'):
+            self.sync()
+        self.assertEqual(len(self.list.open()), 1)
+        done = self.state['gists']['g1']['resync']
+        self.assertEqual(done['requestedAt'], '2026-12-11T15:42:00.000Z')
+        # Reported in helper.json; the same request isn't done twice.
+        cs.report_status(self.config, self.gh, self.state, [], now=1000.0)
+        self.assertEqual(json.loads(self.gh.gists['g1'][cs.STATUS_FILE])['resync'], done)
+        self.list.items.clear()
+        self.sync()
+        self.assertEqual(self.list.open(), {})
+        # A file under another passphrase, or one that fails a check, asks for nothing.
+        self.assertIsNone(cs.resync_request(cs.derive_key('another passphrase', SALT), SALT, asked))
+        self.assertIsNone(cs.resync_request(self.keys['g1'], SALT, '{"app":"mytasks-resync"}'))
+        bad = cs.seal(self.keys['g1'], SALT, json.dumps({'format': 1, 'requestedAt': 'soon'}), T0, app=cs.RESYNC_APP)
+        self.assertIsNone(cs.resync_request(self.keys['g1'], SALT, json.dumps(bad)))
 
     def ticks(self):
         env = cs.parse_envelope(self.gh.gists['g1'][cs.TICKS_FILE], cs.TICKS_APP)

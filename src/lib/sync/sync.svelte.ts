@@ -28,7 +28,8 @@ import { clearConfig, listGists, loadConfig, otherGistsWithToken, replaceToken, 
 import { FIRST_DB, activeDbName, setActiveDbName } from '../gists/active';
 import { saveAllNow } from '../state/onHide';
 import { SYNCED_TABLES, idsOf, replacement, type Payload } from './payload';
-import { GistError, checkToken, createGist, gistOwner, readGist, readGistFiles, writeGist, type GistErrorCode } from './github';
+import { GistError, checkToken, createGist, gistOwner, readGist, readGistFiles, writeGist, writeResync, type GistErrorCode } from './github';
+import { receiveResync, resyncAsked, sealResync } from '../reminders/resync';
 import { adoptRemote, readLocal, replaceLocal } from './local';
 import { clearUndo } from '../db/history';
 import { exclusive } from './lock';
@@ -262,7 +263,7 @@ export class SyncEngine {
             () =>
               syncOnce(
                 config,
-                (file, helper) => (receiveHelperStatus(helper), receiveCalendar(config, file)),
+                (file, helper, resync) => (receiveHelperStatus(helper), receiveResync(config, resync), receiveCalendar(config, file)),
                 (lost) => this.noteLost(lost),
                 (file) => receiveTicks(config, file),
               ),
@@ -440,6 +441,19 @@ export class SyncEngine {
       await adoptNotes(config, files.notes);
       clearUndo();
       await this.saved({ ...config, lastSyncedAt: nowIso(), lastSync: undefined });
+    });
+  }
+
+  /**
+   * Resync Reminders (1.28.0): ask the Mac helper, through the gist, to put
+   * Apple Reminders back in step with My Tasks (reminders/resync.ts). Throws
+   * GistError for the page to show; resolves once the request is in the gist.
+   */
+  async requestResync(): Promise<void> {
+    await this.exclusive(async (config) => {
+      const at = nowIso();
+      await writeResync(config.token, config.gistId, await sealResync(config, at));
+      resyncAsked(at);
     });
   }
 

@@ -5,7 +5,8 @@
   setup marker, only that it must be set up for this gist; with no file, only
   a pointer to the Guide's setup. With the helper's status (1.28.0), when it
   last checked in, and each problem it reports, or that it has gone quiet,
-  with what to do.
+  with what to do. With reminders on, Resync Reminders (1.28.0), and where
+  the last one stands; a helper too old to do it is asked to be updated.
 -->
 <script lang="ts">
   import Icon from '../../components/Icon.svelte';
@@ -15,9 +16,27 @@
   import { calendar, helperState, remindersOn } from '../../lib/calendar/calendar';
   import { formatTimestamp } from '../../lib/model/dates';
   import { helperNoticeList, helperStatus } from '../../lib/calendar/helperStatus';
+  import { resyncRequested, resyncState } from '../../lib/reminders/resync';
+  import { errorText, whenSynced } from '../../lib/sync/messages';
+  import { sync } from '../../lib/sync/sync.svelte';
 
   /** Whether the Mac helper has written this gist's calendar file (the section's three states). */
   let helper = $derived(helperState($calendar));
+  let resync = $derived(resyncState($resyncRequested, $helperStatus));
+  let resyncBusy = $state(false);
+  let resyncError = $state('');
+
+  async function askResync(): Promise<void> {
+    resyncBusy = true;
+    resyncError = '';
+    try {
+      await sync.requestResync();
+    } catch (e) {
+      resyncError = errorText(e);
+    } finally {
+      resyncBusy = false;
+    }
+  }
 </script>
 
 <section aria-labelledby="calendar-heading">
@@ -75,6 +94,28 @@
         Your tasks’ reminders go to Apple Reminders, through the calendar helper on your Mac. To stop them or use another
         list, run the helper’s setup again on the Mac. <SiteLink page="guideCalendar" hash="again">When to run setup again</SiteLink>
       </p>
+      {#if $helperStatus}
+        <p class="help">
+          If Reminders and My Tasks disagree (a reminder deleted, ticked or changed in Reminders while its task is still
+          open), Resync Reminders puts every reminder back as My Tasks has it. Flags such as Urgent stay.
+          <SiteLink page="guideReminders" hash="resync">Resync Reminders</SiteLink>
+        </p>
+        <p class="sync-buttons">
+          <button type="button" class="outline" disabled={resyncBusy} onclick={() => void askResync()}>Resync Reminders</button>
+        </p>
+        {#if resyncError}
+          <p class="sync-problem" role="alert"><Icon name="alert" size={15} color="var(--danger)" /> {resyncError}</p>
+        {:else if resync.kind === 'waiting'}
+          <p class="help" role="status">Resync asked for {whenSynced(resync.at)}. Your Mac does it at its next reading, and this says when it’s done.</p>
+        {:else if resync.kind === 'done'}
+          <p class="help" role="status">Reminders resynced {whenSynced(resync.at)}.</p>
+        {/if}
+      {:else}
+        <p class="help">
+          To resync your reminders from here, update the helper on your Mac: copy its two files again and restart it.
+          <SiteLink page="guideCalendar" hash="setup">Set up the calendar helper</SiteLink>
+        </p>
+      {/if}
     {/if}
     <p class="help">
       Events come from the calendars on your Mac, through the calendar helper, encrypted in your gist like your tasks.
