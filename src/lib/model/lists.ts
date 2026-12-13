@@ -525,9 +525,23 @@ export function todayGroupChange(key: string, todo: Todo): GroupChange | null {
   return null;
 }
 
+/**
+ * Unscheduled: open tasks only (none waiting to move to Completed), by area
+ * and project, each project's in the order its page lists them: no heading
+ * first, then each heading's, sorted by date where the project or heading
+ * is. A project with no open task here isn't shown.
+ */
 export function unscheduledGroups(s: Snapshot, ref: LocalDate): TodoGroup[] {
   const p = projectIndex(s.projects);
-  return groupByContainer(visibleTodos(s).filter((t) => inUnscheduled(t, p, ref)), s);
+  const todos = visibleTodos(s).filter((t) => isOpen(t) && inUnscheduled(t, p, ref));
+  const place = new Map<ID, number>();
+  for (const projectId of new Set(todos.flatMap((t) => (t.projectId ? [t.projectId] : [])))) {
+    const sec = projectSections(s, projectId, ref);
+    [...sec.loose, ...sec.headings.flatMap((h) => h.todos)].forEach((t, i) => place.set(t.id, i));
+  }
+  const order = (a: Todo, b: Todo) =>
+    a.projectId && b.projectId ? place.get(a.id)! - place.get(b.id)! : compareKeys(a.sortKey, b.sortKey);
+  return groupByContainer(todos, s, { order });
 }
 
 /**

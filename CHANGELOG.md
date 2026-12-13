@@ -4,6 +4,16 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.28.3"></a>
+
+## 1.28.3 — 2026-12-13
+
+Only the app changes.
+
+### Changed
+
+- **Unscheduled** lists open tasks only, each project's in the order its page lists them: tasks with no heading first, then each heading's, by date where the project or heading sorts by date. Completed tasks waiting to move to Completed aren't shown, and neither is a project with no open tasks there. Tasks are no longer reordered by dragging in Unscheduled; drag them on the project's page. The Guide's [See more in Unscheduled](https://mytasks.fyi/guide/lists/#unscheduled) says so.
+
 <a id="v1.28.2"></a>
 
 ## 1.28.2 — 2026-12-11

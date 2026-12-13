@@ -49,6 +49,18 @@ describe('tasks', () => {
     expect(unscheduledGroups(s, today())[0].todos[0].id).toBe(id);
   });
 
+  it('lists only open tasks in Unscheduled, in project order, and leaves out projects with none', async () => {
+    const projectId = await repo.createProject({ title: 'P' });
+    const headingId = await repo.createHeading(projectId, 'H');
+    await repo.createTodo({ title: 'under H', projectId, headingId });
+    await repo.createTodo({ title: 'loose', projectId });
+    await repo.setTodoStatus(await repo.createTodo({ title: 'done', projectId }), 'completed');
+    const doneOnly = await repo.createProject({ title: 'Q' });
+    await repo.setTodoStatus(await repo.createTodo({ title: 'done in Q', projectId: doneOnly }), 'completed');
+    const groups = unscheduledGroups(await snap(), today());
+    expect(groups.map((g) => [g.title, g.todos.map((t) => t.title)])).toEqual([['P', ['loose', 'under H']]]);
+  });
+
   it('moves a task back to the Inbox', async () => {
     const projectId = await repo.createProject({ title: 'P' });
     const id = await repo.createTodo({ projectId });

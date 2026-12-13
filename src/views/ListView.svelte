@@ -5,7 +5,8 @@
   every list's ⋯ does except Completed and Trash.
   Rows can be reordered (FR-10.3) in the Inbox, in Today (also within a
   Today group), within a day in Scheduled, and within each group of
-  Unscheduled and Deferred. Completed and Trash have no manual order.
+  Deferred. Unscheduled follows each project's order (reordered on the
+  project page); Completed and Trash have no manual order.
 -->
 <script lang="ts">
   import Icon from '../components/Icon.svelte';
@@ -167,9 +168,12 @@
     },
   });
 
-  /** Groups with a manual order: each day of Scheduled (not months), and Unscheduled and Deferred groups. */
+  /**
+   * Groups with a manual order: each day of Scheduled (not months), and Deferred groups.
+   * Unscheduled follows each project's own order, so it is reordered on the project page.
+   */
   function groupZone(g: L.TodoGroup): DropZone | null {
-    if (list === 'unscheduled' || list === 'deferred') return containerZone;
+    if (list === 'deferred') return containerZone;
     if (list === 'scheduled' && /^\d{4}-\d{2}-\d{2}$/.test(g.key)) return containerZone;
     return null;
   }

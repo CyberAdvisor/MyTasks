@@ -114,7 +114,7 @@ test('A reminder ticked in Reminders completes its task, and Undo keeps it open'
   const gh = await fakeGitHub(context);
   const errors = watchErrors(page);
   await connect(page);
-  await openList(page, 'Unscheduled');
+  await openList(page, 'Inbox');
   await addTask(page, 'Call the dentist');
   const row = page.locator('main li.row', { hasText: 'Call the dentist' });
 

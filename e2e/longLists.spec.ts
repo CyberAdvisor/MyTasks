@@ -133,9 +133,14 @@ test('draws a long list in steps, and all of it for commands that need it', asyn
   await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
   await expect(rows).toHaveCount(400);
 
-  // Starting a drag draws the whole list, so drop positions count every row.
+  // Starting a drag draws the whole list, so drop positions count every row: in Deferred, as
+  // Unscheduled follows each project's order and isn't reordered by dragging.
   await page.evaluate(() => (location.hash = '#/today'));
   await page.evaluate(() => (location.hash = '#/unscheduled'));
+  await rows.first().getByRole('button', { name: /^Open/ }).click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.press('f');
+  await page.evaluate(() => (location.hash = '#/deferred'));
   await expect(rows).toHaveCount(150);
   const a = (await rows.first().boundingBox())!;
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
