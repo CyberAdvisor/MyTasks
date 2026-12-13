@@ -4,6 +4,16 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.28.4"></a>
+
+## 1.28.4 — 2026-12-13
+
+Only the app changes.
+
+### Changed
+
+- **Unscheduled** no longer lists a task that repeats after completion while it waits for its copy to be done; the copy is listed instead, and links to it. A paused repeating task is still listed there. The Guide's [See more in Unscheduled](https://mytasks.fyi/guide/lists/#unscheduled) says so.
+
 <a id="v1.28.3"></a>
 
 ## 1.28.3 — 2026-12-13

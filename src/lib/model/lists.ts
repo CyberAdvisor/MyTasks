@@ -182,8 +182,12 @@ export function inScheduled(todo: Todo, ref: LocalDate): boolean {
  */
 export function inUnscheduled(todo: Todo, projects: Map<ID, Project>, ref: LocalDate): boolean {
   if (!isListed(todo) || todo.start !== 'unscheduled') return false;
-  // A template not in Scheduled (paused, or waiting for its copy to be done) is listed here, so it can always be found.
-  if (todo.repeat) return !inScheduled(todo, ref) && !projectHolds(todo, projects, ref);
+  // A paused template is listed here, so it can always be found. One waiting for its copy to
+  // be done isn't: the copy is listed, and links to it (decided 2026-12-13).
+  if (todo.repeat) {
+    if (todo.repeat.mode === 'afterCompletion' && !todo.repeat.paused && todo.startDate === null) return false;
+    return !inScheduled(todo, ref) && !projectHolds(todo, projects, ref);
+  }
   if (todo.startDate !== null && todo.startDate > ref) return false;
   if (inToday(todo, ref) || projectHolds(todo, projects, ref)) return false;
   return true;

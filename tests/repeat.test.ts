@@ -270,6 +270,12 @@ describe('copies', () => {
     await repo.setRepeat(id, rule({ mode: 'afterCompletion', unit: 'day', interval: 3 }), today());
     const [first] = await copiesOf(id);
     expect((await row(id)).startDate).toBeNull();
+    // Waiting for its copy, it isn't listed in Unscheduled: its copy is (decided 2026-12-13).
+    const none = projectIndex((await snap()).projects);
+    expect(inUnscheduled(await row(id), none, today())).toBe(false);
+    await repo.setRepeatPaused(id, true);
+    expect(inUnscheduled(await row(id), none, today())).toBe(true);
+    await repo.setRepeatPaused(id, false);
     await repo.setTodoStatus(first.id, 'completed');
     expect((await row(id)).startDate).toBe(addDays(today(), 3));
     expect(await copiesOf(id)).toHaveLength(1);
