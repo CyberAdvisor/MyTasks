@@ -57,6 +57,21 @@ describe('readTitle', () => {
     ['Weed the beds #garden', 'Weed the beds', { tagIds: ['garden'] }],
     ['Call Sam @home', 'Call Sam', { contextId: 'home' }],
     ['Call Sam @low-energy', 'Call Sam', { contextId: 'low' }],
+    // Short days that are also words or names: lower case, where a date would go (1.29.0).
+    ['Call Sam tod', 'Call Sam', { startDate: '2026-11-27' }],
+    ['Call the dentist tom 9am', 'Call the dentist', { startDate: '2026-11-28', reminder: '2026-11-28T09:00' }],
+    ['Call the dentist wed at 9 am', 'Call the dentist', { startDate: '2026-12-02', reminder: '2026-12-02T09:00' }],
+    ['Mow the lawn sat p1', 'Mow the lawn', { startDate: '2026-11-28', priority: 1 }],
+    ['Draft it sat by wed', 'Draft it', { startDate: '2026-11-28', deadline: '2026-12-02' }],
+    ['Mow the lawn on sun with Ann', 'Mow the lawn with Ann', { startDate: '2026-11-29' }],
+    ['Pay rent next wed', 'Pay rent', { startDate: '2026-12-02' }],
+    ['Clean the car weekend', 'Clean the car', { startDate: '2026-11-28' }],
+    ['Clean the car this weekend', 'Clean the car', { startDate: '2026-11-28' }],
+    ['Plan the garden next wk', 'Plan the garden', { startDate: '2026-11-30' }],
+    ['Book flights in 3d', 'Book flights', { startDate: '2026-11-30' }],
+    ['Book flights in 2w', 'Book flights', { startDate: '2026-12-11' }],
+    ['Attend the wedding 9am', 'Attend the wedding', { reminder: '2026-11-27T09:00' }],
+    ['Call Tom 9am', 'Call Tom', { reminder: '2026-11-27T09:00' }],
   ])('%s', (title, rest, fields) => {
     const r = readTitle(title, ctx());
     expect(r.title).toBe(rest);
@@ -112,6 +127,22 @@ describe('readTitle', () => {
     ['Sat exam results'],
     ['Plan the weekend'],
     ['May I borrow it'],
+    ['Call Tom'],
+    ['Lunch with tom'],
+    ['Call tom about lunch'],
+    ['Buy sun cream'],
+    ['Mow the lawn Sat'],
+    ['Send the quote by Wed'],
+    ['Plan the weekend trip'],
+    ['Plan next weekend'],
+    ['Fix what broke last sat'],
+    ['Watch a 3d film'],
+    ['Print the model in 3D'],
+    ['Call Sam tmr'],
+    ['Call Sam tmrw'],
+    ['Call Sam tues'],
+    ['Call Sam by thur'],
+    ['Call Sam next thurs'],
     ['Buy 1/2 gallon of milk'],
     ['Read 2 weeks of notes'],
     ['Plan a week of meals'],
@@ -124,6 +155,25 @@ describe('readTitle', () => {
     const r = readTitle(title, ctx());
     expect(r.title).toBe(title);
     expect(r.fields).toEqual({});
+  });
+
+  it.each([
+    ['Dentist Sat 9am', '9am', 'Type “sat” or “Saturday” to set the day'],
+    ['Dentist Wed at 9am', 'at 9am', 'Type “wed” or “Wednesday” to set the day'],
+    ['Dentist 9am Sun', '9am', 'Type “sun” or “Sunday” to set the day'],
+    ['Dentist thurs 9am', '9am', 'Type “thu” or “Thursday” to set the day'],
+    ['Dentist tmr 9am', '9am', 'Type “tom” or “tomorrow” to set the day'],
+  ])('never puts the time in “%s” on today, saying why', (title, text, why) => {
+    const r = readTitle(title, ctx());
+    expect(r.fields).toEqual({});
+    expect(r.title).toBe(title);
+    expect(r.unused).toEqual([{ text, why }]);
+  });
+
+  it('keeps the time beside a day a repeat has read, or in a template’s task', () => {
+    for (const day of ['Sat', 'sat', 'thurs'])
+      expect(readTitle(`Run every ${day} 9am`, ctx()).fields, day).toMatchObject({ repeat: { rule: { unit: 'week' } }, reminder: '09:00' });
+    expect(readTitle('Run Sat 9am', ctx({ template: true })).fields).toEqual({ reminder: '09:00' });
   });
 
   it('reads only the first of each kind', () => {

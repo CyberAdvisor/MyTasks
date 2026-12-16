@@ -4,6 +4,27 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.29.0"></a>
+
+## 1.29.0 — 2026-12-16 · Short days in titles
+
+Only the app changes. Titles are read only with **Settings › Task Titles** on.
+
+### Added
+
+- Task titles read more short forms: "tod", "tom", "wed", "sat" and "sun" in lower case, and "weekend", "this weekend", "next wk", "in 3d" and "in 2w". The short days and "weekend" are read only where a date would go: at the end of the title, before a time or another detail, or after "by", "on", "this" or "next". "Buy sun cream" and "Call Tom" stay as they are.
+- The Start Date and Deadline pickers read "next wk", "in 3d" and "in 2w" too.
+
+### Changed
+
+- In a title, a day has one short form. "tmr", "tmrw", "tues", "thur" and "thurs" now stay as text, except in a repeat ("every thurs"): use "tom", "tue" and "thu". The pickers still read them.
+
+### Fixed
+
+- "Dentist Sat 9am" set a reminder for 9:00 AM today and left "Sat" in the title. The time now stays as text too, and the line under the title says what to type to set the day.
+
+The Guide's [Typing details in a title](https://mytasks.fyi/guide/title-words/) says so.
+
 <a id="v1.28.4"></a>
 
 ## 1.28.4 — 2026-12-13

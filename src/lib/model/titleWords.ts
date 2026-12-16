@@ -9,10 +9,12 @@
  *
  * It reuses the pickers' readers (typed dates, typed reminders and times) and
  * the Todoist import's repeat phrases, and is stricter than the pickers,
- * since a title is ordinary text: short forms that are also words or names
- * ("tom", "sun", "may") aren't read, a relative date needs "in", a date in
- * numbers needs its year, and words in quotes are never read. Only existing
- * tags, contexts and open projects are read. English only, like the pickers.
+ * since a title is ordinary text: short days that are also words or names
+ * ("tom", "sun") are read only in lower case and where a date would go, a day
+ * has one short form ("thu", not "thurs"), "may" and "march" aren't read, a
+ * relative date needs "in", a date in numbers needs its year, and words in
+ * quotes are never read. Only existing tags, contexts and open projects are
+ * read. English only, like the pickers.
  */
 import { readTodoistDate } from '../import/todoistDates';
 import { readDay } from '../import/rows';
@@ -107,8 +109,13 @@ interface Token {
   quoted: boolean;
 }
 
-/** Short forms the pickers take that are also words or names: not read in a title. */
-const NOT_IN_TITLES = new Set(['tom', 'tod', 'sun', 'sat', 'wed', 'may', 'march', 'weekend']);
+/** Months that are also everyday words: not read in a title. */
+const NOT_IN_TITLES = new Set(['may', 'march']);
+/** Short days that are also words or names: read only in lower case, and where a date would go. */
+const SHORT_DAYS = new Set(['tod', 'tom', 'wed', 'sat', 'sun']);
+/** Words before a short day, or "weekend", that make it part of the sentence ("enjoy the sun", "next weekend"). */
+const NOT_BEFORE_DAY = new Set(['the', 'a', 'an', 'my', 'our', 'your', 'his', 'her', 'their', 'with', 'this', 'next', 'last', 'every']);
+const FULL_DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
 const TIME_WORD = /^(\d{1,2}([:.]\d{2})?(am|pm|a|p)|\d{1,2}[:.]\d{2}|noon|midnight)$/;
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const DAY_NAMES = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
@@ -137,12 +144,34 @@ function tokens(title: string): Token[] {
   return out;
 }
 
+/**
+ * Whether `word` is a short form of a day that titles don't read, though the
+ * pickers may: "tmr", or more than a weekday's first three letters ("tues",
+ * not "tue" or "tuesday"; decided 2026-12-16).
+ */
+const otherShortDay = (word: string) =>
+  ['tmr', 'tmrw', 'weds'].includes(word) || (word.length > 3 && FULL_DAYS.some((d) => d !== word && d.startsWith(word)));
+
+/**
+ * A day's short form left as text: a capital ("Sat") or another short form
+ * ("thurs"). Gives what to type instead, or null. "Tom" and "Tod" are more
+ * likely names, so they aren't taken for a day.
+ */
+function unreadDay(t: Token): string | null {
+  if (t.word === 'tmr' || t.word === 'tmrw') return 'Type “tom” or “tomorrow” to set the day';
+  const capital = ['wed', 'sat', 'sun'].includes(t.word) && /^[A-Z]/.test(t.text);
+  if (!capital && !otherShortDay(t.word)) return null;
+  const full = FULL_DAYS.find((d) => d.startsWith(t.word.slice(0, 3)))!;
+  return `Type “${full.slice(0, 3)}” or “${full[0].toUpperCase()}${full.slice(1)}” to set the day`;
+}
+
 /** A start date from `words`, by the title's stricter rules, or null. */
 function titleDate(words: string[], ref: LocalDate): LocalDate | null {
   if (!words.length || NOT_IN_TITLES.has(words[0]) || NOT_IN_TITLES.has(words[words.length - 1])) return null;
   const text = words.join(' ');
-  // A relative date needs "in" ("in 3 days", not "3 days"); numbers need a year ("1/12/27", "2027-01-12").
-  if (/^(an?|\d+)\s/.test(text)) return null;
+  if (words.some(otherShortDay)) return null;
+  // A relative date needs "in" ("in 3 days", not "3 days" or "3d"); numbers need a year ("1/12/27", "2027-01-12").
+  if (/^(an?|\d+)\s/.test(text) || /^\d+[dw]$/.test(text)) return null;
   if (/^\d{1,2}\/\d{1,2}$/.test(text)) return null;
   // A day number alone, or a month alone, isn't a date.
   if (/^\d+(st|nd|rd|th)?$/.test(text)) return null;
@@ -270,6 +299,30 @@ export function readTitle(title: string, ctx: TitleContext, opts: ReadOptions = 
     return null;
   };
 
+  /** Whether the title ends at token i, or a time or another detail starts there. */
+  const detailAt = (i: number): boolean => {
+    const t = all[i];
+    if (!t || /^(p[1-5]|[#@+].*\p{L}.*)$/u.test(t.word)) return true;
+    const next = all[i + 1]?.word;
+    if (t.word === 'by' || t.word === 'due') return dateAt(i + 1, true) !== null;
+    if (t.word === 'at') return !!next && (titleTime([next]) ?? (all[i + 2] ? titleTime([next, all[i + 2].word]) : null)) !== null;
+    return (titleTime([t.word]) ?? (next ? titleTime([t.word, next]) : null)) !== null;
+  };
+  /**
+   * The date written from token i. `led`: "by", "due" or "on" comes before it,
+   * so a short day is a date wherever it stands, as it is after "this" or "next".
+   */
+  const dateAt = (i: number, led: boolean) =>
+    longest(i, 4, (ws) => {
+      const toks = span(i, ws.length);
+      if (toks.some((t) => SHORT_DAYS.has(t.word) && t.text[0] !== t.word[0])) return null;
+      // "in 3D" is a shape, not 3 days.
+      if (toks.some((t) => /^\d+[DW]/.test(t.text))) return null;
+      const loose = ws.length === 1 && (SHORT_DAYS.has(ws[0]) || ws[0] === 'weekend');
+      if (loose && !led && (NOT_BEFORE_DAY.has(all[i - 1]?.word) || !detailAt(i + 1))) return null;
+      return titleDate(ws, ctx.ref);
+    });
+
   for (let i = 0; i < all.length; ) {
     const t = all[i];
     if (!usable(t)) {
@@ -332,7 +385,7 @@ export function readTitle(title: string, ctx: TitleContext, opts: ReadOptions = 
     }
     // by/due …: a deadline
     if ((w === 'by' || w === 'due') && (!template || datesAsText) && fields.deadline === undefined) {
-      const found = longest(i + 1, 4, (ws) => titleDate(ws, ctx.ref));
+      const found = dateAt(i + 1, true);
       if (found) {
         if (datesAsText) keepDate(span(i, found.n + 1));
         else {
@@ -360,6 +413,16 @@ export function readTitle(title: string, ctx: TitleContext, opts: ReadOptions = 
     if (ctx.remindersOn && time === null && relative === null) {
       const at = w === 'at' ? 1 : 0;
       const found = longest(i + at, 2, (ws) => titleTime(ws));
+      // Beside a day left as text ("Sat 9am"), the time would land on today: it stays too, saying why.
+      // Not a day a repeat has read ("every Sat 9am"), nor in a template's task, where a time has no day.
+      const read = (x: Token) => words.some((y) => x.from < y.to && x.to > y.from);
+      const beside = found && !template ? [all[i - 1], all[i + at + found.n]].filter((x) => x && usable(x) && !read(x)) : [];
+      const why = beside.map(unreadDay).find((x) => x !== null);
+      if (found && why) {
+        unused.push({ text: title.slice(t.from, all[i + at + found.n - 1].to), why });
+        i += found.n + at;
+        continue;
+      }
       if (found) {
         time = found.value;
         add('reminder', span(i, found.n + at));
@@ -374,7 +437,7 @@ export function readTitle(title: string, ctx: TitleContext, opts: ReadOptions = 
     if ((!template || datesAsText) && fields.startDate === undefined && !fields.repeat) {
       // "on" before it is part of it: "on friday", "on jan 12" (on a day, every an interval, at a time).
       const on = w === 'on' ? 1 : 0;
-      const found = longest(i + on, 4, (ws) => titleDate(ws, ctx.ref));
+      const found = dateAt(i + on, on === 1);
       if (found && datesAsText) {
         keepDate(span(i, found.n + on));
         i += found.n + on;

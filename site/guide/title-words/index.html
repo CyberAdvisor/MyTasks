@@ -57,7 +57,7 @@
 <h2 id="what">What you can type</h2>
 <p>Three small words say what a date or time is for: <strong>on</strong> a day, <strong>every</strong> so often, <strong>at</strong> a time. "Water the ferns every 3 weeks on monday at 9am" repeats every third Monday, with a reminder at 9 AM.</p>
 <ul>
-  <li><strong>A start date:</strong> "today", "tomorrow", a weekday ("fri", "on friday", "next friday"), "next week", "in 3 days", a month and day ("jan 12", "on jan 12"), or a date in numbers with its year ("1/12/27"). "on" before a date is read with it; anywhere else it stays, as in "Turn on the heater".</li>
+  <li><strong>A start date:</strong> "today" or "tod", "tomorrow" or "tom", a weekday in full or as its first three letters ("friday", "fri", "on friday", "next fri"), "weekend", "next week" or "next wk", "in 3 days" or "in 3d", "in 2 weeks" or "in 2w", a month and day ("jan 12", "on jan 12"), or a date in numbers with its year ("1/12/27"). "on" before a date is read with it; anywhere else it stays, as in "Turn on the heater".</li>
   <li><strong>A deadline:</strong> "by" or "due" before a date: "by fri", "due jan 12".</li>
   <li><strong>A reminder,</strong> once <a href="/guide/reminders/">reminders</a> are set up: "at 9am", "tomorrow 9am", "in 30 minutes". A time alone is for the task's start date, or today.</li>
   <li><strong>A repeat:</strong> "every" and how often, then "on" and its days: "every day", "every 3 weeks on monday", "every 2 weeks on mon and thu", "every month on the 15th", "every year on mar 1". Short forms work too: "every mon", "every 15th", "every 2nd tue". Add "starting" and a date for its first copy ("every 2 weeks starting dec 14"); a repeat with no day falls on the day it starts, today if no date is given. "every! 2 weeks" repeats 2 weeks after you complete it.</li>
@@ -77,6 +77,7 @@
     <tr><td><code>Pay the water bill fri</code></td><td>"Pay the water bill", starting this Friday</td></tr>
     <tr><td><code>Pay the water bill on friday</code></td><td>The same: "on" before a date is read with it</td></tr>
     <tr><td><code>Pay the water bill next friday</code></td><td>"Pay the water bill", starting Friday of next week</td></tr>
+    <tr><td><code>Mow the lawn sat</code></td><td>"Mow the lawn", starting Saturday</td></tr>
     <tr><td><code>Plan the garden next week</code></td><td>"Plan the garden", starting next Monday</td></tr>
     <tr><td><code>Book flights in 3 days</code></td><td>"Book flights", starting Saturday</td></tr>
     <tr><td><code>Renew the passport jan 12</code></td><td>"Renew the passport", starting Jan 12</td></tr>
@@ -136,6 +137,7 @@
 <div class="table-scroll"><table>
   <thead><tr><th>Type this</th><th>You get</th></tr></thead>
   <tbody>
+    <tr><td><code>Call the dentist tom 9am</code></td><td>"Call the dentist", starting Thursday, with a reminder at 9:00 AM</td></tr>
     <tr><td><code>Call the dentist tomorrow 9am p1 #errand</code></td><td>"Call the dentist", starting Thursday, a reminder at 9:00 AM, P1, tagged Errand</td></tr>
     <tr><td><code>Water the ferns every 3 weeks on monday at 9am</code></td><td>"Water the ferns", repeating every 3 weeks on Monday, with a reminder at 9:00 AM on each copy</td></tr>
     <tr><td><code>Send the quote by fri p2 @home +&quot;Kitchen Remodel&quot;</code></td><td>"Send the quote", due Friday, P2, the context Home, in the project Kitchen Remodel</td></tr>
@@ -147,7 +149,8 @@
   <tbody>
     <tr><td><code>Plan the &quot;next week&quot; party</code></td><td>Nothing read: words in quotes stay</td></tr>
     <tr><td><code>Turn on the heater</code></td><td>Nothing read: "on" is read only before a date</td></tr>
-    <tr><td><code>Call Tom</code></td><td>Nothing read: "Tom" could be a name, so type "tomorrow"</td></tr>
+    <tr><td><code>Call Tom</code></td><td>Nothing read: "Tom" could be a name, so type "tom" or "tomorrow" to set a date</td></tr>
+    <tr><td><code>Buy sun cream</code></td><td>Nothing read: "sun" is read only where a date would go</td></tr>
     <tr><td><code>Plant seeds in may</code></td><td>Nothing read: "may" is an everyday word, so type "may 4"</td></tr>
     <tr><td><code>Order 2 weeks of supplies</code></td><td>Nothing read: "2 weeks" without "in"</td></tr>
     <tr><td><code>Buy stamps #stamps</code></td><td>Nothing read if you have no tag Stamps; the line under the title says "#stamps isn't one of your tags"</td></tr>
@@ -179,8 +182,11 @@
 
 <h2 id="leaves">What stays in the title</h2>
 <ul>
-  <li>Words in quotes: Plan the "next week" party.</li>
-  <li>Short forms that are also everyday words or names, such as "Tom", "sun", "sat", "wed" and "may". Type "tomorrow", "saturday" or "may 4" instead.</li>
+  <li>Anything in double quotes: dates, times, repeats, priorities, tags and contexts. In 'Plan the "next week" party', nothing is read, and the quotes stay in the title. The one exception is a project's name after a plus sign, +"Kitchen Remodel", which is still read. Single quotes don't keep words as text. To keep a word without quotes, click or tap it while it's highlighted.</li>
+  <li>"Tod", "Tom", "Wed", "Sat" and "Sun" with a capital, since they can be names or ordinary words. Type them in lower case, or in full ("tomorrow", "Saturday"), to set a date. In lower case they're read only where a date would go: "Mow the lawn sat" sets Saturday, and "Buy sun cream" stays as it is.</li>
+  <li>Other short forms of a day, such as "tmr", "tues" and "thurs", except in a repeat ("every thurs"). Use "tom", "tue" and "thu".</li>
+  <li>A time beside a day that stays, as in "Dentist Sat 9am", so it isn't set for today by mistake. The line under the title says what to type instead.</li>
+  <li>"May" and "March" on their own.</li>
   <li>A number alone, "2 weeks" without "in", and a date in numbers without its year.</li>
   <li>A second date, priority or project: only the first of each kind is read.</li>
   <li>A start date later than the deadline, and a project name that matches several open projects, or none. The line under the title says why.</li>

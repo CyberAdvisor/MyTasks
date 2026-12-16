@@ -8,8 +8,9 @@
  *   next one after today; "this fri" is the same; "next fri" is Friday of
  *   next week, with weeks starting on Sunday as in the calendar (review C12;
  *   Monday until 1.3.12)
- * - "weekend" / "this weekend", "next week" (Monday), "next month" (the 1st)
- * - "in 3 days", "in a week", "2 weeks", "in 1 month", "in 1 year"
+ * - "weekend" / "this weekend", "next week" / "next wk" (Monday), "next month"
+ *   (the 1st)
+ * - "in 3 days" / "in 3d", "in a week", "2 weeks" / "2w", "in 1 month", "in 1 year"
  *   (a month from Jan 31 is the last day of February)
  * - a month and day, either way round ("jan 12", "12 january", "jan 12th"),
  *   with an optional year ("jan 12 2027"); without one, a date already
@@ -70,6 +71,9 @@ function weekdayDate(wd: number, next: boolean, ref: LocalDate): LocalDate {
 /** "in 3 days", "a week", "2 weeks": an amount of time from today. */
 function relative(words: string[], ref: LocalDate): LocalDate | null {
   if (words[0] === 'in') words = words.slice(1);
+  // "3d", "2w": the number and its unit in one word.
+  const joined = words.length === 1 ? /^(\d{1,3})([dw])$/.exec(words[0]) : null;
+  if (joined) words = [joined[1], joined[2]];
   if (words.length !== 2) return null;
   const n = words[0] === 'a' || words[0] === 'an' ? 1 : /^\d{1,3}$/.test(words[0]) ? Number(words[0]) : NaN;
   if (Number.isNaN(n)) return null;
@@ -124,6 +128,7 @@ export function parseTypedDate(input: string, ref: LocalDate): LocalDate | null 
     case 'this weekend':
       return thisWeekend(ref);
     case 'next week':
+    case 'next wk':
       return nextWeek(ref);
     case 'next month':
       return addMonthsKeepDay(`${ref.slice(0, 7)}-01`, 1);

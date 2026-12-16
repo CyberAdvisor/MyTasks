@@ -30,11 +30,14 @@ describe('parseTypedDate', () => {
   it('reads the weekend, next week and next month', () => {
     expect(parse('weekend')).toBe('2026-11-21');
     expect(parse('next week')).toBe('2026-11-23');
+    expect(parse('next wk')).toBe('2026-11-23');
     expect(parse('next month')).toBe('2026-12-01');
   });
 
   it('reads an amount of time from today, keeping to the end of a short month', () => {
     expect(parse('in 3 days')).toBe('2026-11-19');
+    expect(parse('in 3d')).toBe('2026-11-19');
+    expect(parse('in 2w')).toBe('2026-11-30');
     expect(parse('in a week')).toBe('2026-11-23');
     expect(parse('2 weeks')).toBe('2026-11-30');
     expect(parse('in 1 month', '2027-01-31')).toBe('2027-02-28');
