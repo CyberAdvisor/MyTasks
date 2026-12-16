@@ -4,6 +4,16 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.29.1"></a>
+
+## 1.29.1 — 2026-12-16
+
+Only the app changes.
+
+### Fixed
+
+- Task titles now read "may 4", "4th may" and "march 3" as dates, as the Guide says. Before, no date in May, or in March written in full, was read. "May" and "March" without a day still stay as text. The Guide's [Typing details in a title](https://mytasks.fyi/guide/title-words/) says so.
+
 <a id="v1.29.0"></a>
 
 ## 1.29.0 — 2026-12-16 · Short days in titles

@@ -11,7 +11,7 @@
  * the Todoist import's repeat phrases, and is stricter than the pickers,
  * since a title is ordinary text: short days that are also words or names
  * ("tom", "sun") are read only in lower case and where a date would go, a day
- * has one short form ("thu", not "thurs"), "may" and "march" aren't read, a
+ * has one short form ("thu", not "thurs"), "may" and "march" need a day number, a
  * relative date needs "in", a date in numbers needs its year, and words in
  * quotes are never read. Only existing tags, contexts and open projects are
  * read. English only, like the pickers.
@@ -109,8 +109,8 @@ interface Token {
   quoted: boolean;
 }
 
-/** Months that are also everyday words: not read in a title. */
-const NOT_IN_TITLES = new Set(['may', 'march']);
+/** Months that are also everyday words: after a day ("4th may"), read only where a date would go. */
+const WORD_MONTHS = new Set(['may', 'march']);
 /** Short days that are also words or names: read only in lower case, and where a date would go. */
 const SHORT_DAYS = new Set(['tod', 'tom', 'wed', 'sat', 'sun']);
 /** Words before a short day, or "weekend", that make it part of the sentence ("enjoy the sun", "next weekend"). */
@@ -167,7 +167,7 @@ function unreadDay(t: Token): string | null {
 
 /** A start date from `words`, by the title's stricter rules, or null. */
 function titleDate(words: string[], ref: LocalDate): LocalDate | null {
-  if (!words.length || NOT_IN_TITLES.has(words[0]) || NOT_IN_TITLES.has(words[words.length - 1])) return null;
+  if (!words.length) return null;
   const text = words.join(' ');
   if (words.some(otherShortDay)) return null;
   // A relative date needs "in" ("in 3 days", not "3 days" or "3d"); numbers need a year ("1/12/27", "2027-01-12").
@@ -320,6 +320,8 @@ export function readTitle(title: string, ctx: TitleContext, opts: ReadOptions = 
       if (toks.some((t) => /^\d+[DW]/.test(t.text))) return null;
       const loose = ws.length === 1 && (SHORT_DAYS.has(ws[0]) || ws[0] === 'weekend');
       if (loose && !led && (NOT_BEFORE_DAY.has(all[i - 1]?.word) || !detailAt(i + 1))) return null;
+      // "The 4th may be free" isn't May 4; "may 4" is, wherever it stands.
+      if (!led && WORD_MONTHS.has(ws[ws.length - 1]) && !detailAt(i + ws.length)) return null;
       return titleDate(ws, ctx.ref);
     });
 
