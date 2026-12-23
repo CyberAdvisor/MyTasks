@@ -3,11 +3,13 @@
  * list of gists, a task database per gist, what is per gist and what per
  * device, the name rules, switching, and the upgrade from 1.10.5.
  */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Dexie from 'dexie';
 import { MyTasksDB, SCHEMA_VERSION, db } from '../src/lib/db/database';
 import { FIRST_DB, activeDbName, dbNameFor, perGistKey, setActiveDbName } from '../src/lib/gists/active';
 import {
+  READ_RETRY_DELAYS_MS,
+  SettingsReadError,
   addGist,
   clearConfig,
   freeDbName,
@@ -197,5 +199,68 @@ describe('gist names (FR-19.14)', () => {
   it('a gist list from schema 13 upgrades to 14 unchanged', () => {
     const tables = { areas: [], projects: [], headings: [], todos: [], checklistItems: [], tags: [], contexts: [], savedSearches: [] };
     expect(upgradeList({ app: 'mytasks', schema: 13, tables, settings: [] }, 14)).toMatchObject({ schema: 14, tables, settings: [] });
+  });
+});
+
+describe('a saved key Safari can’t read (1.29.3)', () => {
+  /** Reads of the gists table left to fail, as Safari fails one whose stored key it can't unlock. */
+  let failing = 0;
+  let reads = 0;
+
+  beforeEach(async () => {
+    failing = 0;
+    await Dexie.delete('mytasks-device').catch(() => undefined);
+    localStorage.clear();
+    for (const name of ['get', 'getAll', 'openCursor'] as const) {
+      const original = IDBObjectStore.prototype[name] as (...a: unknown[]) => IDBRequest;
+      vi.spyOn(IDBObjectStore.prototype, name).mockImplementation(function (this: IDBObjectStore, ...args: unknown[]) {
+        if (this.name === 'gists') {
+          reads++;
+          if (failing > 0) {
+            failing--;
+            throw new DOMException('Cannot inject key into script value', 'UnknownError');
+          }
+        }
+        return original.apply(this, args) as never;
+      });
+    }
+    await saveConfig(config('gist-1'));
+    reads = 0;
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('is read again, and a save cut short by it is saved whole', async () => {
+    failing = 1;
+    expect(await loadConfig()).toMatchObject({ gistId: 'gist-1' });
+    failing = 1;
+    expect((await listGists()).map((g) => g.gistId)).toEqual(['gist-1']);
+    failing = 1;
+    await saveCalendarFile('FILE');
+    failing = 1;
+    await saveConfig({ ...config('gist-1'), token: 'new' });
+    expect(failing).toBe(0);
+    expect(await loadConfig()).toMatchObject({ token: 'new' });
+    expect(await loadCalendarFile()).toBe('FILE');
+  });
+
+  it('that keeps failing says which read it was, and changes nothing', async () => {
+    failing = Infinity;
+    const e = await saveConfig({ ...config('gist-1'), token: 'new' }).catch((e: unknown) => e);
+    expect(reads).toBe(READ_RETRY_DELAYS_MS.length + 1);
+    expect(e).toBeInstanceOf(SettingsReadError);
+    expect((e as Error).message).toContain('saveConfig');
+    expect((e as Error).message).toContain('Cannot inject key into script value');
+    failing = 0;
+    expect(await loadConfig()).toMatchObject({ token: 'tok' });
+  });
+
+  it('isn’t what any other failure is taken for: those are reported at once', async () => {
+    vi.spyOn(IDBObjectStore.prototype, 'get').mockImplementation(() => {
+      reads++;
+      throw new DOMException('Disk trouble', 'UnknownError');
+    });
+    const e = await loadConfig().catch((e: unknown) => e);
+    expect(e).not.toBeInstanceOf(SettingsReadError);
+    expect(reads).toBe(1);
   });
 });

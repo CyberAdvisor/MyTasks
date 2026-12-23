@@ -46,7 +46,7 @@
 <p class="crumbs"><a href="/guide/">Guide</a> › Troubleshooting</p>
 <h1>Troubleshooting</h1>
 <p class="lede">What each message means, and what to do: sync errors, an expired token, a changed passphrase, a failed check.</p>
-<div class="toc"><strong>On this page</strong><ol><li><a href="#sync">Sync problems</a></li><li><a href="#helper">Mac helper problems</a></li><li><a href="#app">Other messages</a></li><li><a href="#other">Other problems</a></li><li><a href="#storage">My Tasks can't store data in this browser</a></li><li><a href="#fails">When something fails</a></li><li><a href="#help">Still stuck?</a></li></ol></div>
+<div class="toc"><strong>On this page</strong><ol><li><a href="#sync">Sync problems</a></li><li><a href="#helper">Mac helper problems</a></li><li><a href="#app">Other messages</a></li><li><a href="#other">Other problems</a></li><li><a href="#storage">My Tasks can't store data in this browser</a></li><li><a href="#settings-unread">My Tasks can't read its settings on this device</a></li><li><a href="#fails">When something fails</a></li><li><a href="#help">Still stuck?</a></li></ol></div>
 <h2 id="sync">Sync problems</h2>
 <p>Your tasks are kept in your own GitHub account, encrypted with your passphrase; the app and its messages call the stored copy your <em>gist</em>.</p>
 <p>A sync problem shows at the bottom of the sidebar, with <strong>Fix</strong>, which opens <strong>Settings › Sync and gists</strong>, where the full message is.</p>
@@ -142,6 +142,16 @@
   <li><strong>Make room.</strong> If the page says the device is out of space, delete apps, photos or files you don't need.</li>
   <li>Click <strong>Reload</strong>. If it still fails, click <strong>Report it</strong>: the browser's data for My Tasks may be damaged.</li>
 </ol>
+
+<h2 id="settings-unread">My Tasks can't read its settings on this device</h2>
+<p>My Tasks keeps its sync settings on your device. Safari sometimes fails to read them, a known fault in Safari. My Tasks tries again several times, and shows this page if it still can't. Nothing was changed: your tasks are still on this device and in your gist. Then:</p>
+<ol>
+  <li>Click <strong>Reload</strong>.</li>
+  <li>If it still fails, quit the browser (or My Tasks, if it's installed) and open it again.</li>
+  <li>If that doesn't help, restart the device.</li>
+</ol>
+<p>Don't clear the browser's data for mytasks.fyi: changes that haven't synced yet are only on this device. If it keeps happening, click <strong>Report it</strong>.</p>
+<p>If it happens while My Tasks is open, the sync line may say <strong>Sync error — on this device</strong> or <strong>Something went wrong</strong> may show, with details that start <strong>SettingsReadError</strong>. The same steps apply.</p>
 
 <h2 id="fails">When something fails</h2>
 <p>Each time you open My Tasks, come back to it, or pass midnight, it runs a daily check: it sets automatic priorities, makes the next copies of repeating tasks and moves completed items to Completed. If that check fails, or something else goes wrong unexpectedly, a red line appears above the sync line at the bottom of the sidebar, such as <strong>The daily check failed</strong>. Being offline doesn't count; the sync line shows that. Nor does an error in a browser extension, which isn't part of My Tasks. If an older version left a line whose details say only <strong>Script error.</strong>, click <strong>Dismiss</strong>.</p>

@@ -139,6 +139,50 @@ class DeviceDB extends Dexie {
 
 const deviceDb = new DeviceDB();
 
+/**
+ * How long to wait before each new try of a read Safari failed because it
+ * couldn't unlock the stored key (below), in milliseconds.
+ */
+export const READ_RETRY_DELAYS_MS = [100, 300, 900];
+
+/** Every try to read this device's sync settings failed; `reading` is the function that was reading. */
+export class SettingsReadError extends Error {
+  constructor(reading: string, cause: unknown) {
+    super(`Reading this device's sync settings failed (${reading}): ${cause instanceof Error ? cause.message.split('\n')[0] : String(cause)}`, { cause });
+    this.name = 'SettingsReadError';
+  }
+}
+
+/** Safari's error for a record it couldn't rebuild: here, one whose stored key it couldn't unlock. */
+function isUnreadRecord(e: unknown): boolean {
+  return /cannot inject key into script value/i.test((e as { message?: string } | null)?.message ?? '');
+}
+
+/**
+ * Run `action` on the gists' entries, again after a short wait when Safari
+ * fails to read one (1.29.3). An entry holds a CryptoKey, which Safari unlocks
+ * on every read; when it can't, the whole read fails with "Cannot inject key
+ * into script value" (WebKit bug 229178), often only for a moment. A failed
+ * action changed nothing, as its transaction was rolled back, so it can run
+ * again. Any other failure is thrown at once.
+ */
+async function reading<T>(name: string, action: () => PromiseLike<T>): Promise<T> {
+  for (const wait of READ_RETRY_DELAYS_MS) {
+    try {
+      return await action();
+    } catch (e) {
+      if (!isUnreadRecord(e)) throw e;
+      console.warn(`Reading this device's sync settings failed (${name}); trying again`, e);
+    }
+    await new Promise((r) => setTimeout(r, wait));
+  }
+  try {
+    return await action();
+  } catch (e) {
+    throw isUnreadRecord(e) ? new SettingsReadError(name, e) : e;
+  }
+}
+
 /** An entry's sync settings, without the device's own fields. */
 function configOf(entry: GistEntry): DeviceConfig {
   const { db: _, calendar: __, label: ___, ...config } = entry;
@@ -147,20 +191,22 @@ function configOf(entry: GistEntry): DeviceConfig {
 
 /** The active gist's sync settings, or null when it is not connected. */
 export async function loadConfig(): Promise<DeviceConfig | null> {
-  const entry = await deviceDb.gists.get(activeDbName());
+  const entry = await reading('loadConfig', () => deviceDb.gists.get(activeDbName()));
   return entry ? configOf(entry) : null;
 }
 
 /** Save the active gist's sync settings, keeping its calendar file. */
 export async function saveConfig(config: DeviceConfig): Promise<void> {
   const db = activeDbName();
-  await deviceDb.transaction('rw', deviceDb.gists, async () => {
-    const old = await deviceDb.gists.get(db);
-    const entry: GistEntry = { ...config, db };
-    if (old?.calendar !== undefined) entry.calendar = old.calendar;
-    if (old?.label) entry.label = old.label;
-    await deviceDb.gists.put(entry);
-  });
+  await reading('saveConfig', () =>
+    deviceDb.transaction('rw', deviceDb.gists, async () => {
+      const old = await deviceDb.gists.get(db);
+      const entry: GistEntry = { ...config, db };
+      if (old?.calendar !== undefined) entry.calendar = old.calendar;
+      if (old?.label) entry.label = old.label;
+      await deviceDb.gists.put(entry);
+    }),
+  );
 }
 
 /** Remove the active gist's sync settings and calendar file (Disconnect); other gists stay. */
@@ -170,37 +216,41 @@ export async function clearConfig(): Promise<void> {
 
 /** The active gist's saved calendar.json, encrypted, or null when there is none. */
 export async function loadCalendarFile(): Promise<string | null> {
-  return (await deviceDb.gists.get(activeDbName()))?.calendar ?? null;
+  return (await reading('loadCalendarFile', () => deviceDb.gists.get(activeDbName())))?.calendar ?? null;
 }
 
 /** Save the active gist's calendar.json as read from the gist, or remove it (null). Needs the gist connected. */
 export async function saveCalendarFile(file: string | null): Promise<void> {
-  await deviceDb.gists
-    .where('db')
-    .equals(activeDbName())
-    .modify((entry) => {
-      if (file === null) delete entry.calendar;
-      else entry.calendar = file;
-    });
+  await reading('saveCalendarFile', () =>
+    deviceDb.gists
+      .where('db')
+      .equals(activeDbName())
+      .modify((entry) => {
+        if (file === null) delete entry.calendar;
+        else entry.calendar = file;
+      }),
+  );
 }
 
 /** Every gist on this device with its last-seen name and colour, in database-name order. */
 export async function listGists(): Promise<GistSummary[]> {
-  return (await deviceDb.gists.toArray()).map(({ db, gistId, label }) => ({ db, gistId, label: label ?? DEFAULT_SETTINGS.gistLabel }));
+  return (await reading('listGists', () => deviceDb.gists.toArray())).map(({ db, gistId, label }) => ({ db, gistId, label: label ?? DEFAULT_SETTINGS.gistLabel }));
 }
 
 /** Keep the active gist's name and colour with its entry; true when they changed. Needs the gist connected. */
 export async function saveLabel(label: GistLabel): Promise<boolean> {
   const { name, colour } = label;
   let changed = false;
-  await deviceDb.gists
-    .where('db')
-    .equals(activeDbName())
-    .modify((entry) => {
-      if (entry.label?.name === name && entry.label?.colour === colour) return;
-      entry.label = { name, colour };
-      changed = true;
-    });
+  await reading('saveLabel', () =>
+    deviceDb.gists
+      .where('db')
+      .equals(activeDbName())
+      .modify((entry) => {
+        if (entry.label?.name === name && entry.label?.colour === colour) return;
+        entry.label = { name, colour };
+        changed = true;
+      }),
+  );
   return changed;
 }
 
@@ -210,10 +260,12 @@ export async function saveLabel(label: GistLabel): Promise<boolean> {
  */
 export async function addGist(db: string, config: DeviceConfig, label: GistLabel): Promise<void> {
   if (!isTaskDbName(db)) throw new Error(`Not a task database: ${db}`);
-  await deviceDb.transaction('rw', deviceDb.gists, async () => {
-    await refuseIfOnDevice(config.gistId);
-    await deviceDb.gists.add({ ...config, db, label: { name: label.name, colour: label.colour } });
-  });
+  await reading('addGist', () =>
+    deviceDb.transaction('rw', deviceDb.gists, async () => {
+      await refuseIfOnDevice(config.gistId);
+      await deviceDb.gists.add({ ...config, db, label: { name: label.name, colour: label.colour } });
+    }),
+  );
 }
 
 /**
@@ -231,7 +283,7 @@ export async function refuseIfOnDevice(gistId: string): Promise<void> {
  * disconnected, before 1.11.4, kept the old gist's name for the new one.
  */
 export async function freeDbName(gistId: string): Promise<string> {
-  const taken = new Set((await deviceDb.gists.toArray()).map((g) => g.db));
+  const taken = new Set((await reading('freeDbName', () => deviceDb.gists.toArray())).map((g) => g.db));
   const base = dbNameFor(gistId);
   let name = base;
   for (let n = 2; taken.has(name); n++) name = `${base}x${n}`;
@@ -244,7 +296,7 @@ export async function freeDbName(gistId: string): Promise<string> {
  */
 export async function otherGistsWithToken(token: string): Promise<{ db: string; gistId: string }[]> {
   const active = activeDbName();
-  return (await deviceDb.gists.toArray()).filter((g) => g.db !== active && g.token === token).map(({ db, gistId }) => ({ db, gistId }));
+  return (await reading('otherGistsWithToken', () => deviceDb.gists.toArray())).filter((g) => g.db !== active && g.token === token).map(({ db, gistId }) => ({ db, gistId }));
 }
 
 /**
@@ -252,12 +304,14 @@ export async function otherGistsWithToken(token: string): Promise<{ db: string; 
  * Its next sync is a full one, as after Change Token on the open gist.
  */
 export async function replaceToken(db: string, oldToken: string, token: string): Promise<void> {
-  await deviceDb.gists
-    .where('db')
-    .equals(db)
-    .modify((entry) => {
-      if (entry.token !== oldToken) return;
-      entry.token = token;
-      delete entry.lastSync;
-    });
+  await reading('replaceToken', () =>
+    deviceDb.gists
+      .where('db')
+      .equals(db)
+      .modify((entry) => {
+        if (entry.token !== oldToken) return;
+        entry.token = token;
+        delete entry.lastSync;
+      }),
+  );
 }

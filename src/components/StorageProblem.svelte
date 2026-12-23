@@ -23,7 +23,7 @@
   </ol>
   <p class="actions">
     <button type="button" class="btn-primary" onclick={() => location.reload()}>Reload</button>
-    <SiteLink page="guideTroubleshooting" hash="storage" class="btn-plain">Open the Guide</SiteLink>
+    <SiteLink page="guideTroubleshooting" hash={text.hash} class="btn-plain">Open the Guide</SiteLink>
     <a class="btn-plain" href={reportUrl(problem, navigator.userAgent)} target="_blank" rel="noopener noreferrer">Report it</a>
   </p>
   <p class="error">The browser’s error: <code>{problem.message}</code></p>
