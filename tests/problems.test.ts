@@ -68,12 +68,17 @@ describe('the problem log', () => {
     expect(describeError(new Error('x'.repeat(2000))).message.length).toBeLessThanOrEqual(500);
   });
 
-  it("doesn't count being offline or the browser's layout notice as a problem", () => {
+  it("doesn't count being offline, the browser's layout notice or another script's error as a problem", () => {
     expect(isNetworkError(new TypeError('Failed to fetch'))).toBe(true);
     expect(isNetworkError(new TypeError('Load failed'))).toBe(true);
     expect(isNetworkError(new TypeError('x is undefined'))).toBe(false);
     expect(isHarmless('ResizeObserver loop completed with undelivered notifications.')).toBe(true);
     expect(isHarmless('TypeError: x')).toBe(false);
+    // A script that isn't the app's (a browser extension's): the browser gives this message and no error.
+    expect(isHarmless('Script error.', null)).toBe(true);
+    // The app's own errors always come with the error itself.
+    expect(isHarmless('Script error.', new Error('Script error.'))).toBe(false);
+    expect(isHarmless('Error: Script error. in a longer message', null)).toBe(false);
   });
 
   it('prefills a GitHub issue with the details and the browser only', () => {

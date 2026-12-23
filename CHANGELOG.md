@@ -4,6 +4,16 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.29.2"></a>
+
+## 1.29.2 — 2026-12-23
+
+Only the app changes.
+
+### Fixed
+
+- An error in a script that isn't part of My Tasks, such as a browser extension's, no longer shows **Something went wrong** in the sidebar. The browser gives only "Script error." for these, so there was nothing to act on or report. My Tasks' own errors still show. The Guide's [When something fails](https://mytasks.fyi/guide/troubleshooting/#fails) says so.
+
 <a id="v1.29.1"></a>
 
 ## 1.29.1 — 2026-12-16

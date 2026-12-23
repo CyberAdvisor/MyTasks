@@ -58,7 +58,7 @@ if (isFramed()) {
 
   // An error thrown and not caught anywhere (FR-25.2).
   window.addEventListener('error', (e) => {
-    if (isHarmless(e.message ?? '') || isNetworkError(e.error)) return;
+    if (isHarmless(e.message ?? '', e.error) || isNetworkError(e.error)) return;
     problems.record('error', e.error ?? e.message);
   });
 

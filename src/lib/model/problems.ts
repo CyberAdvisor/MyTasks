@@ -94,9 +94,16 @@ export function isNetworkError(e: unknown): boolean {
   return /failed to fetch|load failed|networkerror|network connection was lost/i.test(e.message);
 }
 
-/** Errors the browser raises that mean nothing went wrong (a layout loop Chrome reports, harmless). */
-export function isHarmless(message: string): boolean {
-  return /^ResizeObserver loop/i.test(message);
+/**
+ * Errors that mean nothing went wrong in the app: a layout loop Chrome
+ * reports, and an error in a script that isn't the app's, such as a browser
+ * extension's. For that one the browser hides everything but "Script error."
+ * and gives no error; the app's own scripts are all from its own site, so
+ * their errors always come with the error itself.
+ */
+export function isHarmless(message: string, error?: unknown): boolean {
+  if (/^ResizeObserver loop/i.test(message)) return true;
+  return !error && /^Script error\.?$/i.test(message);
 }
 
 /**
