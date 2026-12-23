@@ -1,5 +1,5 @@
 <!--
-  The build's version and commit, linking to the website's Roadmap page
+  The build's version and commit, linking to the website's Changelog page
   (src/lib/website.ts) in a new tab. Shown beside the sync status at the
   bottom of the sidebar and on the Setup screen, so a tester always knows
   which build is running.
@@ -12,7 +12,7 @@
   import SiteLink from './SiteLink.svelte';
 </script>
 
-<SiteLink page="roadmap" class="version" title="Roadmap">{versionLabel()}</SiteLink>
+<SiteLink page="changelog" class="version" title="Changelog">{versionLabel()}</SiteLink>
 
 <style>
   /* SiteLink renders the <a>, so its class is styled from here with :global. */

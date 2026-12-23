@@ -1,8 +1,18 @@
 # Changelog
 
-What changed in each version of My Tasks. The app shows its version at the bottom of the sidebar and on the Setup screen; clicking it opens the [Roadmap](https://mytasks.fyi/roadmap/), which shows what's planned.
+What changed in each version of My Tasks. The app shows its version at the bottom of the sidebar and on the Setup screen; clicking it opens this list on the website, at [mytasks.fyi/changelog](https://mytasks.fyi/changelog/). What's planned is on the [Roadmap](https://mytasks.fyi/roadmap/).
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
+
+<a id="v1.29.5"></a>
+
+## 1.29.5 — 2026-12-23
+
+The app and the website change.
+
+### Changed
+
+- The version number, at the bottom of the sidebar, on the Setup screen and at the bottom of every website page, now opens the [Changelog](https://mytasks.fyi/changelog/), so you can see what changed in it. It opened the [Roadmap](https://mytasks.fyi/roadmap/), which shows what's planned. The website's footer links to both.
 
 <a id="v1.29.4"></a>
 

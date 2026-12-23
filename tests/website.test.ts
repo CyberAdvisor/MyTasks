@@ -218,9 +218,11 @@ describe('website pages', () => {
     expect(robots).toContain('Sitemap: https://mytasks.fyi/sitemap.xml');
   });
 
-  it('leaves the footer\'s version to the build: one placeholder, linking to the Roadmap', () => {
+  it('leaves the footer\'s version to the build: one placeholder, linking to the Changelog, which the footer also names beside the Roadmap', () => {
     for (const { name, html } of pages) {
-      expect(block(html, '<footer class="site">', '</footer>'), name).toContain(`<a class="version" href="/roadmap/" title="Roadmap">${VERSION_MARK}</a>`);
+      const footer = block(html, '<footer class="site">', '</footer>');
+      expect(footer, name).toContain(`<a class="version" href="/changelog/" title="Changelog">${VERSION_MARK}</a>`);
+      expect(footer, name).toContain('<a href="/roadmap/">Roadmap</a><a href="/changelog/">Changelog</a>');
       expect(html.split(VERSION_MARK), name).toHaveLength(2);
     }
   });

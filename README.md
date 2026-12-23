@@ -77,7 +77,7 @@ Every device keeps its own working copy, so the app is fast and works without a 
 
 My Tasks is being built in milestones, one pull request at a time. The core of the app is done: lists, projects, tags, priorities, contexts, search, drag and drop, keyboard shortcuts, themes, encrypted sync, installing as an app that works fully offline, and hosting at [mytasks.fyi](https://mytasks.fyi), with its website. See the [Roadmap](https://mytasks.fyi/roadmap/) for what's planned, and [CHANGELOG.md](CHANGELOG.md) for what has changed so far.
 
-The version you're using is shown at the bottom of the sidebar. Click it to open the Roadmap.
+The version you're using is shown at the bottom of the sidebar. Click it to open the [Changelog](https://mytasks.fyi/changelog/), which lists what changed in each version. What's planned is on the [Roadmap](https://mytasks.fyi/roadmap/).
 
 ## Contributing
 

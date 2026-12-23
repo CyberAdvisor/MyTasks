@@ -15,18 +15,18 @@ describe('version stamp', () => {
   });
 
   it('puts the same label in a website page\'s footer, and refuses a page without exactly one place for it', () => {
-    const page = `<footer><a class="version" href="/roadmap/">${VERSION_MARK}</a></footer>`;
-    expect(stampVersion(page, versionLabel(), 'p.html')).toBe(`<footer><a class="version" href="/roadmap/">${versionLabel()}</a></footer>`);
+    const page = `<footer><a class="version" href="/changelog/">${VERSION_MARK}</a></footer>`;
+    expect(stampVersion(page, versionLabel(), 'p.html')).toBe(`<footer><a class="version" href="/changelog/">${versionLabel()}</a></footer>`);
     expect(() => stampVersion('<footer></footer>', 'v1', 'p.html')).toThrow('p.html: needs one');
     expect(() => stampVersion(page + page, 'v1', 'p.html')).toThrow('p.html: needs one');
   });
 
-  it("links to the website's Roadmap page, in a new tab", () => {
+  it("links to the website's Changelog page, in a new tab", () => {
     const target = document.createElement('div');
     const link = mount(VersionLink, { target });
     flushSync();
     const a = target.querySelector('a')!;
-    expect(a.getAttribute('href')).toBe('https://mytasks.fyi/roadmap/');
+    expect(a.getAttribute('href')).toBe('https://mytasks.fyi/changelog/');
     expect(a.target).toBe('_blank');
     expect(a.rel).toBe('noopener noreferrer');
     expect(a.textContent?.trim()).toBe(versionLabel());
