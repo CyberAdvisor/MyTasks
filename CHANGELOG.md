@@ -4,6 +4,16 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.29.6"></a>
+
+## 1.29.6 — 2026-12-23
+
+Only the app changes.
+
+### Added
+
+- **The screen stays on while a task is open**, so it doesn't dim or lock while you work through a checklist. It dims as usual once you close the task or switch to another app, and after 15 minutes without a touch, click or key press, to save the battery. The installed app on iPhone and iPad needs iOS or iPadOS 18.4 or later. The Guide's [Troubleshooting](https://mytasks.fyi/guide/troubleshooting/#other) says what to do if the screen still dims.
+
 <a id="v1.29.5"></a>
 
 ## 1.29.5 — 2026-12-23

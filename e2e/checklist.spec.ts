@@ -27,6 +27,27 @@ async function dragAbove(page: Page, from: Locator, to: Locator): Promise<void> 
   await page.mouse.up();
 }
 
+/** Counts the screen locks the app holds, in place of the browser's own. */
+async function countScreenLocks(page: Page): Promise<() => Promise<number>> {
+  await page.evaluate(() => {
+    const w = window as unknown as { screenLocks: number };
+    w.screenLocks = 0;
+    const request = async () => {
+      w.screenLocks++;
+      const lock = {
+        released: false,
+        release: async () => {
+          if (!lock.released) w.screenLocks--;
+          lock.released = true;
+        },
+      };
+      return lock;
+    };
+    Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true });
+  });
+  return () => page.evaluate(() => (window as unknown as { screenLocks: number }).screenLocks);
+}
+
 /** The sample task "Review homepage copy", open: Headline ✓, Pricing section ✓, Footer links. */
 async function openReview(page: Page): Promise<void> {
   await openList(page, 'Today');
@@ -42,7 +63,10 @@ test.beforeEach(async ({ page, context }) => {
 
 test('the handle drags an item; its text does not; there is no delete button', async ({ page }) => {
   const errors = watchErrors(page);
+  const screenLocks = await countScreenLocks(page);
   await openReview(page);
+  // The screen stays on while the task is open, and only then (src/lib/pwa/screenOn.ts).
+  await expect.poll(screenLocks).toBe(1);
   expect(await titles(page)).toEqual(['Headline', 'Pricing section', 'Footer links']);
   await expect(items(page).getByRole('button', { name: 'Delete item' })).toHaveCount(0);
 
@@ -57,6 +81,7 @@ test('the handle drags an item; its text does not; there is no delete button', a
 
   // It stays after the card closes and opens again.
   await page.keyboard.press('Escape');
+  await expect.poll(screenLocks).toBe(0);
   await page.getByText('Review homepage copy', { exact: true }).dblclick();
   await expect.poll(() => titles(page)).toEqual(['Footer links', 'Headline', 'Pricing section']);
 

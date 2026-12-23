@@ -58,6 +58,7 @@
   import { KeyResolver, focusKind, isMac, tagShortcut, typeAheadKey } from './lib/shortcuts';
   import { install } from './lib/pwa/install.svelte';
   import { update } from './lib/pwa/update.svelte';
+  import { keepScreenOn } from './lib/pwa/screenOn';
   import { readSidebarWidth } from './lib/sidebarWidth';
   import { limitRefusal } from './lib/model/limits';
 
@@ -113,6 +114,13 @@
   $effect(() => {
     void $route;
     ui.enterView();
+  });
+
+  // The screen doesn't dim while a task is open. A derived value, so
+  // going straight from one card to another doesn't let go in between.
+  const taskOpen = $derived(ui.expandedId !== null);
+  $effect(() => {
+    if (taskOpen) return keepScreenOn();
   });
 
   // Selected rows that leave the list (moved, deleted) leave a selection of several (FR-10.1), or Select mode's (FR-10.2).
