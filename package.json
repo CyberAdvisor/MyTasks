@@ -1,6 +1,6 @@
 {
   "name": "mytasks",
-  "version": "1.29.3",
+  "version": "1.29.4",
   "private": true,
   "description": "My Tasks - A free and open source task manager",
   "type": "module",
@@ -25,6 +25,7 @@
     "screenshots:guide": "playwright test -c playwright.screenshots.config.ts e2e/guide.shoot.ts",
     "book:pdf": "node scripts/book-pdf.mjs",
     "guide": "node scripts/guide.mjs",
+    "changelog": "node scripts/changelog.mjs",
     "deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {

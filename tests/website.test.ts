@@ -44,7 +44,7 @@ function served(path: string): boolean {
 }
 
 describe('website pages', () => {
-  it('has the twelve pages, plus the Guide\'s hub, one page per article, and where the full Guide was', () => {
+  it('has the thirteen pages, plus the Guide\'s hub, one page per article, and where the full Guide was', () => {
     const guidePages = [
       'guide/all/index.html',
       ...guide.sections.flatMap((s) => s.articles.map((a) => `guide/${a.slug}/index.html`)),
@@ -53,6 +53,7 @@ describe('website pages', () => {
       [
         'about/index.html',
         'book/index.html',
+        'changelog/index.html',
         'compare/index.html',
         'guide/index.html',
         'import/index.html',
@@ -224,9 +225,9 @@ describe('website pages', () => {
     }
   });
 
-  it('never names a version, except on the Roadmap page and the Book page (the version the book reflects)', () => {
+  it('never names a version, except on the Roadmap and Changelog pages and the Book page (the version the book reflects)', () => {
     for (const { name, html } of pages) {
-      if (name === 'roadmap/index.html' || name === 'book/index.html') continue;
+      if (name === 'roadmap/index.html' || name === 'changelog/index.html' || name === 'book/index.html') continue;
       expect(html, name).not.toMatch(/\bv?\d+\.\d+\.\d+\b|version \d/i);
     }
   });

@@ -23,10 +23,10 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Escapes text for HTML, attributes included. */
-function esc(text) {
+export function esc(text) {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
@@ -56,7 +56,7 @@ function headings(body) {
 }
 
 /** Reads the sources and the shared parts of the site. */
-function load(root) {
+export function load(root) {
   const read = (path) => readFileSync(join(root, path), 'utf8');
   const guide = JSON.parse(read('guide/guide.json'));
   const home = read('site/index.html');
@@ -78,7 +78,7 @@ function load(root) {
 }
 
 /** The page's head, with its canonical address and share tags. */
-function head(site, { title, description, path }) {
+export function head(site, { title, description, path }) {
   const url = `https://mytasks.fyi${path}`;
   return `<!doctype html>
 <html lang="en">
@@ -106,7 +106,7 @@ ${site.header}
 }
 
 /** The end of every Guide page: the page-view counter, the shared footer, then its scripts. */
-function foot(site, scripts) {
+export function foot(site, scripts) {
   return `
 ${site.counter}
 ${site.footer}

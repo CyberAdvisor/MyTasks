@@ -1,8 +1,8 @@
 /**
  * The website around the app (site/, design doc NFR-13). The app links to it
  * from Setup, the sidebar's ? button, Settings › About My Tasks (which also
- * links the Book page) and the version stamp (the Roadmap page). Links
- * always open in a new tab (or the browser, from the installed app): the
+ * links the Book page) and the version stamp (the Roadmap page), and from
+ * the new-version alert (the Changelog page). Links always open in a new tab (or the browser, from the installed app): the
  * website's home page sends an installed app straight back to /app/.
  */
 
@@ -26,6 +26,8 @@ export const SITE_PAGES = {
   privacy: '/privacy/',
   security: '/security/',
   roadmap: '/roadmap/',
+  /** What changed in each version, made from CHANGELOG.md; the new-version alert links to it. */
+  changelog: '/changelog/',
   import: '/import/',
   book: '/book/',
 } as const;

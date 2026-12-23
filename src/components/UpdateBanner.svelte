@@ -1,5 +1,6 @@
 <!--
-  "Update available | Restart | ×" (NFR-8). Looks like the Undo toast.
+  "Update available | Restart | ×" (NFR-8), with a link under it to the
+  website's Changelog page. Looks like the Undo toast.
   Restart saves any edit in progress, then loads the new version; × hides
   the banner until the next start, when the update applies by itself.
 -->
@@ -7,11 +8,15 @@
 
 <script lang="ts">
   import Icon from './Icon.svelte';
+  import SiteLink from './SiteLink.svelte';
   import { update } from '../lib/pwa/update.svelte';
 </script>
 
 <div class="toast" role="status">
-  <span>Update available</span>
+  <div class="text">
+    <span>Update available</span>
+    <SiteLink page="changelog" class="changes">Click here to see what has changed</SiteLink>
+  </div>
   <button type="button" class="restart" onclick={() => void update.restart()}>Restart</button>
   <button type="button" class="dismiss" aria-label="Dismiss" onclick={() => (update.dismissed = true)}>
     <Icon name="x" size={14} />
@@ -35,7 +40,19 @@
     font-size: 14px;
     box-shadow: var(--shadow-toast);
     z-index: var(--z-toast);
-    white-space: nowrap;
+    width: max-content;
+    max-width: calc(100vw - 24px);
+  }
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  /* SiteLink renders the <a>, so its class is styled from here with :global. */
+  .text :global(a.changes) {
+    color: var(--toast-link);
+    font-size: 13px;
+    text-decoration: underline;
   }
   button {
     border: 0;

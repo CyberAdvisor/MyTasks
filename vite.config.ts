@@ -4,6 +4,7 @@ import { defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { VitePWA } from 'vite-plugin-pwa';
 import type { Plugin } from 'vite';
+import { changelogPage } from './scripts/changelog.mjs';
 import { CSP } from './src/lib/csp';
 import { formatVersion, stampVersion } from './src/lib/versionLabel';
 
@@ -48,6 +49,10 @@ function website(): Plugin {
     name: 'mytasks-website',
     apply: 'build',
     buildStart() {
+      // The new-version alert links to the Changelog page, so it must have this version.
+      if (readFileSync('site/changelog/index.html', 'utf8') !== changelogPage()) {
+        throw new Error('site/changelog/index.html is out of date with CHANGELOG.md: run npm run changelog');
+      }
       rmSync('dist', { recursive: true, force: true });
     },
     closeBundle() {

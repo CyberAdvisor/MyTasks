@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' https://mytasksfyi.goatcounter.com; connect-src https://mytasksfyi.goatcounter.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog — My Tasks</title>
+<meta name="description" content="What changed in each version of My Tasks, newest first.">
+<link rel="canonical" href="https://mytasks.fyi/changelog/">
+<meta property="og:site_name" content="My Tasks">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Changelog — My Tasks">
+<meta property="og:description" content="What changed in each version of My Tasks, newest first.">
+<meta property="og:url" content="https://mytasks.fyi/changelog/">
+<meta property="og:image" content="https://mytasks.fyi/assets/shots/desktop-light.png">
+<meta property="og:image:alt" content="My Tasks showing Today on a Mac">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/app/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<!-- Shared header: keep the same on every page (tests/website.test.ts). -->
+<header class="site"><div class="wrap">
+  <a class="brand" href="/"><img src="/app/favicon.svg" width="30" height="30" alt="">My Tasks</a>
+  <nav class="main">
+    <a href="/#features">Features</a><a href="/guide/">Guide</a><a href="/compare/">Compare</a><a href="/limitations/">Limitations</a>
+    <a class="btn" href="/app/">Open the app</a>
+  </nav>
+</div></header>
+
+<!-- Made from CHANGELOG.md by scripts/changelog.mjs: change that file, then run npm run changelog. -->
+<main class="page">
+<h1>Changelog</h1>
+<p>What changed in each version of My Tasks, newest first. Your tasks are kept in your own GitHub account, in a storage area GitHub calls a gist, encrypted with your passphrase. What’s planned is on the <a href="/roadmap/">Roadmap</a>.</p>
+<h2 id="v1.29.4">1.29.4</h2>
+<p class="updated">December 23, 2026</p>
+<p>The app and the website change.</p>
+<h3>Added</h3>
+<ul>
+<li>The <strong>Update available</strong> alert has a link, <strong>Click here to see what has changed</strong>. It opens the new <a href="https://mytasks.fyi/changelog/">Changelog</a> page, which lists what changed in each version. The alert comes from the version you already have, so the link first shows when the version after this one is ready.</li>
+</ul>
+<h2 id="v1.29.3">1.29.3</h2>
+<p class="updated">December 23, 2026</p>
+<p>Only the app changes.</p>
+<h3>Fixed</h3>
+<ul>
+<li>Safari sometimes fails to read the sync settings My Tasks keeps on a device, with the error &quot;Cannot inject key into script value&quot; (a known fault in Safari). My Tasks gave up at once: a sync failed, or the app didn't open and wrongly said the browser refused to store data. It now tries again several times. If Safari still can't read them, it says so, with what to do, and the details name which read failed. No tasks are changed by a failed read. The Guide's <a href="https://mytasks.fyi/guide/troubleshooting/#settings-unread">Troubleshooting</a> covers it.</li>
+</ul>
+<h2 id="v1.29.2">1.29.2</h2>
+<p class="updated">December 23, 2026</p>
+<p>Only the app changes.</p>
+<h3>Fixed</h3>
+<ul>
+<li>An error in a script that isn't part of My Tasks, such as a browser extension's, no longer shows <strong>Something went wrong</strong> in the sidebar. The browser gives only &quot;Script error.&quot; for these, so there was nothing to act on or report. My Tasks' own errors still show. The Guide's <a href="https://mytasks.fyi/guide/troubleshooting/#fails">When something fails</a> says so.</li>
+</ul>
+<h2 id="v1.29.1">1.29.1</h2>
+<p class="updated">December 16, 2026</p>
+<p>Only the app changes.</p>
+<h3>Fixed</h3>
+<ul>
+<li>Task titles now read &quot;may 4&quot;, &quot;4th may&quot; and &quot;march 3&quot; as dates, as the Guide says. Before, no date in May, or in March written in full, was read. &quot;May&quot; and &quot;March&quot; without a day still stay as text. The Guide's <a href="https://mytasks.fyi/guide/title-words/">Typing details in a title</a> says so.</li>
+</ul>
+<h2 id="v1.29.0">1.29.0 · Short days in titles</h2>
+<p class="updated">December 16, 2026</p>
+<p>Only the app changes. Titles are read only with <strong>Settings › Task Titles</strong> on.</p>
+<h3>Added</h3>
+<ul>
+<li>Task titles read more short forms: &quot;tod&quot;, &quot;tom&quot;, &quot;wed&quot;, &quot;sat&quot; and &quot;sun&quot; in lower case, and &quot;weekend&quot;, &quot;this weekend&quot;, &quot;next wk&quot;, &quot;in 3d&quot; and &quot;in 2w&quot;. The short days and &quot;weekend&quot; are read only where a date would go: at the end of the title, before a time or another detail, or after &quot;by&quot;, &quot;on&quot;, &quot;this&quot; or &quot;next&quot;. &quot;Buy sun cream&quot; and &quot;Call Tom&quot; stay as they are.</li>
+<li>The Start Date and Deadline pickers read &quot;next wk&quot;, &quot;in 3d&quot; and &quot;in 2w&quot; too.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>In a title, a day has one short form. &quot;tmr&quot;, &quot;tmrw&quot;, &quot;tues&quot;, &quot;thur&quot; and &quot;thurs&quot; now stay as text, except in a repeat (&quot;every thurs&quot;): use &quot;tom&quot;, &quot;tue&quot; and &quot;thu&quot;. The pickers still read them.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>&quot;Dentist Sat 9am&quot; set a reminder for 9:00 AM today and left &quot;Sat&quot; in the title. The time now stays as text too, and the line under the title says what to type to set the day.</li>
+</ul>
+<p>The Guide's <a href="https://mytasks.fyi/guide/title-words/">Typing details in a title</a> says so.</p>
+<h2 id="v1.28.4">1.28.4</h2>
+<p class="updated">December 13, 2026</p>
+<p>Only the app changes.</p>
+<h3>Changed</h3>
+<ul>
+<li><strong>Unscheduled</strong> no longer lists a task that repeats after completion while it waits for its copy to be done; the copy is listed instead, and links to it. A paused repeating task is still listed there. The Guide's <a href="https://mytasks.fyi/guide/lists/#unscheduled">See more in Unscheduled</a> says so.</li>
+</ul>
+<h2 id="v1.28.3">1.28.3</h2>
+<p class="updated">December 13, 2026</p>
+<p>Only the app changes.</p>
+<h3>Changed</h3>
+<ul>
+<li><strong>Unscheduled</strong> lists open tasks only, each project's in the order its page lists them: tasks with no heading first, then each heading's, by date where the project or heading sorts by date. Completed tasks waiting to move to Completed aren't shown, and neither is a project with no open tasks there. Tasks are no longer reordered by dragging in Unscheduled; drag them on the project's page. The Guide's <a href="https://mytasks.fyi/guide/lists/#unscheduled">See more in Unscheduled</a> says so.</li>
+</ul>
+<h2 id="v1.28.2">1.28.2</h2>
+<p class="updated">December 11, 2026</p>
+<p>Only the app changes.</p>
+<h3>Changed</h3>
+<ul>
+<li><strong>Mac helper needs updating</strong> now also says that running the helper's setup again doesn't update it: setup uses the files already on the Mac, and only copying the two files again brings the new ones. The Guide's <a href="https://mytasks.fyi/guide/calendar-events/#update">Update the helper</a> and Troubleshooting say the same.</li>
+</ul>
+<h2 id="v1.28.1">1.28.1</h2>
+<p class="updated">December 11, 2026</p>
+<p>Only the app changes. If you use the calendar helper and haven't updated it for 1.28.0, see <a href="https://mytasks.fyi/guide/calendar-events/#update">Update the helper</a>.</p>
+<h3>Added</h3>
+<ul>
+<li>A <strong>Mac helper needs updating</strong> line at the bottom of the sidebar, with Fix, when the calendar helper on your Mac is older than 1.28.0: your gist has calendar events from the last 30 days but no word from the helper on how it's doing. Settings › Calendar and reminders says what to do, and the Guide has a new section, <a href="https://mytasks.fyi/guide/calendar-events/#update">Update the helper</a>, with the steps in order. Before, an older helper was mentioned only in Settings, and only with reminders on.</li>
+</ul>
+<h2 id="v1.28.0">1.28.0 · Reliability and usability</h2>
+<p class="updated">December 11, 2026</p>
+<p>Fixes and enhancements to improve reliability and usability. After the problems with adding tasks with Siri, which had to be removed again in 1.27.0, I reviewed the whole app: it now checks for many more of the ways things can fail, and when one does, it tells you clearly what's wrong and what to do about it. The app and the calendar helper change: copy the helper's two files again (as in the Guide's setup steps) and restart it with the shortcut.</p>
+<h3>Added</h3>
+<ul>
+<li>The calendar helper tells My Tasks how it's doing. Each reading, it writes a small file, helper.json, to each of your gists: when it last checked in, and a code for anything wrong (no calendar or Reminders access, the Reminders list missing, a changed passphrase, an unexpected error). It's rewritten when something changes, or every six hours, and isn't encrypted, so My Tasks can read it after a passphrase change; it holds no events, tasks or names (see the Privacy page). Before, a helper that failed or stopped left only a log on the Mac, and My Tasks showed old events and silent reminders with no sign of why.</li>
+<li>A <strong>Mac helper</strong> line at the bottom of the sidebar, under the sync line, when the helper reports a problem or hasn't checked in for two days, with Fix opening Settings › Calendar and reminders. There, each problem is explained with what to do, and <strong>Your Mac last checked in</strong> shows the time. The Guide's Troubleshooting has a new section, <a href="https://mytasks.fyi/guide/troubleshooting/#helper">Mac helper problems</a>.</li>
+<li>When the passphrase was changed on another device, the message now says when and on what kind of device (a Mac, an iPhone…), for example &quot;The passphrase was changed on an iPhone, today at 3:42 PM.&quot; This comes from a short note, passphrase.json, that Change Passphrase leaves in the gist, encrypted with the old passphrase so only your devices that haven't had the new one can read it (see the Privacy page). A device that changed it on an older version gives no note, and the message reads as before.</li>
+<li><strong>Resync Reminders</strong>, in Settings › Calendar and reminders, puts Apple Reminders back in step with My Tasks: the calendar helper makes again the reminders deleted or ticked in Reminders while their tasks are still open, and sets every reminder's title, date, time and repeat to what My Tasks says. Urgent and anything else My Tasks doesn't set stays. It works from any device: the request goes to your gist as resync.json, encrypted like your tasks (see the Privacy page), the helper does it at its next reading, and Settings says when. Before, nothing put them back short of running the helper's setup again with another list. See <a href="https://mytasks.fyi/guide/reminders/#resync">Resync Reminders</a>.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li><strong>Change Passphrase</strong> no longer asks for the current passphrase: a connected device already holds its key. So a forgotten passphrase can be replaced from any device still connected, as the Guide said; before, it answered &quot;Wrong passphrase.&quot; The Security page says what this means for an unlocked device.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>A task that repeats after completion only got its next reminder in Apple Reminders once My Tasks was opened on the next copy's day: opened late, the reminder was made overdue and didn't ring; not opened, there was none. The calendar helper now makes the next copy's reminder as soon as a copy is completed, for the day and time it's due, and it becomes that copy's reminder once My Tasks makes the copy. Ticking it in Reminders completes that copy, made first if needed.</li>
+<li>Import blamed the file for any failure (&quot;This file couldn't be read&quot;), even when this device was out of space or its database failed; those now say so, with what to do. And a file from another app, or an export whose layout changed, read like a typo (&quot;isn't a column My Tasks knows. Check its spelling&quot;); now it says the file isn't in a format My Tasks can import, which formats it reads, and where to see how to make them.</li>
+<li>&quot;Reload the app to update it&quot; (tasks or a backup from a newer version) didn't work: a reload doesn't switch to a new version, the installed iPhone and iPad app has no reload, and the Setup screen didn't show the Update available banner. The messages now say to click Restart on the banner or close My Tasks completely, and Setup shows the banner too.</li>
+<li><strong>Change Token</strong> gave the new token to the device's other gists only when it could check them; one it couldn't reach just then (offline, or GitHub busy) quietly kept the old, often revoked, token, though the Guide said every gist gets the new one. Settings › Sync and gists now names those gists and says to use Change Token on each.</li>
+<li>Three sync problems showed a bare <strong>Sync error</strong> with no step, and two of them stopped syncing with no way out in the app. Each now has its own line and says what to do: <strong>GitHub error — will retry</strong> tries again in a minute by itself; <strong>Sync error — gist file unreadable</strong> offers Save Backup and the new <strong>Replace Gist With This Device</strong>; <strong>Sync error — check failed</strong> offers Save Backup and Replace With Gist, and is logged for Report it.</li>
+<li>When the daily notes stopped syncing (the gist's notes unreadable here, or over the size limit), the sidebar still said &quot;Synced&quot; and the only sign was a line in Settings › Your data with no step. The sidebar now shows <strong>Daily notes not syncing</strong> or <strong>Daily notes too large to sync</strong>, with Fix, and Settings says what to do.</li>
+<li>After a passphrase change, nothing said that reminders already in Apple Reminders stay as they were until the helper's setup is run again, so some ring for tasks already completed, or why the Reminder field had gone. The &quot;Mac helper needs the new passphrase&quot; message and Settings › Calendar and reminders now say so.</li>
+<li>A tick from Apple Reminders that My Tasks couldn't read (after a passphrase change, from a helper of another version, or a failure on this device) was dropped without a word, and its task never completed. Settings › Calendar and reminders now says why and what to do, and a failure is also logged in Something went wrong.</li>
+<li>When the calendar helper couldn't read Calendar (its access turned off, say), it skipped the reminders too, so new reminders didn't reach Apple Reminders and ticks didn't reach My Tasks, and its log named only Calendar. Now the reminders are brought up to date all the same, and each part reports its own problem.</li>
+<li><strong>Recreate Gist</strong> on a second device made a second gist, so the devices quietly stopped syncing with each other. Now it first looks for the gist another device already made again, and joins it, merging this device's tasks.</li>
+<li>A failed <strong>Restore from Backup</strong> always said it &quot;needs a working sync connection&quot;, whatever the cause: a backup too large for your gist got that message plus &quot;your changes are still on this device&quot;, and the Guide sent you to Settings › Sync and gists, which showed nothing. Each cause now has its own message saying what to do. And if this device can't save the backup's daily notes (when storage is full, say), My Tasks now says the tasks were restored, instead of &quot;nothing was changed&quot;, and sends them to your gist at the next sync.</li>
+<li>A short limit GitHub sets after many requests in a short time could show as <strong>Sync error — token rejected</strong>, stopping sync and sending you to make a new token for one that worked. GitHub sends this limit with the same code as a bad token; My Tasks now reads GitHub's reason too, shows <strong>GitHub busy — will retry</strong>, and syncs again by itself once the limit lifts.</li>
+<li>Archive… and Archive Notes… removed the items for good even when their file never arrived: a download can't tell My Tasks whether it was kept, so a blocked download, or &quot;Allow downloads?&quot; declined, looked the same as a saved file. After a download, My Tasks now asks <strong>Did the file save?</strong> and removes nothing until you click Remove Them; Keep Them leaves everything as it was and says what to do. The share sheet in the installed iPhone and iPad app works as before.</li>
+<li>A Change Passphrase cut short after the tasks were written (offline, or a GitHub error) left the daily notes under the old passphrase, unreadable on every device for good, and the device that made the change then said the passphrase &quot;was changed on another device&quot;. Now the change stands on that device, and the next sync, there or on a device that enters the new passphrase, rewrites the notes with it.</li>
+<li>A sync that failed on this device (storage full, a database error, a bug) was reported as &quot;GitHub returned an error. Try again.&quot;, which never helped. Storage full now says so, with what to do; anything else says the sync failed on this device, and goes in the problems log at the bottom of the sidebar, where Copy details and Report it show what happened. The Guide's <a href="https://mytasks.fyi/guide/troubleshooting/#sync">Troubleshooting</a> has both messages. The log also no longer lists the same problem twice within a minute when another comes between them.</li>
+<li>If the browser wouldn't let My Tasks store data (website data blocked, some private windows, a full device), My Tasks stayed on a blank page. It now shows a page saying so, with what to do, Reload, a link to the Guide and Report it. The Guide's Troubleshooting has a new section, <a href="https://mytasks.fyi/guide/troubleshooting/#storage">My Tasks can't store data in this browser</a>, with where to allow website data in each browser.</li>
+<li>An unexpected error in the helper (such as an answer from Calendar, Reminders or GitHub it couldn't read) stopped it until the shortcut next ran. It's now logged, reported to the app, and the next reading tries again.</li>
+</ul>
+<h2 id="v1.27.0">1.27.0</h2>
+<p class="updated">December 11, 2026</p>
+<p>The app and the calendar helper change: copy the helper's two files again (as in the Guide's setup steps) and restart it with the shortcut.</p>
+<h3>Removed</h3>
+<ul>
+<li>Adding tasks with Siri. It depended on the helper running on a Mac, and when it stopped working it couldn't say why or what to do: the red line blamed a stopped helper even when the helper was running with Siri switched off. Tasks it already added stay. The app no longer reads the file the helper kept for it, setup no longer asks about it, and the updated helper removes that file from your gists at its next reading. The Guide's <a href="https://mytasks.fyi/guide/siri/">Adding tasks with Siri</a> now says how to tidy up, including deleting the Reminders list My Tasks.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Settings › Calendar and reminders says your tasks' reminders go to Apple Reminders, through the helper on your Mac, and that you stop them or change the list by running the helper's setup again, with a link to the Guide. It used to say &quot;Reminders: on&quot;, which suggested a switch in the app.</li>
+</ul>
+<h2 id="v1.26.3">1.26.3</h2>
+<p class="updated">December 6, 2026</p>
+<p>Only the calendar helper changes: copy its two files again (or download them, as in the Guide's setup steps) and restart it.</p>
+<h3>Fixed</h3>
+<ul>
+<li>Running the helper's setup again and pressing Return at the Reminders list question switched an existing helper to a new list, &quot;My Tasks Reminders&quot;. Return now keeps the list the helper already uses; only a first setup makes &quot;My Tasks Reminders&quot;.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Setup only sets the lists. It no longer asks about reminders already in My Tasks (whatever is in that list comes in), and it leaves reminders in other lists for you to sort out.</li>
+</ul>
+<h2 id="v1.26.2">1.26.2</h2>
+<p class="updated">December 6, 2026</p>
+<p>Only the calendar helper's setup text and the Guide change.</p>
+<h3>Changed</h3>
+<ul>
+<li>Adding tasks with Siri now assumes you make My Tasks your default Reminders list, so &quot;Remind me to buy milk&quot; is all you say, and &quot;Remind me every Monday…&quot; brings a repeat across. The Guide's <a href="https://mytasks.fyi/guide/siri/">Adding tasks with Siri</a> says where the setting is, and how to keep a reminder out of My Tasks by naming another list; the helper's setup says the same. The book is updated to match.</li>
+</ul>
+<h2 id="v1.26.1">1.26.1</h2>
+<p class="updated">December 6, 2026</p>
+<p>Only the calendar helper changes: copy its two files again (or download them, as in the Guide's setup steps) and run the shortcut.</p>
+<h3>Fixed</h3>
+<ul>
+<li>Tasks' reminders could be missing after setup changed the helper's Reminders list while the helper was still running: the running helper saved its pairing for the old list over the new one, and the new list's reminders were taken as deleted. The pairing now names its list, and one kept for another list is set aside, so the reminders are made at the next reading. Setup also stops a running helper before saving. After this update, a task's reminder you deleted in Reminders may be made once more.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Setup no longer lists reminders left in another list: it touches and mentions only the helper's own list and My Tasks.</li>
+<li><code>status</code> shows how many minutes setup chose between readings.</li>
+<li>Setup's question on reminders already in the list My Tasks now reads &quot;… already in the Reminders list &quot;My Tasks&quot;: add it to your My Tasks Inbox?&quot;</li>
+</ul>
+<h2 id="v1.26.0">1.26.0</h2>
+<p class="updated">December 6, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Adding tasks with Siri. Say &quot;Add buy milk to my My Tasks list&quot; to Siri on your iPhone, iPad, Apple Watch, Mac or HomePod, and it comes into your Inbox: Siri adds a reminder to the Reminders list My Tasks, and the calendar helper on your Mac brings it in, then deletes the reminder. A date becomes the start date, a time the task's reminder, and a repeat a repeating task (Siri sets one with &quot;Remind me every…&quot;, in your default list); with none of these, &quot;on&quot;, &quot;every&quot; and &quot;at&quot; in the title are read. My Tasks says &quot;Added from Reminders&quot;, with Undo. Mac only, and minutes, not seconds. See <a href="https://mytasks.fyi/guide/siri/">Adding tasks with Siri</a>.</li>
+<li>Settings › Calendar and reminders says when tasks added with Siri come into the open gist, and the sidebar's red line says &quot;Tasks from Siri aren't coming in&quot; when the helper hasn't run for a day, or there's no room for more tasks.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>The calendar helper's setup asks how many minutes between readings (1 to 60; 15 by default; fewer means tasks from Siri and reminder times come across sooner) and whether to keep your Mac awake while it runs; the start line it prints no longer carries the minutes, so running setup again and the shortcut changes them.</li>
+<li>The calendar helper: download it again and run its setup to add tasks with Siri. A new setup now suggests &quot;My Tasks Reminders&quot; for your tasks' reminders, keeping &quot;My Tasks&quot; for what you add with Siri. Setup changes nothing already in Reminders.</li>
+</ul>
+<h2 id="v1.25.3">1.25.3</h2>
+<p class="updated">December 5, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li>A repeat typed in a task's title with &quot;starting&quot;, &quot;ending&quot; or &quot;until&quot; and a month and day but no year now uses the next such date, as other typed dates do. Before, a date more than about six months ahead was read as the one already past, so &quot;every week starting jun 10&quot; started today, and &quot;every week ending jun 10&quot; ended in the past. Importing from Todoist reads its dates as before.</li>
+</ul>
+<h2 id="v1.25.2">1.25.2</h2>
+<p class="updated">December 5, 2026</p>
+<p><strong>Update every device.</strong> This version saves your tasks in a new format. A device still on an older version shows &quot;Update needed — reload the app&quot; until it's updated.</p>
+<h3>Fixed</h3>
+<ul>
+<li>Something deleted for good (Empty Trash, Delete Immediately) could come back, with its content, when another device that hadn't synced the deletion yet changed it afterwards, by hand or through the daily check. A deletion now wins over any change to the same task, project or other item, whenever the change was made. The device whose change was lost lists it as &quot;deleted on another device&quot;.</li>
+<li>Restore from Backup still brings back everything in the backup, including what was deleted for good on another device since the backup was made. A deletion made after the restore wins as usual.</li>
+<li>The daily check tidies up anything left in something deleted on another device: a task in a deleted heading stays in its project without the heading, a task or project in a deleted area moves out of the area, and a heading in a deleted project or a checklist item of a deleted task is deleted. A task in a deleted project still goes to the Trash.</li>
+</ul>
+<h2 id="v1.25.1">1.25.1</h2>
+<p class="updated">December 5, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li>A repeating task's reminder time didn't reach a copy already made. Setting the time after the repeat, in the task's card or by typing a title such as &quot;Stretch every day at 9am&quot;, left today's copy without it, and changing the time later left open copies on the old one. Every open copy now takes the time on its own day, as soon as it's set or changed. A completed copy keeps its own.</li>
+</ul>
+<h2 id="v1.25.0">1.25.0</h2>
+<p class="updated">December 5, 2026</p>
+<h3>Added</h3>
+<ul>
+<li><strong>Hearing about problems.</strong> When the daily check (at launch, on coming back to the app and at midnight) fails, or something else goes wrong unexpectedly, a red line appears above the sync line in the sidebar, such as &quot;The daily check failed&quot;. Clicking it shows what failed, when, the version and the error, with <strong>Copy details</strong>, <strong>Report it</strong> (a new GitHub issue prefilled with those details and the browser's name, which you read and submit yourself) and <strong>Dismiss</strong>. The line clears by itself when the check next succeeds. Being offline isn't counted; the sync line shows that.</li>
+<li><strong>Settings › About My Tasks › Problems on this device</strong>: the last 20 problems, newest first, with <strong>Copy All</strong> and <strong>Clear</strong>. Kept on this device only; not synced.</li>
+</ul>
+<h2 id="v1.24.2">1.24.2</h2>
+<p class="updated">December 5, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li>The daily check (at launch, on coming back to the app and at midnight) stopped with an error when a repeating task's project had been deleted and the task had come back because another device changed it before syncing the deletion. Nothing in the check ran: no P2 for tasks new in Today, no automatic P1, no move of completed items. It now runs, and an open task whose project was deleted goes to the Trash, out of the project, so Put Back sends it to the Inbox.</li>
+</ul>
+<h2 id="v1.24.1">1.24.1</h2>
+<p class="updated">December 5, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>While <strong>Set P2 by default for tasks added to Today</strong> is on (Settings › Lists and priorities), a task in Today always has a priority: choosing None for it gives it P2 straight away, and a task already in Today with None gets P2 at the next check. A priority you choose, P1 to P5, is never changed. With the switch off, None keeps a task in Today without a priority, as before.</li>
+</ul>
+<h2 id="v1.24.0">1.24.0</h2>
+<p class="updated">December 5, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li><strong>A new logo:</strong> a white tick box, the same shape as a task's checkbox, with a check in it, on a blue tile. It's the app icon, the logo at the top of the sidebar and on Setup, the browser tab's icon and the website's logo. An installed app may keep its old icon until it's removed and installed again.</li>
+</ul>
+<h2 id="v1.23.2">1.23.2</h2>
+<p class="updated">December 4, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li>&quot;every!&quot; in a task's title repeats after completion, as the Guide says: &quot;Change the water filter every! 2 weeks&quot; repeats 2 weeks after you complete it. Before, it made a regular repeat every 2 weeks. Todoist imports weren't affected.</li>
+</ul>
+<h3>Added</h3>
+<ul>
+<li>The Guide's Typing details in a title has an Examples section: a whole title for every kind of date, deadline, reminder, repeat, priority, tag, context and project the app reads, what each one sets, and titles that stay as text.</li>
+</ul>
+<h2 id="v1.23.1">1.23.1</h2>
+<p class="updated">December 4, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Task titles read three words consistently: <strong>on</strong> a day, <strong>every</strong> so often, <strong>at</strong> a time. &quot;every 3 weeks on monday&quot;, &quot;every 2 weeks on mon and thu&quot;, &quot;every month on the 15th&quot; and &quot;every year on mar 1&quot; are read in full; before, only &quot;every 3 weeks&quot; was read and the rest stayed in the title. &quot;on friday&quot; and &quot;on jan 12&quot; set the start date, and &quot;on&quot; no longer stays in the title.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>A regular repeat with no day, typed in a title (&quot;every 3 weeks&quot;, &quot;every month&quot;) or read from a Todoist export (&quot;every other week&quot;), falls on the day it starts, today or its &quot;starting&quot; date. Before, it had no day and made no copies.</li>
+</ul>
+<h2 id="v1.23.0">1.23.0</h2>
+<p class="updated">December 4, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>A regular repeat's <strong>Next</strong> copy is picked from a calendar, on any day that fits the rule from today on, and later copies count on from it. Before, Next offered only the dates counted from today, so &quot;every 4 weeks on Tuesday&quot; couldn't start on a Tuesday off that count. Days that don't fit are greyed out, in the Repeat dialog and on the iPhone's Next screen.</li>
+<li>Edit Rule… keeps a repeat's next date whenever it still fits the rule, rather than moving it to the first date counted from today.</li>
+</ul>
+<h2 id="v1.22.1">1.22.1</h2>
+<p class="updated">December 3, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Coming back to the app now syncs once, not twice: a change that writes nothing, such as the checks run on every return, no longer starts a second sync.</li>
+</ul>
+<h2 id="v1.22.0">1.22.0</h2>
+<p class="updated">December 3, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li><strong>Setup in plain words.</strong> Setup's welcome now says that your tasks are kept in the cloud, in your own GitHub account, encrypted with a passphrase you choose before they leave the device; &quot;gist&quot; is explained as GitHub's word for this storage. The note under Connect says what a token with the gist permission can reach.</li>
+<li><strong>A regular repeat's rule names its end:</strong> &quot;Repeat every week on Monday, until Mar 31, 2027&quot;, &quot;…, 6 times&quot; or &quot;…, once&quot;, as a repeat after completion already did.</li>
+<li>The passphrase tip, in Setup, Change Passphrase and Add Gist…, suggests four or more random words.</li>
+<li>The Guide's Add another device has <strong>If a device is lost or your passphrase leaks</strong>: revoking the token, and moving to a new set of tasks with Save Backup and Restore when the passphrase leaked.</li>
+<li>Home's &quot;Before you rely on it&quot; box says that only changes to the same part of a task on two devices replace one another.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>Setup's naming step and a token error pointed to Settings › Sync, now Settings › Sync and gists.</li>
+</ul>
+<h2 id="v1.21.1">1.21.1</h2>
+<p class="updated">December 3, 2026</p>
+<h3>Added</h3>
+<ul>
+<li><strong>A repeat after completion can end on a date.</strong> The Repeat dialog, and the Repeat screen on iPhone, have Ends for After Completion too: Never or On Date. Once the next copy would come after the end date, the repeat ends and its template goes to Completed; a copy that falls on the end date is still made. The rule reads &quot;Repeat 1 week after completion, until Mar 31, 2027&quot;.</li>
+<li>Import… accepts <code>repeat_ends_on</code> on an <code>after_completion</code> row instead of refusing it. <code>repeat_ends_after</code> stays for regular repeats only.</li>
+<li>The Guide's Repeating tasks and projects and the Import page's column table say so.</li>
+</ul>
+<h3>Note</h3>
+<ul>
+<li>A device still on an older version ignores the end date of a repeat after completion, so it could make one copy past it until it updates.</li>
+</ul>
+<h2 id="v1.21.0">1.21.0</h2>
+<p class="updated">December 3, 2026</p>
+<h3>Added</h3>
+<ul>
+<li><strong>Show completed tasks in Today</strong>, a new switch in Settings › Lists and priorities › Completed Items, on by default. Switched off, Today starts with its completed tasks hidden, on all your devices. Hide and Show beside Today's title still change it for now on one device, until the app next opens or the setting changes.</li>
+<li>The Guide's The lists explained and Appearance and Settings say so.</li>
+</ul>
+<h3>Note</h3>
+<ul>
+<li>Your devices need this version to sync once one of them has it: an older version asks to be updated.</li>
+</ul>
+<h2 id="v1.20.0">1.20.0</h2>
+<p class="updated">December 2, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li><strong>A new logo:</strong> a white fist, outlined in blue, gripping a yellow check, on a navy tile. It's the app icon, the logo at the top of the sidebar and on Setup, the browser tab's icon and the website's logo, and it looks the same in Light and Dark.</li>
+<li>An installed app may keep its old icon until it's removed and installed again.</li>
+</ul>
+<h2 id="v1.19.1">1.19.1</h2>
+<p class="updated">December 2, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li><strong>Deleted items are cleared after 30 days</strong> (was 180). Once the Trash is emptied, or an item is archived or a daily note cleared, a small record of the deletion is kept so your other devices delete it too; it's now dropped after 30 days, on every device and in your gist, so it takes less room.</li>
+<li><strong>A device now waits after 25 days without syncing</strong> (was 170). A device that hasn't synced for over 25 days shows &quot;Not synced since&quot; and offers Replace With Gist, so tasks deleted elsewhere can't come back. Open My Tasks on each of your devices at least every few weeks.</li>
+<li>The Guide (Syncing your devices, Several gists, How many tasks, Troubleshooting) and the Limitations page say so.</li>
+</ul>
+<h2 id="v1.19.0">1.19.0</h2>
+<p class="updated">December 2, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Import from OmniFocus. <strong>Import…</strong> in Settings › Your data reads the plain-text file OmniFocus on the Mac exports (File › Export…, File Format: Plain Text) as it is: each project with its tasks, notes, start and due dates, nested tags and repeats, with no area. An action group becomes a heading, a flagged task gets the tag Flagged, and a sequential project the tag Sequential. Completed and dropped items are left out, and the preview says how many.</li>
+<li>The Guide's Importing your tasks has new sections on moving from OmniFocus: the steps, what comes across, the limits, and what to tidy up afterwards. The Import page lists OmniFocus under what converts now.</li>
+<li>The Guide's Back up and restore opens with Your data isn't locked in: Save Backup saves everything in your gist to one readable file at any time. The comparison table on the Compare page and in the README has a new row, Export all your data.</li>
+</ul>
+<h3>Note</h3>
+<ul>
+<li>OmniFocus's plain-text export leaves out folders and the tasks of on-hold projects, so projects arrive with no area and an on-hold project arrives empty. Make on-hold projects active before exporting.</li>
+</ul>
+<h2 id="v1.18.0">1.18.0</h2>
+<p class="updated">December 1, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Saved searches by priority. A saved search can keep only tasks with one or more priorities, P1 to P5 or No priority, chosen under <strong>Only tasks with priority</strong> in Save Search and Edit Saved Search, alone or with words, tags and a context. A task counts by the priority it shows, whether you set it or My Tasks did.</li>
+<li>Quick Find offers a priority when you type p1 to p5, its name or &quot;no priority&quot;: <strong>Priority: P1</strong> shows how many open tasks have it, opens them, and Save Search keeps them in the sidebar.</li>
+<li>The Guide's Finding things and saved searches has a new section, Find tasks by priority.</li>
+</ul>
+<h3>Note</h3>
+<ul>
+<li>Saved searches now store their priorities, so the data in your gist moves to a new version. Your other devices show &quot;Update needed&quot; until they reload the app.</li>
+</ul>
+<h2 id="v1.17.4">1.17.4</h2>
+<p class="updated">December 1, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>The last code left over from the separate New Task dialog removed. Nothing you see or do changes.</li>
+</ul>
+<h2 id="v1.17.3">1.17.3</h2>
+<p class="updated">December 1, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li>On iPhone, a new task added at the end of a long list opens with its whole card in view, above the round + button, instead of partly hidden behind it.</li>
+<li>On iPhone, a task's card keeps its details on one row: Move and ⋯ sit at the top right, beside the title, instead of wrapping onto a line of their own.</li>
+</ul>
+<h2 id="v1.17.2">1.17.2</h2>
+<p class="updated">December 1, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Code left over from the separate New Task dialog removed. Nothing you see or do changes.</li>
+</ul>
+<h2 id="v1.17.1">1.17.1</h2>
+<p class="updated">December 1, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Tab opens each of a task's details as it reaches it again: from the title, Tab goes to the notes, then opens Start Date, Deadline, Priority, Tags, Reminder (once reminders are on), Checklist and Context in turn, and Tab inside one moves on to the next. Space or Down still opens a detail, and after a choice focus is straight back on it, so Return saves and closes.</li>
+</ul>
+<h2 id="v1.17.0">1.17.0</h2>
+<p class="updated">December 1, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Adding a task works one way everywhere. New Task in the toolbar, the round + button on phones, Ctrl+Space, N, Space and Cmd+N all add the task where you are and open its card, ready to type. From search results the task goes to the Inbox, which opens with its card. The separate New Task dialog (Quick Entry) is gone.</li>
+<li>What you type is always kept: Esc, Cmd+Return, Return in the title or on a field, and a click or tap outside all save and close the card. A new task closed with nothing typed (no title, notes or checklist) is taken back, with nothing left to undo.</li>
+<li>A task's details always sit in the same place and order: Start Date, Deadline, Priority, Tags, Reminder (once reminders are on), Checklist, Context. An empty one shows its icon; once set, the same place shows its value, so the row never rearranges.</li>
+<li>Tab moves between a task's fields in that order without opening their pickers. Space or Down opens a picker; after a choice, focus goes straight back to the field, so Return then saves and closes.</li>
+<li>Keyboard Help lists the keys for editing a task.</li>
+</ul>
+<h2 id="v1.16.9">1.16.9</h2>
+<p class="updated">November 30, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li>A new tag typed in the Tags picker is added to its task, project or area even when you switch to another list straight after pressing Return. Before, the tag could be made but not added.</li>
+</ul>
+<h2 id="v1.16.8">1.16.8</h2>
+<p class="updated">November 30, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>The sidebar's Make room opens the Guide's new How many tasks article.</li>
+</ul>
+<h2 id="v1.16.7">1.16.7</h2>
+<p class="updated">November 30, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Settings' links into the Guide open its new articles: How it reads titles (Settings › General › Task Titles) opens Typing details in a title, and the calendar helper's links (Settings › Calendar and reminders) open the setup steps in Calendar events.</li>
+</ul>
+<h2 id="v1.16.6">1.16.6</h2>
+<p class="updated">November 30, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Opening a task with a double-click or Return puts the cursor at the end of its title, ready to edit, with a mouse or trackpad. On iPhone and iPad nothing is focused, so the keyboard doesn't appear every time a task opens.</li>
+<li>Setup says what to keep: your passphrase, in a password manager or written down, since it can't be recovered and every new device needs it. You don't need to keep a copy of the token, which can read, change and delete all your gists: you can make a new one at any time. Its suggested expiry is now a year.</li>
+</ul>
+<h2 id="v1.16.5">1.16.5</h2>
+<p class="updated">November 29, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Going to Inbox, Today, Scheduled, Unscheduled, Deferred, Completed and Trash in the installed app is Option-Command-1 to Option-Command-7 only. Command-1 to Command-7 are removed, since Safari never passes them to My Tasks; one set of keys now works in every browser, and Keyboard Help lists only that.</li>
+</ul>
+<h2 id="v1.16.4">1.16.4</h2>
+<p class="updated">November 29, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>In the installed app, Option-Command-1 to Option-Command-7 also go to Inbox, Today, Scheduled, Unscheduled, Deferred, Completed and Trash. Safari on a Mac keeps Command-1 to Command-7 for itself, so they never reached My Tasks there; they still work in the installed Chrome and Edge app. Keyboard Help lists both.</li>
+</ul>
+<h3>Removed</h3>
+<ul>
+<li>The tag shortcut that filtered the list by a tag (Control-Option and the tag's key on Apple devices, Alt+Shift and the key elsewhere): Safari never passes it to the page. Filter by a tag from the bar under the list's title; Control and the tag's key (Alt elsewhere) still adds or removes the tag.</li>
+</ul>
+<h2 id="v1.16.3">1.16.3</h2>
+<p class="updated">November 29, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>The calendar helper passes its changes for Apple Reminders, with the task titles and notes they carry, on standard input instead of on a command line, where other programs on the Mac could read them. A very long list of changes can no longer pass the system's limit on a command line's length. To take it, run the helper's setup lines from the Guide again, which also update a helper already installed.</li>
+</ul>
+<h2 id="v1.16.2">1.16.2</h2>
+<p class="updated">November 29, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Import… refuses a file over 5 MB, or several picked together over 5 MB, before reading it: &quot;This file is too large to import.&quot; Such a file would hold more tasks than a gist can, and reading it could hold up the app for a long time.</li>
+<li>A long gist file is read no further than just past 5 MB, whatever size GitHub gives for it, and is then refused as too large, as before.</li>
+<li>The website and the app are served with two more headers: one turning off the camera, microphone, location and payment features, which My Tasks doesn't use, and one keeping a page opened from another site from reaching My Tasks' window.</li>
+</ul>
+<h2 id="v1.16.1">1.16.1</h2>
+<p class="updated">November 29, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Settings is grouped into seven categories: General, Sync and gists, Your data, Lists and priorities, Tags and contexts, Calendar and reminders, and About My Tasks. On a Mac or iPad the categories are listed on the left, beside the one that's open; on iPhone, Settings is the list, and each category opens as its own page with ‹ Settings to go back. Each category has its own address, such as <code>#/settings/lists</code>.</li>
+<li>The links into Settings open the right category: a sync problem's Fix opens Sync and gists, Make room for the daily notes opens Your data, and Manage Tags… and Manage Contexts… open Tags and contexts.</li>
+</ul>
+<h2 id="v1.16.0">1.16.0</h2>
+<p class="updated">November 29, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Each priority can have its own colour: in Settings › Priority Settings, click the swatch beside a priority and choose one of ten. The colours sync with the gist, like the priority labels, and Reset puts back the default.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>The priority colours are brighter: Red, Orange, Yellow, Blue and Grey by default. A chip's text is white or near-black, whichever reads clearly on its colour.</li>
+<li>The gist's tasks file moves to schema 16. A device still on an older version shows &quot;Update needed — reload the app&quot; once another device has synced, until it restarts.</li>
+</ul>
+<h2 id="v1.15.7">1.15.7</h2>
+<p class="updated">November 29, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>A past day's view now shows Completed's green icon beside its title, as the sidebar does, in place of a grey calendar. A later day keeps Scheduled's red calendar.</li>
+</ul>
+<h2 id="v1.15.6">1.15.6</h2>
+<p class="updated">November 28, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>A project named in a task's title, after a +, moves the task there while Settings › Task Titles is on: &quot;Buy soil +Garden&quot;, or a name with spaces in quotes, +&quot;Kitchen Remodel&quot;. Only open projects are read, and while an area is focused only its projects. The first + is read; a name that matches several projects, or none, stays as text, and the line under the title says why.</li>
+<li>In Quick Entry the Where chip follows the +Project as you type. A place chosen in the chip afterwards wins, and the +Project stays in the title as text.</li>
+<li>In an open task's card the task moves when the card closes, with the title's other details, as one Undo.</li>
+<li>Into a repeating project's template, a title's dates stay as text, with the reason, and a time is the reminder's time on each copy.</li>
+</ul>
+<h2 id="v1.15.5">1.15.5</h2>
+<p class="updated">November 28, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>A past day's &quot;Completed that day&quot; is grouped by project, in the order the projects have in the sidebar under their areas, with &quot;No project&quot; last, as in Today's Group By Project. Within each group, tasks are ordered by priority, P1 first, then by when they were completed, latest first.</li>
+<li>Completed keeps its day groups, and each day's tasks follow the same order: by project in sidebar order, then priority. There are no project groups there.</li>
+</ul>
+<h2 id="v1.15.4">1.15.4</h2>
+<p class="updated">November 28, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Setup asks for a name and colour for a new gist, after its passphrase, before it's made. Both are required, and the name goes into the gist's description from the start.</li>
+<li>Setup also asks once for a name for an existing gist that has none yet, shown as Default. The name reaches the gist at the device's first sync.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Setup and Add Gist… list the account's gists by name, read from each gist's description, with &quot;Default&quot; in grey for one that has none, and when it was updated under it. Setup's button reads &quot;Use This Gist&quot;.</li>
+<li>Setup reads the gist again just before joining it, so a change another device synced while the name was being typed is kept.</li>
+</ul>
+<h2 id="v1.15.3">1.15.3</h2>
+<p class="updated">November 28, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Settings › Daily Notes › Archive Notes… saves the notes for days more than a number of days ago (365 to start with) to a new Markdown file, &quot;My Tasks Default notes archive 2026-11-28.md&quot;, a heading for each day with its bullets, then removes them from every device after a confirmation. A note written ahead is archived only once its day is past. The file isn't encrypted, and My Tasks can't read it back in.</li>
+<li>Once the notes file reaches 4.5 MB of its 5 MB, Settings › Daily Notes says so, and the sidebar's Make room opens Settings at Daily Notes when only the notes are near their limit.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>A backup file holds the daily notes too (format version 2), and Restore from Backup… replaces the notes with the backup's on every device, as it does the tasks. The confirmation counts the notes. A backup saved before this version still restores, leaving the notes as they are.</li>
+</ul>
+<h2 id="v1.15.2">1.15.2</h2>
+<p class="updated">November 28, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>A later day's view has its Daily Note too, so a note can be written ahead, between the day's calendar events and its scheduled tasks. The calendar marks the day with a note's blue dot.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>A day's view shows its note only while Settings › Daily Notes is on, on that device.</li>
+</ul>
+<h2 id="v1.15.1">1.15.1</h2>
+<p class="updated">November 28, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>With Settings › Daily Notes on, a month calendar sits at the top of the sidebar, and at the top of the Home screen on phones. Today is filled, past days are dimmed, a blue dot marks a day with a note and a grey dot a later day with scheduled tasks. The arrows change month, a click on the month's name comes back to this month, and the arrow before it folds the calendar away on that device.</li>
+<li>A click on a day opens it. A past day shows its note, which can still be edited, and the tasks completed or canceled that day. A later day shows its calendar events and its scheduled tasks. Today opens Today.</li>
+<li>A completed task opens with a double-click, Return or a tap, in Completed, a project's completed tasks, search results and a past day, without reopening it. Everything in it can be changed, and it stays completed.</li>
+<li>Quick Find finds daily notes too, and opens the day.</li>
+<li>A task with a reminder shows its time beside the bell: &quot;8:00 AM&quot; today, &quot;Mon 8:00 AM&quot; this week, &quot;Dec 7, 8:00 AM&quot; further off.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Settings › Daily Notes' switch reads &quot;Show the calendar and daily notes&quot;.</li>
+<li>In the notice about changes replaced by another device, another day's note opens that day.</li>
+</ul>
+<h2 id="v1.15.0">1.15.0</h2>
+<p class="updated">November 27, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Daily notes, first part: switch on Settings › Daily Notes on a device, and Today has a Daily Note between its calendar events and its tasks. Each line is a bullet (Return starts the next), shown with bold, italic and links as in a task's notes once you leave it. It saves as you type.</li>
+<li>Each gist keeps its daily notes in a file of their own, <code>notes.json</code>, beside the tasks, encrypted with the gist's passphrase. They sync with the tasks, day by day: when the same day's note was changed on two devices, the later change is kept, and the other device is told. Clearing a note clears it on every device.</li>
+<li>Settings › Daily Notes shows the notes file's size, and the sidebar warns from 4.5 MB of its 5 MB.</li>
+</ul>
+<h3>Notes</h3>
+<ul>
+<li>The tasks' file and schema don't change: devices on older versions keep syncing the tasks and leave the notes file alone. Daily notes are off on each device until switched on there.</li>
+</ul>
+<h2 id="v1.14.3">1.14.3</h2>
+<p class="updated">November 27, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Cmd+Return (Ctrl+Return off the Mac) saves what you typed in an open task and closes it, from any field: the title, the notes, a checklist item or a field's button. Quick Entry already saved on it.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Quick Entry opens with Ctrl+Space only; Cmd+Shift+Space is no longer a shortcut.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>Cmd+Return in a checklist item no longer adds an empty item before saving.</li>
+</ul>
+<h2 id="v1.14.2">1.14.2</h2>
+<p class="updated">November 27, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>The typing field in the Start Date and Deadline pickers has a small heading, &quot;Type a date&quot;, and the Reminder picker's has &quot;Type a date and time&quot;. The heading stays above the field while you type, where the hint inside it used to disappear; the hint now holds only examples (&quot;tom, next fri, jan 12&quot;, &quot;tom 9am&quot;).</li>
+</ul>
+<h2 id="v1.14.1">1.14.1</h2>
+<p class="updated">November 27, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>With Settings › Task Titles on, the words a title will set are highlighted as you type, in Quick Entry and in a task's card, and the line under the title says what they'll set (&quot;Tomorrow · P1 · Errand — set on Return&quot;), or why a word will stay as text (&quot;#utilities isn't one of your tags&quot;). A click or tap on a highlighted word keeps it as text, shown with a dotted underline; another click reads it again.</li>
+<li>Return on a field's button (Start Date, Tags, Deadline, Reminder, Priority, Context, or Quick Entry's Where) finishes, as in Things: Quick Entry saves the task and a task's card closes. Space, or a click, still opens the field's picker.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>&quot;From the title: …&quot; says &quot;Tomorrow&quot; for tomorrow, as the Start Date does, not the weekday.</li>
+</ul>
+<h2 id="v1.14.0">1.14.0</h2>
+<p class="updated">November 27, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Dates and details typed in a task's title can set its fields (natural-language entry), once <strong>Settings › Task Titles › Read dates and details from task titles</strong> is switched on; it's off until then, and kept on each device. In Quick Entry, and when a task's title is typed or added to in its card, words such as &quot;tomorrow&quot;, &quot;fri&quot;, &quot;jan 12&quot; or &quot;in 3 days&quot; set the Start Date; &quot;by fri&quot; or &quot;due jan 12&quot; the deadline; &quot;at 9am&quot;, &quot;tomorrow 9am&quot; or &quot;in 30 minutes&quot; a reminder (once reminders are on); &quot;every mon&quot; or &quot;every 15th&quot; a repeat; p1 to p5 the priority; #tag an existing tag and @context an existing context. The words leave the title, and &quot;From the title: …&quot; says what they set, with Undo. Only words just typed are read in a title that's changed, so words already in it stay as they are. Words in quotes are never read, nor short forms that are also everyday words or names (&quot;Tom&quot;, &quot;sun&quot;, &quot;sat&quot;, &quot;wed&quot;, &quot;may&quot;), a number alone, or a date in numbers without its year.</li>
+</ul>
+<h2 id="v1.13.7">1.13.7</h2>
+<p class="updated">November 26, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>In a task's card and in Quick Entry, each field's picker is now titled with the field's name (Start Date, Deadline, Reminder, Tags, Priority, Context) on every device, not only on phones; on the Mac, iPad and other wider screens a small arrow points at the button that opened it, and that button is highlighted while the picker is open.</li>
+</ul>
+<h2 id="v1.13.6">1.13.6</h2>
+<p class="updated">November 26, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Quick Entry has the Reminder field too, after Deadline, once the calendar helper writes reminders for the gist: the reminder is set before the task is saved, and saved with it. In a repeating project's template it asks for a time only, as the card does; a time only can't be kept on a task outside a template, so it's dropped.</li>
+</ul>
+<h2 id="v1.13.5">1.13.5</h2>
+<p class="updated">November 26, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>No visible change: the open card and Quick Entry now draw their fields (tags, Start Date, Deadline, Reminder, Priority, Context and Checklist) with one shared component, so they stay alike.</li>
+</ul>
+<h2 id="v1.13.4">1.13.4</h2>
+<p class="updated">November 26, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Settings › Calendar Events shows its options only once the calendar helper on a Mac has written to the gist. Until then it says that calendar events and reminders need the helper on a Mac, with a link to its setup; for a gist the helper isn't set up for yet, it says only to run the helper's setup again.</li>
+</ul>
+<h3>Added</h3>
+<ul>
+<li>Settings › Sync shows when the calendar helper last wrote to the gist (its calendar events or its ticks from Reminders), beside Last synced.</li>
+</ul>
+<h2 id="v1.13.3">1.13.3</h2>
+<p class="updated">November 25, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Importing brings reminders across. The Things 3 script writes a to-do's reminder into the <code>reminder</code> column: a dated to-do's date and time, a repeating to-do's (or a to-do in a repeating project's) time only; a reminder time on a to-do with no date is kept in its notes (&quot;Things reminder: 9:30 AM&quot;). A Todoist export's REMINDER_DATE is read as a typed date and time (on a repeating task, its time only); one that can't be read, or in another language, and REMINDER_OFFSET are kept as text in the notes, as before, and counted in the preview with the dates it couldn't read. Todoist doesn't document the column's format, so its reading hasn't been checked against a real file.</li>
+</ul>
+<h2 id="v1.13.2">1.13.2</h2>
+<p class="updated">November 25, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Ticking a reminder in Apple Reminders completes its task in My Tasks, at the time it was ticked, after the calendar helper's next reading and the app's next sync. The app says &quot;Completed in Reminders&quot;, with Undo; a task reopened stays open. For a repeating task's reminder, the copy for that day is completed. The helper writes the ticks to each gist's <code>ticks.json</code>, encrypted like the tasks, and <code>status</code> shows any waiting. Unticking in Reminders doesn't reopen a task, and deleting a reminder doesn't complete one.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li>The helper's setup no longer takes a key pressed while it was busy (such as a Return while a gist was opening) as the answer to the next question.</li>
+</ul>
+<h2 id="v1.13.1">1.13.1</h2>
+<p class="updated">November 25, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>The calendar helper on a Mac turns tasks' reminders into Apple Reminders, in one list for all gists chosen at setup (a list of yours, or one named My Tasks, made for it; 0 leaves reminders off). Each open task with a reminder gets one, with its project's name in the notes; a repeating task gets one repeating reminder, and an after-completion repeat or a repeating project one for each copy. Changing a task's title or reminder changes it; completing the task completes it; canceling, trashing or deleting it, or clearing its reminder, removes it. Anything else set in Reminders, such as Urgent, is left alone, and a reminder ticked or deleted there isn't made again. The helper says so in each gist's calendar file, so the Reminder field appears in the app, and Settings › Calendar Events says &quot;Reminders: on&quot;. The helper's <code>status</code> shows the list and each gist's number of reminders.</li>
+<li>The helper now has two files, <code>calendar_sync.py</code> and <code>reminders.py</code>; the Guide's setup lines download both, and update a helper already installed.</li>
+</ul>
+<h2 id="v1.13.0">1.13.0</h2>
+<p class="updated">November 25, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>A task can have a reminder: a date and time, set with the bell in the task's card, Reminder… in the task menu (for several selected tasks too), or Cmd+Shift+R (R in a browser tab). Its picker reads typed dates and times (&quot;tomorrow 9am&quot;, &quot;fri 2:30pm&quot;, &quot;in 2 hours&quot;), and offers Later Today, Tomorrow and On the start date, a calendar and a time. A repeating task keeps only the time, and each copy reminds at that time on its own day. The row shows a small bell. The reminder field shows once the calendar helper on a Mac turns this gist's reminders into Apple Reminders, which comes in the next update.</li>
+<li>Import's CSV format has a <code>reminder</code> column: <code>2026-11-26 09:00</code>, or the time only for a repeating task.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Tasks and the gist move to schema 15. Every device needs this version before it can sync again; an older one asks to be updated.</li>
+</ul>
+<h2 id="v1.12.0">1.12.0</h2>
+<p class="updated">November 25, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Import… reads Todoist's own export files (a project's ⋯ › Import &amp; export › Export to CSV, with Use relative dates unticked), one project per file, several at once. Sections become headings, labels in a task's name become tags, p1–p3 become P1–P3, descriptions and comments go into the notes, and English dates, deadlines and repeats (&quot;every friday&quot;, &quot;every 1st&quot;, &quot;every! 3 days&quot;) are read. A sub-task becomes a task of its own, naming its parent in its notes. A date that can't be read, and a reminder, are kept as text in the notes. The preview says the file was read as a Todoist export and names each project. The Guide's &quot;Importing from Todoist&quot; section gives the steps and the limits.</li>
+</ul>
+<h2 id="v1.11.8">1.11.8</h2>
+<p class="updated">November 24, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Wording: gists live in your GitHub account, and a device connects to several of them. The Change Token dialog says the new token is used for every gist connected on the device that used the old one; the Guide, Limitations and Roadmap pages say the same.</li>
+</ul>
+<h2 id="v1.11.7">1.11.7</h2>
+<p class="updated">November 24, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li>Adding an existing gist under a new name wrote the name using the copy of the gist read when its passphrase was entered, so a change another device synced to that gist in the meantime was left out until that device synced again. Add Gist… now reads the gist again just before writing the name.</li>
+</ul>
+<h2 id="v1.11.6">1.11.6</h2>
+<p class="updated">November 24, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>The sidebar now also warns when a gist's file nears its 5 MB limit: from 4.5 MB it says &quot;Your gist is 4.6 MB of 5 MB. Make room&quot;, as it does from 4,500 tasks, so tasks with long notes or checklists don't reach the limit unannounced. With both near, it shows both. The size is the gist's as of the last sync. The Guide's &quot;How many tasks&quot; section explains both limits.</li>
+</ul>
+<h2 id="v1.11.5">1.11.5</h2>
+<p class="updated">November 24, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Change Token (Settings › Sync) now gives the new token to every gist on the device that used the old one, not only the open gist, after checking that it reaches each of them from the same GitHub account. A gist added with a different token keeps its own. Use Change Token once on each device.</li>
+</ul>
+<h2 id="v1.11.4">1.11.4</h2>
+<p class="updated">November 24, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li>After every gist on a device was disconnected, a gist set up there again could take the old gist's place, so adding the old gist back later failed, and wrote its new name into it first. Disconnecting the last gist now starts the device afresh, Add Gist… checks the device before writing anything to the gist, and a device already in this state gives the gist being added a name of its own.</li>
+</ul>
+<h2 id="v1.11.3">1.11.3</h2>
+<p class="updated">November 24, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>The calendar helper on your Mac lets you choose the calendars for each gist, such as only your work calendar in Work. Its setup lists your calendars once, then asks for each gist: press Return for all, or 0 for none. How many months ahead is still set once for all gists. Settings from earlier versions keep working: each gist gets the calendars chosen before, until you run setup again.</li>
+</ul>
+<h2 id="v1.11.2">1.11.2</h2>
+<p class="updated">November 24, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>The calendar helper on your Mac writes your events to every one of your gists, each encrypted with that gist's own passphrase. Its setup asks for each gist's passphrase in turn, by the gist's name; press Return to skip one. <code>status</code> shows a line for each gist.</li>
+<li>A gist's name is now also in its description on GitHub, such as &quot;My Tasks · Work&quot;, in plain text, so the helper can show it before you enter the passphrase. It updates the next time the gist syncs a change. Your tasks stay encrypted.</li>
+<li>If you change one gist's passphrase, the helper stops writing to that gist only; your other gists keep getting events.</li>
+<li>A gist the helper has no passphrase for, such as one added after its setup, says so in Settings › Calendar Events, with a reminder to run the helper's setup again.</li>
+</ul>
+<h2 id="v1.11.1">1.11.1</h2>
+<p class="updated">November 24, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Add Gist…, in Settings › Sync and in the gist switcher: add another gist to this device, such as Work and Personal. Pick one of your other My Tasks gists and enter its passphrase, or create a new gist with its own passphrase, then give it a name and a colour. The app then opens the new gist.</li>
+<li>With more than one gist on the device, a band under the sidebar's header shows the open gist's name in its colour. Click it to switch to another gist, add one, or manage them. On phones the band is at the top of the lists, and each page shows the gist's name under its title.</li>
+<li>Settings › Sync lists your gists, with Rename… for the open one (its name and colour, kept in the gist so your other devices show them) and Switch for the others.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>With more than one gist, Disconnect This Device becomes Disconnect This Gist: it removes only the open gist from this device, and the app opens another.</li>
+</ul>
+<h2 id="v1.11.0">1.11.0</h2>
+<p class="updated">November 24, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Groundwork for several gists on one device (Milestone 19), such as Work and Personal: each gist will have its own copy of its tasks on the device, its own passphrase, and a name and colour. Nothing changes on screen yet; adding and switching gists come in the next version.</li>
+<li>Each gist has a name and a colour, kept encrypted in the gist so every device shows the same. A gist from before this version is named <strong>Default</strong>, and can be renamed once naming arrives.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>Backup and archive file names include the gist's name, such as &quot;My Tasks Default backup 2026-11-24 0905.json&quot;.</li>
+<li>The theme (Light, Dark or System) is kept for the device rather than with the tasks, so it stays the same whichever gist is open. Your current choice carries over.</li>
+<li>Every device needs this version before it syncs with a device that has it: an older version says &quot;Update needed — reload the app&quot;.</li>
+</ul>
+<h2 id="v1.10.5">1.10.5</h2>
+<p class="updated">November 23, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li>Giving a sequential project's next task a later start date (or Deferred) now sticks: the project waits for it, and nothing moves into Today until that date. Before, the next sync put the task straight back in Today. This also applies to a task dated later before its turn: when its turn comes, the project waits for its date instead of bringing it in early.</li>
+</ul>
+<h2 id="v1.10.4">1.10.4</h2>
+<p class="updated">November 23, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li>On phones, Today's ⋯ and Hide / Show dropped to a second line under the title; they now stay on one line.</li>
+</ul>
+<h2 id="v1.10.3">1.10.3</h2>
+<p class="updated">November 23, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Today has a small <strong>Hide</strong> button after its ⋯ when it holds completed tasks: it hides them for now and becomes <strong>Show</strong>, which brings them back. A task you check off still shows for a moment first. The choice is for that device only, and completed tasks show again whenever the app opens.</li>
+</ul>
+<h2 id="v1.10.2">1.10.2</h2>
+<p class="updated">November 23, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>While a device is offline, the sidebar counts the changes waiting to sync: &quot;Offline · 3 changes not synced&quot;. Until it syncs, those changes are only on that device.</li>
+</ul>
+<h2 id="v1.10.1">1.10.1</h2>
+<p class="updated">November 23, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>When a change you made is replaced by a later change to the same part of the task on another device (such as both of you changing its title), your device now tells you after it syncs: &quot;1 of your changes was replaced by a later change from another device&quot;, with each task or project and what was replaced, or that it was deleted on another device. Click a task to open it; OK closes the notice. Nothing of the replaced change is kept. No notice when both devices made the same change, or for a priority set automatically.</li>
+</ul>
+<h2 id="v1.10.0">1.10.0</h2>
+<p class="updated">November 23, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Changes to different parts of the same task on two devices are now all kept. If one device completes a task while offline and another adds a note to it, the task ends up completed with the note, on both. A task's parts are whether it's done, its title, its notes, its dates, its priority, its context, its tags and where it is; projects work the same way. When the same part is changed on two devices before they sync, the later change still wins.</li>
+<li><strong>Every device needs this version before it can sync again.</strong> A device still on 1.9 says &quot;Update needed — reload the app&quot; until it's updated. (Database schema 13: each task and project records when each of its parts last changed. Your gist grows by a few percent; the 5,000-task limit stays.)</li>
+</ul>
+<h2 id="v1.9.4">1.9.4</h2>
+<p class="updated">November 22, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li>A device opened after a while no longer reopens tasks you completed on another device meanwhile. When the app opened or came back, it moved tasks into Today and made repeat copies from the device's older copy before syncing, and those changes, being newer, replaced the completions on every device. It now syncs first, then moves tasks into Today. Offline, it moves them once the sync gives up.</li>
+</ul>
+<h2 id="v1.9.3">1.9.3</h2>
+<p class="updated">November 22, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Choosing a priority of None keeps a task in Today without one, but no longer locks it out of the automatic priorities for good. Once the task is outside Today, or enters Today again (a new start date, a sequential project's release, a repeat's copy), the automatic P2, a sequential project's priority and the automatic P1 for a due task apply to it again. Tasks left with a chosen None outside Today are freed the next time My Tasks opens.</li>
+</ul>
+<h2 id="v1.9.2">1.9.2</h2>
+<p class="updated">November 22, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li>A device still on 1.8 or earlier now says &quot;Update needed — reload the app&quot;, rather than &quot;Sync error&quot;, once the Unscheduled setting from 1.9.0 is in your gist. (Database schema 12; no data changes.)</li>
+</ul>
+<h2 id="v1.9.1">1.9.1</h2>
+<p class="updated">November 22, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li>Scheduled lists each day's tasks by priority, P1 first and tasks with no priority last. Tasks with the same priority keep their order.</li>
+</ul>
+<h2 id="v1.9.0">1.9.0</h2>
+<p class="updated">November 22, 2026</p>
+<h3>Added</h3>
+<ul>
+<li>Unscheduled shows the first 3 tasks of each project or area, with a grey Show All under the rest. Show All opens that group, and Show 3 under it closes it again. Settings › Unscheduled sets how many: 1, 2, 3, 5, 10, 20 or All.</li>
+</ul>
+<h2 id="v1.8.6">1.8.6</h2>
+<p class="updated">November 22, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li>A task or project that repeats after completion no longer gets stuck when its current copy is moved to the Trash or deleted. The next copy is dated from that day, as when a copy is done. Any already stuck are released the next time My Tasks opens.</li>
+<li>Create Next Copy makes the copy even when that day's copy was deleted (it did nothing before).</li>
+</ul>
+<h2 id="v1.8.5">1.8.5</h2>
+<p class="updated">November 22, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li><strong>Limitations page:</strong> item 7, now &quot;What a web app can't do on its own&quot;, says reminders are coming through the helper on a Mac (Mac only for now), instead of ruling them out. Its &quot;Last updated&quot; date, which Setup records when you accept the limitations, is now November 22, 2026.</li>
+</ul>
+<h2 id="v1.8.4">1.8.4</h2>
+<p class="updated">November 22, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li><strong>An Apple Pencil no longer reorders things by accident.</strong> On iPad, the Pencil started a drag after the slightest movement, as a mouse does, so tapping a project in the sidebar could move it. It now drags only after a long press, as a finger does. A checklist item's ≡ handle still drags at once.</li>
+</ul>
+<h2 id="v1.8.3">1.8.3</h2>
+<p class="updated">November 22, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li><strong>Larger text on the Mac:</strong> task titles 16 px (were 15), the project or area line and the row's details 13 px (were 12), notes, checklist items and the open task's title a size larger, and rows 34 px high (were 32). iPhone and iPad touch sizes are unchanged.</li>
+</ul>
+<h2 id="v1.8.2">1.8.2</h2>
+<p class="updated">November 21, 2026</p>
+<h3>Added</h3>
+<ul>
+<li><strong>Links in checklist items:</strong> an item with a link, written as <code>[label](https://…)</code> or just the address, shows it clickable, opening in a new tab. A click or tap anywhere else on the item edits it as typed. Other marks, such as <code>**</code>, stay as typed in checklist items.</li>
+</ul>
+<h2 id="v1.8.1">1.8.1</h2>
+<p class="updated">November 21, 2026</p>
+<h3>Fixed</h3>
+<ul>
+<li><strong>Links in notes open on iPhone and iPad.</strong> A tap on a link did nothing.</li>
+<li><strong>Bullets in notes are solid</strong> in an open task, not hollow circles.</li>
+<li><strong>&quot;This is a copy of a repeating task&quot;</strong> no longer squeezes into a narrow column on a phone: Show Repeating Task moves under it when there isn't room.</li>
+<li><strong>A long task title wraps</strong> in the open task instead of running off the edge. Return still closes the task, and a pasted line break becomes a space.</li>
+</ul>
+<h2 id="v1.8.0">1.8.0</h2>
+<p class="updated">November 21, 2026</p>
+<h3>Added</h3>
+<ul>
+<li><strong>Formatted notes:</strong> a task's or project's notes show <strong>bold</strong>, *italic*, bullet and numbered lists, and links once you leave them. Type <code>**bold**</code>, <code>*italic*</code> or <code>_italic_</code>, start lines with <code>- </code> or <code>1. </code>, and write links as <code>[label](https://…)</code> or just the address. A click on a link opens it in a new tab; a click anywhere else on the notes edits them as typed. Notes are still saved as plain text, and only web and email links become clickable.</li>
+</ul>
+<h2 id="v1.7.0">1.7.0</h2>
+<p class="updated">November 21, 2026</p>
+<h3>Changed</h3>
+<ul>
+<li><strong>A new logo:</strong> &quot;MT&quot; above a check in a circle, in teal, in the sidebar, on Setup, in the browser tab, in every app icon and in the website's header. In a tab at its smallest size it shows just the MT. It follows the system's light or dark appearance in the tab, and Settings › Appearance in the app.</li>
+</ul>
+<h3>Good to know</h3>
+<ul>
+<li><strong>An installed app may keep its old icon</strong> until it's removed and installed again. Your tasks stay in your gist, so after reinstalling, connect with your token and passphrase as before.</li>
+</ul>
+<h2 id="v1.6.4">1.6.4</h2>
+<p class="updated">November 21, 2026</p>
+<p>My Tasks as it is today: a free, open-source task manager that works offline and keeps your tasks in step across your devices through your own GitHub Gist, encrypted with your passphrase. There is no My Tasks server.</p>
+<ul>
+<li><strong>Lists:</strong> Inbox, Today, Scheduled, Unscheduled, Deferred, Completed and Trash, with areas, projects and headings to organize everything.</li>
+<li><strong>Planning:</strong> start dates and deadlines, typed dates (&quot;next fri&quot;), priorities P1–P5 with your own labels, contexts, tags (nested, with shortcuts), checklists and notes.</li>
+<li><strong>Today:</strong> grouped by project, priority or context, with your Mac's calendar events through the calendar helper.</li>
+<li><strong>Repeating tasks and projects,</strong> sequential projects, focus on one area, and Sort by Date.</li>
+<li><strong>Working fast:</strong> Quick Entry, Quick Find, saved searches, selecting several tasks at once, drag and drop, swipe actions, multi-step undo and redo, and full keyboard shortcuts.</li>
+<li><strong>Your data:</strong> encrypted sync, backup and restore, Archive, and Import from a CSV file, with a script that writes one from Things 3.</li>
+<li><strong>Everywhere:</strong> installable on iPhone, iPad, Mac and PC, in light and dark.</li>
+</ul>
+</main>
+
+<script async src="/assets/count.js" data-goatcounter="https://mytasksfyi.goatcounter.com/count"></script>
+<!-- Shared footer: keep the same on every page (tests/website.test.ts). -->
+<footer class="site"><div class="wrap">
+  <div class="cols">
+    <div><h2>Product</h2><a href="/#features">Features</a><a href="/#how">How it works</a><a href="/compare/">Compare</a><a href="/roadmap/">Roadmap</a><a href="/app/">Open the app</a></div>
+    <div><h2>Help</h2><a href="/guide/">Guide</a><a href="/book/">The book</a><a href="/methods/">Ways to organize</a><a href="/import/">Import from other apps</a><a href="/#faq">Common questions</a><a href="https://www.reddit.com/r/mytasksfyi/">Community (r/mytasksfyi)</a><a href="https://github.com/CyberAdvisor/MyTasks/issues">Report an issue</a></div>
+    <div><h2>Project</h2><a href="/about/">About</a><a href="/self-hosting/">Your own copy</a><a href="https://github.com/CyberAdvisor/MyTasks">Source on GitHub</a><a href="https://ko-fi.com/Z8O623D716">Donate</a></div>
+  </div>
+  <div class="base"><a href="/limitations/">Limitations</a><a href="/privacy/">Privacy</a><a href="/security/">Security</a><span>Open source, <a href="https://github.com/CyberAdvisor/MyTasks/blob/main/LICENSE">MIT licence</a></span><span>A free &ldquo;My&rdquo; utility from <a href="https://michaellines.fyi/tools">Michael Lines</a></span><a class="version" href="/roadmap/" title="Roadmap"><!-- version --></a></div>
+</div></footer>
+
+</body>
+</html>
