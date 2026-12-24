@@ -69,9 +69,10 @@ calendar events carry on.
 How it's doing (1.28.0): each reading tells My Tasks, in a helper.json in
 each set-up gist, when it last read and what's wrong, as codes the app puts
 into words: {"app": "mytasks-helper", "format": 1, "checkedAt": ...,
-"problems": [...]}. It isn't encrypted and holds no names or events. It's
-written when the problems change, or STATUS_HOURS after it last was, so the
-app can tell a quiet calendar from a helper that has stopped.
+"problems": [...], "checkIn": 30}. It isn't encrypted and holds no names or
+events. It's written when the problems change, and every CHECK_IN_MINUTES
+whatever the interval between readings (1.31.0), so the app can tell a quiet
+calendar from a helper that has stopped; `stop` reports itself as "stopped".
 
 Resync Reminders (1.28.0): the app's resync.json in a gist, encrypted like
 the tasks, asks for that gist's reminders to be put back in step with My
@@ -137,7 +138,10 @@ TICKS_APP = 'mytasks-ticks'
 STATUS_APP = 'mytasks-helper'
 RESYNC_APP = 'mytasks-resync'
 TIMESTAMP = re.compile(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$')  # as the app writes times (toISOString)
-STATUS_HOURS = 6  # helper.json is written again at least this often, so the app can tell the helper is running
+CHECK_IN_MINUTES = 30  # helper.json is written again this often, whatever the interval, so the app can tell the helper is running
+CHECK_IN_RETRY_MINUTES = 5  # how often a check-in is looked at between readings, so one that failed is soon tried again
+TICK_SECONDS = 60  # the longest single sleep: a Mac that wakes catches up within this
+STOPPED = 'stopped'  # the code for a helper stopped with its stop command
 
 MIN_EVERY, MAX_EVERY, DEFAULT_EVERY = 1, 60, 15  # minutes
 # How far ahead to read: this month and the next 1 to 6 months, 4 by
@@ -907,10 +911,11 @@ def run_problems(config: dict, state: dict, error=None) -> list:
 
 def status_file(checked_at: str, problems: list, resync: dict | None = None) -> dict:
     """
-    helper.json's contents: when the helper last read, and what's wrong, as
-    codes; with `resync`, the last Resync Reminders done ({requestedAt, doneAt}).
+    helper.json's contents: when the helper last checked in, what's wrong, as
+    codes, and how many minutes apart its check-ins are; with `resync`, the
+    last Resync Reminders done ({requestedAt, doneAt}).
     """
-    out = {'app': STATUS_APP, 'format': 1, 'checkedAt': checked_at, 'problems': problems}
+    out = {'app': STATUS_APP, 'format': 1, 'checkedAt': checked_at, 'problems': problems, 'checkIn': CHECK_IN_MINUTES}
     if resync:
         out['resync'] = resync
     return out
@@ -919,12 +924,12 @@ def status_file(checked_at: str, problems: list, resync: dict | None = None) -> 
 def report_status(config: dict, gh: GitHub, state: dict, problems: list, now: float | None = None) -> None:
     """
     Tell My Tasks how the helper is doing: helper.json in each set-up gist,
-    with when it last read and what's wrong ('passphrase' too for a gist whose
+    with when it last checked in and what's wrong ('passphrase' too for a gist whose
     passphrase was changed). Unencrypted, as the setup marker is, and holding
     only a time and codes, so the app can read it after a passphrase change.
-    Written when the problems change, or once STATUS_HOURS have passed, so a
-    quiet calendar still shows the helper is running without a gist revision
-    at every reading. A write that fails is tried again at the next reading.
+    Written when the problems change, or once CHECK_IN_MINUTES have passed, so
+    a quiet calendar still shows the helper is running without a gist revision
+    at every reading. A write that fails is tried again at the next check-in.
     """
     now = time.time() if now is None else now
     gists = state.setdefault('gists', {})
@@ -935,7 +940,7 @@ def report_status(config: dict, gh: GitHub, state: dict, problems: list, now: fl
         mine = sorted(set(problems) | ({'passphrase'} if gs.get('stopped') else set()))
         resync = gs.get('resync')
         if (mine == gs.get('statusProblems') and resync == gs.get('statusResync')
-                and now - (gs.get('statusAt') or 0) < STATUS_HOURS * 3600):
+                and now - (gs.get('statusAt') or 0) < CHECK_IN_MINUTES * 60):
             continue
         try:
             gh.write(g['id'], STATUS_FILE, json.dumps(status_file(iso(now), mine, resync)))
@@ -944,18 +949,25 @@ def report_status(config: dict, gh: GitHub, state: dict, problems: list, now: fl
             pass
 
 
+def tell_again(state: dict) -> None:
+    """Have the next report_status write to every gist, whatever the saved state says was last written."""
+    for gs in (state.get('gists') or {}).values():
+        gs.pop('statusProblems', None)
+
+
 def all_stopped(config: dict, state: dict) -> bool:
     """Whether every set-up gist's passphrase was changed, leaving nothing to write to."""
     gists = state.get('gists') or {}
     return all((gists.get(g['id']) or {}).get('stopped') for g in config['gists'])
 
 
-def read_once(config: dict, keys: dict, gh: GitHub, state: dict, reminder_state: dict, sync=None) -> None:
+def read_once(config: dict, keys: dict, gh: GitHub, state: dict, reminder_state: dict, sync=None) -> list:
     """
     One reading of the background loop: sync_once (or `sync`, in tests), its
     problems logged and told to My Tasks (report_status). Nothing it raises
     stops the loop: an unexpected error is logged with its traceback, told
-    to the app as 'unexpected', and the next reading tries again.
+    to the app as 'unexpected', and the next reading tries again. Returns the
+    problems' codes, for the check-ins until the next reading.
     """
     error = None
     try:
@@ -970,7 +982,25 @@ def read_once(config: dict, keys: dict, gh: GitHub, state: dict, reminder_state:
         traceback.print_exc()
     if state.get('remindersError'):
         print(f'{now_iso()} Reminders: {state["remindersError"]}', flush=True)
-    report_status(config, gh, state, run_problems(config, state, error))
+    problems = run_problems(config, state, error)
+    report_status(config, gh, state, problems)
+    return problems
+
+
+def wait_for_reading(every: int, check_in, clock=time.time, sleep=time.sleep) -> None:
+    """
+    Wait `every` minutes, calling `check_in` every CHECK_IN_RETRY_MINUTES
+    meanwhile. By the clock, in short sleeps: one long sleep stands still
+    while the Mac is asleep, which would leave the app saying the helper is
+    quiet long after the Mac woke. A clock set back ends the wait.
+    """
+    start = tried = clock()
+    while 0 <= clock() - start < every * 60:
+        sleep(max(0, min(TICK_SECONDS, start + every * 60 - clock())))
+        now = clock()
+        if now - start < every * 60 and now - tried >= CHECK_IN_RETRY_MINUTES * 60:
+            tried = now
+            check_in()
 
 
 def run_loop(every: int) -> int:
@@ -982,6 +1012,7 @@ def run_loop(every: int) -> int:
     state = load_json(STATE_FILE) or {}
     reminder_state = load_json(REMINDERS_STATE_FILE) or {}
     state.update(pid=os.getpid(), every=every, startedAt=now_iso(), error=None)
+    tell_again(state)  # started: the app hears at once
     with open(path(PID_FILE), 'w') as f:
         f.write(str(os.getpid()))
     if config.get('awake'):
@@ -989,14 +1020,18 @@ def run_loop(every: int) -> int:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     try:
         while True:
-            read_once(config, keys, gh, state, reminder_state)
+            problems = read_once(config, keys, gh, state, reminder_state)
             save_json(STATE_FILE, state)
             if config.get('reminders'):
                 save_json(REMINDERS_STATE_FILE, reminder_state)
             if all_stopped(config, state):
                 print(f'{now_iso()} {CHANGED_IN_APP}', flush=True)
                 return 1
-            time.sleep(every * 60)
+
+            def check_in():
+                report_status(config, gh, state, problems)
+                save_json(STATE_FILE, state)
+            wait_for_reading(every, check_in)
     finally:
         if running_pid() == os.getpid():
             os.remove(path(PID_FILE))
@@ -1072,8 +1107,32 @@ def cmd_start(every: int | None) -> int:
 
 
 def cmd_stop() -> int:
-    print('Stopped.' if stop() else 'The helper was not running.')
+    if not stop():
+        print('The helper was not running.')
+        return 0
+    print('Stopped.')
+    if not report_stop():
+        print('My Tasks could not be told, so it shows the helper as quiet about an hour from now.')
     return 0
+
+
+def report_stop(gh=None) -> bool:
+    """
+    Tell My Tasks the helper was stopped on purpose, so it can say so at its
+    next sync. False when a gist couldn't be told. The state is saved, so the
+    next start sees the change and reports at once that it's running.
+    """
+    try:
+        config = load_config()
+        gh = gh or GitHub(secrets(config)[0])
+    except HelperError:
+        return False
+    state = load_json(STATE_FILE) or {}
+    tell_again(state)
+    report_status(config, gh, state, [STOPPED])
+    save_json(STATE_FILE, state)
+    gists = [state['gists'][g['id']] for g in config['gists']]
+    return all(STOPPED in (gs.get('statusProblems') or []) for gs in gists if gs.get('error') != NOT_FOUND)
 
 
 def plural(n: int, word: str) -> str:

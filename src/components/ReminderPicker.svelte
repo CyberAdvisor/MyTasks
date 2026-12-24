@@ -6,12 +6,16 @@
   start date), a month calendar, a time field and Clear Reminder. A date
   chosen in the calendar takes the time field's time. On a repeating task's
   template it asks only for a time, as each copy reminds on its own day.
+  While the helper on the Mac is down, a line on top says it won't alert yet
+  (1.31.0).
   With a mouse or keyboard the typing field has focus when it opens; on
   touch screens it waits for a tap.
 -->
 <script lang="ts">
   import Icon from './Icon.svelte';
   import MonthCalendar from './MonthCalendar.svelte';
+  import { remindersOn } from '../lib/calendar/calendar';
+  import { REMINDER_WAITS, helperDown } from '../lib/calendar/helperStatus';
   import { DEFAULT_TIME, formatTime, parseTypedReminder, reminderAt, reminderDate, reminderLabel, reminderPresets, reminderTime } from '../lib/model/reminder';
   import type { LocalDate } from '../lib/model/types';
 
@@ -63,6 +67,9 @@
 </script>
 
 <div class="reminder">
+  {#if $remindersOn && $helperDown}
+    <p class="waits" role="status"><Icon name="alert" size={13} color="var(--p2)" /><span>{REMINDER_WAITS}</span></p>
+  {/if}
   {#if template}
     <p class="note">Reminder on each copy's day</p>
   {:else}
@@ -121,6 +128,23 @@
     padding: 4px 8px 6px;
     font-size: 13px;
     font-weight: 600;
+  }
+  .waits {
+    display: flex;
+    gap: 6px;
+    /* Wraps within the picker's width instead of widening it. */
+    width: 0;
+    min-width: 100%;
+    margin: 0;
+    padding: 4px 8px 8px;
+    box-sizing: border-box;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-2);
+  }
+  .waits :global(svg) {
+    flex: none;
+    margin-top: 2px;
   }
   .typed-label {
     display: block;

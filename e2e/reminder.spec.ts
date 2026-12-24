@@ -55,9 +55,35 @@ test('A reminder is set, shown, cleared and set again once the helper writes rem
   // Beside the bell, the time with tomorrow's weekday (FR-7.3).
   await expect(page.locator('li.row', { hasText: 'Call the dentist' }).locator('.remind')).toHaveText(/^[A-Z][a-z]{2} 9:00 AM$/);
 
+  // The helper on the Mac is stopped (1.31.0): Today and Scheduled say so, and so does the picker, until it runs again.
+  const files = gh.gists.get([...gh.gists.keys()][0])!.files;
+  const status = (problems: string[], checkedAt = new Date()) =>
+    ({ content: JSON.stringify({ app: 'mytasks-helper', format: 1, checkedAt: checkedAt.toISOString(), problems, checkIn: 30 }) });
+  const warning = page.getByRole('main').getByRole('link', { name: /new and changed reminders won’t alert you yet\. Fix$/ });
+  files['helper.json'] = status(['stopped']);
+  await page.getByText(/^Synced /).click();
+  await openList(page, 'Scheduled');
+  await expect(warning).toContainText('Mac helper stopped today at');
+  files['helper.json'] = status([], new Date(Date.now() - 2 * 3_600_000));
+  await page.getByText(/^Synced /).click();
+  await expect(warning).toContainText('Mac asleep or helper stopped since');
+  await openList(page, 'Today');
+  await expect(warning).toBeVisible();
+  await openList(page, 'Unscheduled');
+  await expect(warning).toHaveCount(0);
+  const waits = page.getByText('This won’t alert you until the helper on your Mac is running again.');
+  await page.getByText('Call the dentist', { exact: true }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Reminder…' }).click();
+  await expect(waits).toBeVisible();
+  await page.keyboard.press('Escape');
+  files['helper.json'] = status([]);
+  await page.getByText(/^Synced /).click();
+  await expect(page.getByRole('link', { name: /^Mac helper quiet/ })).toHaveCount(0);
+
   // The card's chip, which clears it; the bell button comes back.
   await page.getByText('Call the dentist', { exact: true }).dblclick();
   await card(page).getByRole('button', { name: 'Tomorrow, 9:00 AM' }).click();
+  await expect(waits).toHaveCount(0);
   await page.getByRole('button', { name: 'Clear Reminder' }).click();
   await expect(card(page).getByRole('button', { name: 'Reminder' })).toBeVisible();
   await page.keyboard.press('Escape');

@@ -362,18 +362,49 @@ class Status(unittest.TestCase):
             self.assertEqual(json.load(f), cs.status_file('2026-12-11T15:00:00.000Z', ['passphrase', 'reminders-access'],
                                                           {'requestedAt': '2026-12-11T15:42:00.000Z', 'doneAt': '2026-12-11T15:50:00.000Z'}))
 
-    def test_written_when_the_problems_change_or_hours_later(self):
+    def test_written_when_the_problems_change_or_a_check_in_later(self):
         cs.report_status(self.config, self.gh, self.state, [], now=1000.0)
         self.assertEqual(self.status('g1'), cs.status_file(cs.iso(1000.0), []))
         self.assertEqual(self.status('g2')['problems'], [])
-        cs.report_status(self.config, self.gh, self.state, [], now=1000.0 + 3600)
-        self.assertEqual(len(self.gh.writes), 2)  # nothing new within STATUS_HOURS: no gist revision
-        cs.report_status(self.config, self.gh, self.state, ['calendar-access'], now=1000.0 + 3600)
+        cs.report_status(self.config, self.gh, self.state, [], now=1000.0 + 1799)
+        self.assertEqual(len(self.gh.writes), 2)  # nothing new within CHECK_IN_MINUTES: no gist revision
+        cs.report_status(self.config, self.gh, self.state, ['calendar-access'], now=1000.0 + 1799)
         self.assertEqual(self.status('g1')['problems'], ['calendar-access'])
-        later = 1000.0 + 3600 + cs.STATUS_HOURS * 3600
+        later = 1000.0 + 1799 + 30 * 60
         cs.report_status(self.config, self.gh, self.state, ['calendar-access'], now=later)
         self.assertEqual(self.status('g1')['checkedAt'], cs.iso(later))
         self.assertEqual(len(self.gh.writes), 6)
+
+    def wait(self, every, asleep=0):
+        """The minutes wait_for_reading checks in at, and when it ends; the Mac sleeps `asleep` minutes in the first sleep."""
+        now, checks, naps = [0.0], [], [asleep * 60]
+
+        def sleep(seconds):
+            self.assertLessEqual(seconds, cs.TICK_SECONDS)
+            now[0] += seconds + (naps.pop() if naps else 0)
+        cs.wait_for_reading(every, lambda: checks.append(now[0] / 60), clock=lambda: now[0], sleep=sleep)
+        return checks, now[0] / 60
+
+    def test_checks_in_between_readings_whatever_the_interval(self):
+        checks, end = self.wait(60)
+        self.assertEqual(end, 60)
+        self.assertIn(30, checks)  # hourly readings still check in every 30 minutes
+        self.assertEqual(self.wait(1), ([], 1))
+        self.assertEqual(self.wait(60, asleep=480), ([], 481))  # woken after a night: reads within a minute
+
+    def test_stop_is_told_to_the_app_and_the_next_start_clears_it(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(cs, 'SUPPORT_DIR', d):
+            cs.save_json(cs.CONFIG_FILE, self.config)
+            self.read()
+            cs.save_json(cs.STATE_FILE, self.state)
+            self.assertTrue(cs.report_stop(self.gh))
+            self.assertEqual(self.status('g1')['problems'], ['stopped'])
+            self.assertEqual(self.status('g2')['problems'], ['stopped'])
+            self.state = cs.load_json(cs.STATE_FILE)
+            self.read()
+            self.assertEqual(self.status('g1')['problems'], [])
+            with mock.patch.object(self.gh, 'write', side_effect=cs.HelperError('offline')):
+                self.assertFalse(cs.report_stop(self.gh))
 
     def test_a_changed_passphrase_and_a_missing_gist(self):
         self.state['gists'] = {'g1': {'stopped': True}, 'g2': {'error': cs.NOT_FOUND}}

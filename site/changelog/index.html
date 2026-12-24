@@ -32,6 +32,19 @@
 <main class="page">
 <h1>Changelog</h1>
 <p>What changed in each version of My Tasks, newest first. Your tasks are kept in your own GitHub account, in a storage area GitHub calls a gist, encrypted with your passphrase. What’s planned is on the <a href="/roadmap/">Roadmap</a>.</p>
+<h2 id="v1.31.0">1.31.0</h2>
+<p class="updated">December 24, 2026</p>
+<p>The app and the calendar helper change: <a href="https://mytasks.fyi/guide/calendar-events/#update">update the helper on your Mac</a> to be told within the hour. With an older helper, it takes a day.</p>
+<h3>Added</h3>
+<ul>
+<li><strong>Today and Scheduled tell you when the helper on your Mac isn't running</strong>, if you show calendar events or use reminders: since when, and that new and changed reminders won't alert you or that events may be out of date. The Reminder field says so too while you set a reminder.</li>
+<li>Stopping the helper with its <code>stop</code> command shows as <strong>Mac helper stopped</strong> at the app's next sync, with how to start it again.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li>The <strong>Mac helper quiet</strong> line shows after about an hour without word from the helper, not two days. The helper now checks in every half hour, whatever interval you chose for its readings, so the line also shows while your Mac is asleep. A device that's offline no longer takes its own old copy for a quiet helper.</li>
+<li>After your Mac wakes, the helper catches up within about a minute. Before, it first waited out the rest of its interval.</li>
+</ul>
 <h2 id="v1.30.0">1.30.0</h2>
 <p class="updated">December 23, 2026</p>
 <p>Only the app changes.</p>

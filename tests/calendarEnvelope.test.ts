@@ -14,7 +14,7 @@ import { readResync, resyncState, sealResync } from '../src/lib/reminders/resync
 import { readCalendar } from '../src/lib/calendar/events';
 import { isSetupMarker } from '../src/lib/calendar/calendar';
 import status from '../helper/testdata/helper-status.json?raw';
-import { helperNotices, readHelperStatus, STALE_HOURS, OLD_HELPER_DAYS, OUTDATED } from '../src/lib/calendar/helperStatus';
+import { downLine, helperDownFrom, helperNotices, readHelperStatus, STALE_HOURS, OLD_HELPER_DAYS, OUTDATED } from '../src/lib/calendar/helperStatus';
 
 describe('calendar.json from the helper', () => {
   it('decrypts with the gist passphrase and holds the events with their details', async () => {
@@ -67,6 +67,7 @@ describe('helper.json: how the helper is doing (1.28.0)', () => {
     expect(s).toEqual({
       checkedAt: '2026-12-11T15:00:00.000Z',
       problems: ['passphrase', 'reminders-access'],
+      checkIn: 30,
       resync: { requestedAt: '2026-12-11T15:42:00.000Z', doneAt: '2026-12-11T15:50:00.000Z' },
     });
     const notices = helperNotices(s, at(1));
@@ -94,6 +95,30 @@ describe('helper.json: how the helper is doing (1.28.0)', () => {
     expect(quiet.text).toMatch(/asleep or off.*token may have expired or the helper stopped/);
   });
 
+  it('takes a helper that says how often it checks in as quiet after two missed check-ins, by when the sync read it (1.31.0)', () => {
+    const s = { checkedAt: '2026-12-11T15:00:00.000Z', checkIn: 30, problems: [] };
+    expect(helperDownFrom(s, at(1))).toBeNull();
+    expect(helperDownFrom(s, at(1.1))).toEqual({ kind: 'quiet', at: s.checkedAt });
+    // Read in time, then the device was offline for a day: nothing to say about the helper.
+    expect(helperNotices(s, at(24), null, at(0.5))).toEqual([]);
+    expect(helperNotices(s, at(2))[0].line).toMatch(/^Mac helper quiet since (today|yesterday) at /);
+    // Ended by a changed passphrase: that's the notice, not that it's quiet.
+    expect(helperNotices({ ...s, problems: ['passphrase'] }, at(5)).map((n) => n.line)).toEqual(['Mac helper needs the new passphrase']);
+  });
+
+  it('says a stopped helper is stopped at once, and what it means for what\'s in use (1.31.0)', () => {
+    const s = { checkedAt: '2026-12-11T15:00:00.000Z', checkIn: 30, problems: ['stopped'] };
+    const notices = helperNotices(s, at(0.1));
+    expect(notices).toHaveLength(1);
+    expect(notices[0].line).toMatch(/^Mac helper stopped /);
+    expect(notices[0].text).toContain('run its shortcut, My Tasks Calendar');
+    const line = (kind: 'stopped' | 'quiet', events: boolean, reminders: boolean) => downLine({ kind, at: s.checkedAt }, { events, reminders }, at(0.1));
+    expect(line('stopped', true, true)).toMatch(/^Mac helper stopped .+: new and changed reminders won’t alert you yet, and calendar events may be out of date\.$/);
+    expect(line('quiet', false, true)).toMatch(/^Mac asleep or helper stopped since .+: new and changed reminders won’t alert you yet\.$/);
+    expect(line('quiet', true, false)).toMatch(/: calendar events may be out of date\.$/);
+    expect(line('quiet', false, false)).toBeNull();
+  });
+
   it('refuses a file that doesn\'t fit, field by field', () => {
     const good = JSON.parse(status) as Record<string, unknown>;
     for (const bad of [
@@ -101,6 +126,8 @@ describe('helper.json: how the helper is doing (1.28.0)', () => {
       JSON.stringify({ ...good, app: 'mytasks-calendar' }),
       JSON.stringify({ ...good, format: 2 }),
       JSON.stringify({ ...good, checkedAt: 'yesterday' }),
+      JSON.stringify({ ...good, checkIn: 0 }),
+      JSON.stringify({ ...good, checkIn: '30' }),
       JSON.stringify({ ...good, problems: 'passphrase' }),
       JSON.stringify({ ...good, problems: [''] }),
       JSON.stringify({ ...good, problems: ['x'.repeat(41)] }),

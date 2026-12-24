@@ -4,6 +4,22 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.31.0"></a>
+
+## 1.31.0 — 2026-12-24
+
+The app and the calendar helper change: [update the helper on your Mac](https://mytasks.fyi/guide/calendar-events/#update) to be told within the hour. With an older helper, it takes a day.
+
+### Added
+
+- **Today and Scheduled tell you when the helper on your Mac isn't running**, if you show calendar events or use reminders: since when, and that new and changed reminders won't alert you or that events may be out of date. The Reminder field says so too while you set a reminder.
+- Stopping the helper with its `stop` command shows as **Mac helper stopped** at the app's next sync, with how to start it again.
+
+### Changed
+
+- The **Mac helper quiet** line shows after about an hour without word from the helper, not two days. The helper now checks in every half hour, whatever interval you chose for its readings, so the line also shows while your Mac is asleep. A device that's offline no longer takes its own old copy for a quiet helper.
+- After your Mac wakes, the helper catches up within about a minute. Before, it first waited out the rest of its interval.
+
 <a id="v1.30.0"></a>
 
 ## 1.30.0 — 2026-12-23

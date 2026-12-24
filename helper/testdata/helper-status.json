@@ -6,6 +6,7 @@
     "passphrase",
     "reminders-access"
   ],
+  "checkIn": 30,
   "resync": {
     "requestedAt": "2026-12-11T15:42:00.000Z",
     "doneAt": "2026-12-11T15:50:00.000Z"

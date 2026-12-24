@@ -21,6 +21,7 @@
   import CalendarEvents from '../components/CalendarEvents.svelte';
   import DailyNote from '../components/DailyNote.svelte';
   import { dailyNotesOn } from '../lib/notes/setting';
+  import HelperWarning from '../components/HelperWarning.svelte';
   import ScheduledEvents from '../components/ScheduledEvents.svelte';
   import { calendar } from '../lib/calendar/calendar';
   import { hasEventsIn } from '../lib/calendar/events';
@@ -209,6 +210,7 @@
   {/snippet}
 </ViewHeader>
 
+{#if list === 'today' || list === 'scheduled'}<HelperWarning />{/if}
 {#if list === 'today'}
   <CalendarEvents day={ref} label="Today's calendar events" />
   {#if $dailyNotesOn}<DailyNote date={ref} />{/if}
