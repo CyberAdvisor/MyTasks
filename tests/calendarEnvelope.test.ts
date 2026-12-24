@@ -14,7 +14,7 @@ import { readResync, resyncState, sealResync } from '../src/lib/reminders/resync
 import { readCalendar } from '../src/lib/calendar/events';
 import { isSetupMarker } from '../src/lib/calendar/calendar';
 import status from '../helper/testdata/helper-status.json?raw';
-import { downLine, helperDownFrom, helperNotices, readHelperStatus, STALE_HOURS, OLD_HELPER_DAYS, OUTDATED } from '../src/lib/calendar/helperStatus';
+import { downLine, helperDownFrom, helperNotices, readHelperStatus, STALE_HOURS, OLD_HELPER_DAYS, OUTDATED, UPDATE_AVAILABLE } from '../src/lib/calendar/helperStatus';
 
 describe('calendar.json from the helper', () => {
   it('decrypts with the gist passphrase and holds the events with their details', async () => {
@@ -76,7 +76,7 @@ describe('helper.json: how the helper is doing (1.28.0)', () => {
     // Paused by a passphrase change: what that means for reminders already in Apple Reminders (1.28.0).
     expect(notices[0].text).toContain('some may still ring for tasks you’ve completed or changed since, and the Reminder field is hidden');
     expect(helperNotices({ checkedAt: s!.checkedAt, problems: ['from-a-later-helper'] }, at(1))[0].text).toContain('Update My Tasks');
-    expect(helperNotices({ checkedAt: s!.checkedAt, problems: [] }, at(1))).toEqual([]);
+    expect(helperNotices({ checkedAt: s!.checkedAt, checkIn: 30, problems: [] }, at(1))).toEqual([]);
     expect(helperNotices(null, at(1000))).toEqual([]); // no helper, or none that writes events: nothing said
     // Recent events but no helper.json: a helper from before 1.28.0 is running, and is asked to be updated (1.28.1).
     const written = (days: number) => new Date(checked - days * 86_400_000).toISOString();
@@ -84,12 +84,15 @@ describe('helper.json: how the helper is doing (1.28.0)', () => {
     expect(OUTDATED).toMatchObject({ line: 'Mac helper needs updating', hash: 'update' });
     expect(OUTDATED.text).toContain('Running setup alone doesn’t update it'); // 1.28.2: setup reuses the old files
     expect(helperNotices(null, at(0), written(OLD_HELPER_DAYS + 1))).toEqual([]); // events long unchanged: a helper long gone
-    expect(helperNotices({ checkedAt: s!.checkedAt, problems: [] }, at(1), written(1))).toEqual([]); // an up-to-date helper
+    expect(helperNotices({ checkedAt: s!.checkedAt, checkIn: 30, problems: [] }, at(1), written(1))).toEqual([]); // an up-to-date helper
+    // One that reports but doesn't say how often (1.28.0 to 1.30.0): an update is available, after any problem (1.31.1).
+    expect(helperNotices({ checkedAt: s!.checkedAt, problems: ['calendar-access'] }, at(1)).map((n) => n.line)).toEqual(['Mac helper: no calendar access', UPDATE_AVAILABLE.line]);
+    expect(UPDATE_AVAILABLE.hash).toBe('update');
   });
 
   it('says the helper has gone quiet only after STALE_HOURS, naming the likely causes', () => {
     const s = { checkedAt: '2026-12-11T15:00:00.000Z', problems: [] };
-    expect(helperNotices(s, at(STALE_HOURS))).toEqual([]);
+    expect(helperNotices(s, at(STALE_HOURS))).toEqual([UPDATE_AVAILABLE]);
     const [quiet] = helperNotices(s, at(STALE_HOURS + 1));
     expect(quiet.line).toMatch(/^Mac helper quiet since /);
     expect(quiet.text).toMatch(/asleep or off.*token may have expired or the helper stopped/);

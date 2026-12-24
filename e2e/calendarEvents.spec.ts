@@ -192,7 +192,7 @@ test('Settings shows how to set up the helper until it writes this gist, then th
 
   // The helper's status (1.28.0): a problem it reports shows in the sidebar, and Fix opens what to do.
   const files = gh.gists.get([...gh.gists.keys()][0])!.files;
-  const status = (problems: string[]) => ({ content: JSON.stringify({ app: 'mytasks-helper', format: 1, checkedAt: new Date().toISOString(), problems }) });
+  const status = (problems: string[]) => ({ content: JSON.stringify({ app: 'mytasks-helper', format: 1, checkedAt: new Date().toISOString(), problems, checkIn: 30 }) });
   files['helper.json'] = status(['calendar-access']);
   await page.getByText(/^Synced /).click();
   const line = page.getByRole('link', { name: 'Mac helper: no calendar access Fix' });
@@ -222,9 +222,14 @@ test('Settings shows how to set up the helper until it writes this gist, then th
   const resync = page.getByRole('button', { name: 'Resync Reminders' });
   await expect(page.getByText(/^To resync your reminders from here, update the helper on your Mac/)).toBeVisible();
   await expect(resync).toHaveCount(0);
+  // One that reports, but from before 1.31.0: an update is available, with the same steps (1.31.1).
+  files['helper.json'] = { content: status([]).content.replace(',"checkIn":30', '') };
+  await page.getByText(/^Synced /).click();
+  await expect(page.getByRole('link', { name: 'Mac helper update available Fix' })).toBeVisible();
+  await expect(page.getByRole('alert').getByRole('link', { name: 'Update the helper' })).toHaveAttribute('href', 'https://mytasks.fyi/guide/calendar-events/#update');
   files['helper.json'] = status([]);
   await page.getByText(/^Synced /).click();
-  await expect(page.getByRole('link', { name: 'Mac helper needs updating Fix' })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: /^Mac helper (needs updating|update available)/ })).toHaveCount(0);
   await resync.click();
   await expect(page.getByRole('status').filter({ hasText: /^Resync asked for today at .+ Your Mac does it at its next reading/ })).toBeVisible();
   // The request is in the gist, encrypted; the helper reports it done in helper.json.

@@ -90,10 +90,13 @@ python3 -m pip install --user cryptography</code></pre>
 <aside class="tip"><strong>Tip:</strong> so the helper starts again after your Mac restarts, add an automation in Shortcuts: <strong>Automation › Time of Day</strong>, daily, running My Tasks Calendar. Running it while the helper is already running just replaces it.</aside>
 
 <h2 id="update">Update the helper</h2>
-<p>When a new version of My Tasks changes the helper, its release notes say so, and if your Mac's helper is too old, a <strong>Mac helper needs updating</strong> line shows at the bottom of the sidebar. Your token, passphrases and choices are kept, so there's no need to run setup again. Running setup alone doesn't update the helper: it uses the files already on your Mac, and only the download lines in step 2 bring the new ones.</p>
+<p>When a new version of My Tasks changes the helper, the app tells you: a <strong>Mac helper update available</strong> line shows at the bottom of the sidebar, or <strong>Mac helper needs updating</strong> if yours is too old for some features. Your token, passphrases and choices are kept, so there's no need to run setup again. Running setup alone doesn't update the helper: it uses the files already on your Mac, and only the download lines in step 2 bring the new ones.</p>
 <ol>
   <li>On your Mac, open <strong>Terminal</strong> (in Applications › Utilities).</li>
-  <li>Paste the same three lines as in <a href="#setup">Set up the helper</a>, step 2, and press <kbd>Return</kbd>. They download the helper's two files again, over the old ones.</li>
+  <li>Paste these three lines, the same as in setup, and press <kbd>Return</kbd>. They download the helper's two files again, over the old ones, and check that the package it needs is installed.
+    <pre><code>mkdir -p ~/MyTasksHelper &amp;&amp; cd ~/MyTasksHelper
+curl -fsSLO https://raw.githubusercontent.com/CyberAdvisor/MyTasks/main/helper/calendar_sync.py -O https://raw.githubusercontent.com/CyberAdvisor/MyTasks/main/helper/reminders.py
+python3 -m pip install --user cryptography</code></pre></li>
   <li>Open <strong>Shortcuts</strong> and run <strong>My Tasks Calendar</strong>. It replaces the helper that's running with the new one.</li>
   <li>In My Tasks, open <strong>Settings › Calendar and reminders</strong>: within a few minutes, <strong>Your Mac last checked in</strong> shows the time, and the sidebar line goes away.</li>
 </ol>

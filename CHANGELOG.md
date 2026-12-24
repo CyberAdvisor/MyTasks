@@ -4,6 +4,20 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.31.1"></a>
+
+## 1.31.1 — 2026-12-24
+
+Only the app changes. If you've updated the calendar helper for 1.31.0, there's nothing to do.
+
+### Added
+
+- A **Mac helper update available** line at the bottom of the sidebar, with Fix, when the calendar helper on your Mac is older than 1.31.0. Settings › Calendar and reminders says what the update gives you. Before, only this list said there was one.
+
+### Changed
+
+- The Guide's [Update the helper](https://mytasks.fyi/guide/calendar-events/#update) has the lines to paste in its own steps, instead of sending you back to the setup steps for them.
+
 <a id="v1.31.0"></a>
 
 ## 1.31.0 — 2026-12-24

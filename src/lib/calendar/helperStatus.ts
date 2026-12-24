@@ -16,6 +16,9 @@
  * calendar events written within OLD_HELPER_DAYS, a helper is running that
  * old (1.28.1): "Mac helper needs updating", with the Guide's steps.
  * Without recent events, nothing is shown (no helper, or one long gone).
+ * A helper that reports but doesn't say `checkIn` (1.28.0 to 1.30.0) works,
+ * but is told of late: "Mac helper update available" (1.31.1), after any
+ * problem.
  * The sidebar shows the first notice under the sync line (SyncStatus), with
  * Fix opening Settings › Calendar and reminders, which lists them all. Quiet
  * or stopped (`helperDown`) also shows in Today and Scheduled (HelperWarning)
@@ -197,6 +200,13 @@ export const OUTDATED: HelperNotice = {
   hash: 'update',
 };
 
+/** A helper from 1.28.0 to 1.30.0, which checks in only every six hours (1.31.1). */
+export const UPDATE_AVAILABLE: HelperNotice = {
+  line: 'Mac helper update available',
+  text: `There’s a newer helper for your Mac. With it, My Tasks tells you within about an hour when the helper isn’t running and new reminders won’t alert you; with yours, that takes ${STALE_HOURS} hours. Update it on the Mac: copy its two files again, then run its shortcut. Your settings are kept.`,
+  hash: 'update',
+};
+
 /**
  * What to tell the user about a status, most pressing first; empty when all
  * is well. With no status, `calendarAt` (when the gist's calendar events
@@ -213,6 +223,7 @@ export function helperNotices(s: HelperStatus | null, now: Date, calendarAt: str
     const n = NOTICES[code] ?? UNKNOWN;
     if (!out.includes(n)) out.push(n);
   }
+  if (!s.checkIn) out.push(UPDATE_AVAILABLE);
   return out;
 }
 
