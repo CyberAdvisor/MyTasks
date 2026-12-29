@@ -3,7 +3,6 @@
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  ISSUES_URL,
   PROBLEMS_KEPT,
   REPEAT_MS,
   addProblem,
@@ -12,7 +11,6 @@ import {
   isNetworkError,
   logText,
   readProblems,
-  reportUrl,
   type Problem,
 } from '../src/lib/model/problems';
 import { PROBLEMS_KEY, problems, runJob } from '../src/lib/state/problems.svelte';
@@ -81,15 +79,7 @@ describe('the problem log', () => {
     expect(isHarmless('Error: Script error. in a longer message', null)).toBe(false);
   });
 
-  it('prefills a GitHub issue with the details and the browser only', () => {
-    const url = new URL(reportUrl(problem(Date.UTC(2026, 11, 5, 15, 40)), 'Safari 26'));
-    expect(url.origin + url.pathname).toBe(ISSUES_URL);
-    expect(url.searchParams.get('title')).toBe('The daily check failed: TypeError: x is undefined');
-    const body = url.searchParams.get('body')!;
-    expect(body).toContain('What failed: The daily check: priorities and repeats');
-    expect(body).toContain('Version: v1.25.0 (abc1234)');
-    expect(body).toContain('Browser: Safari 26');
-    expect(body).toContain('at sweepRules');
+  it('copies every problem in the log', () => {
     expect(logText([problem(1), problem(2)]).split('\n\n')).toHaveLength(2);
   });
 });

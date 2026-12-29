@@ -1,7 +1,7 @@
 <!--
   Settings (FR-25.1), by category: General, Sync and gists, Your data, Lists
-  and priorities, Tags and contexts, Calendar and reminders, and About My
-  Tasks (`SETTINGS_CATEGORIES`), each its own page at `#/settings/<id>`
+  and priorities, Tags and contexts, Calendar and reminders, Questions,
+  Problems, Suggestions? and About My Tasks (`SETTINGS_CATEGORIES`), each its own page at `#/settings/<id>`
   (views/settings/). On a Mac or iPad the category list sits on the left, the
   open category on the right, `#/settings` opening General; on a phone
   `#/settings` is the list alone, and a category is its own page with
@@ -19,6 +19,7 @@
   import Lists from './settings/Lists.svelte';
   import Tags from './settings/Tags.svelte';
   import Calendar from './settings/Calendar.svelte';
+  import Contact from './settings/Contact.svelte';
   import About from './settings/About.svelte';
   import { SETTINGS_CATEGORIES, categoryName, type SettingsCategory } from '../lib/model/settingsCategories';
   import { go, hrefFor, route } from '../lib/state/route';
@@ -72,6 +73,7 @@
       {:else if open === 'lists'}<Lists />
       {:else if open === 'tags'}<Tags />
       {:else if open === 'calendar'}<Calendar />
+      {:else if open === 'contact'}<Contact />
       {:else}<About />{/if}
     </div>
   </div>

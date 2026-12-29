@@ -79,10 +79,10 @@
         ? [`${t.unreadable === 1 ? '1 task has a date' : `${t.unreadable} tasks have a date`} that couldn’t be read, so ${t.unreadable === 1 ? 'it comes' : 'they come'} in without it; Todoist’s text is in the notes.`]
         : []),
       'Everything in the file is added to what you have; nothing is replaced.',
-      ...(t ? ['Afterwards, check the project against Todoist. Anything that came across wrong can be reported as an issue on GitHub.'] : []),
+      ...(t ? ['Afterwards, check the project against Todoist. If anything came across wrong, tell me in Settings › Questions, Problems, Suggestions?'] : []),
       ...(o
         ? [
-            `Afterwards: move the projects into areas${o.sequential ? ', and add the tag Sequential under Settings › Lists and priorities › Sequential Projects to make those projects sequential' : ''}. Check the projects against OmniFocus; anything that came across wrong can be reported as an issue on GitHub.`,
+            `Afterwards: move the projects into areas${o.sequential ? ', and add the tag Sequential under Settings › Lists and priorities › Sequential Projects to make those projects sequential' : ''}. Check the projects against OmniFocus. If anything came across wrong, tell me in Settings › Questions, Problems, Suggestions?`,
           ]
         : []),
       ...(matches ? [`It adds to ${matches}, matched by name.`] : []),

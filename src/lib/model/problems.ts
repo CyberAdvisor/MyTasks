@@ -3,8 +3,8 @@
  * check's two jobs and unexpected errors, kept in a short log on this device
  * only (never synced, never sent anywhere by the app). The sidebar shows the
  * latest as a red line until its job next succeeds or it's dismissed; the
- * user can copy the details or open a GitHub issue prefilled with them, which
- * they read and submit themselves.
+ * user can copy the details or report them in an email they send themselves
+ * (model/contact.ts).
  *
  * These are the pure parts: reading and checking the stored log, adding to
  * it, and the text for Copy details and Report it.
@@ -18,10 +18,6 @@ export const REPEAT_MS = 60_000;
 export const MESSAGE_CHARS = 500;
 /** The most lines of an error's stack kept, for Report it and Copy details. */
 export const STACK_LINES = 8;
-/** Where a new issue is opened by Report it. */
-export const ISSUES_URL = 'https://github.com/CyberAdvisor/MyTasks/issues/new';
-/** The most characters of a prefilled issue's body, to keep the address within browsers' limits. */
-export const REPORT_CHARS = 4000;
 
 /** What failed: the return check's rules (FR-3.5), its move of completed items (FR-12.2), or anything else unexpected. */
 export type ProblemSource = 'rules' | 'completed' | 'error';
@@ -146,7 +142,7 @@ export function problemTime(at: number): string {
   return new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 }
 
-/** One problem as text, for Copy details, Copy All and the issue's body. */
+/** One problem as text, for Copy details, Copy All and Report it. */
 export function problemText(p: Problem): string {
   const lines = [`What failed: ${SOURCE_NAMES[p.where]}`, `When: ${problemTime(p.at)}`, `Version: ${p.version}`, `Error: ${p.message}`];
   if (p.stack) lines.push('Where in the code:', p.stack);
@@ -156,27 +152,4 @@ export function problemText(p: Problem): string {
 /** Every problem in the log as text, newest first, for Copy All. */
 export function logText(log: readonly Problem[]): string {
   return log.map(problemText).join('\n\n');
-}
-
-/**
- * The address of a new GitHub issue for `p`: its title the problem's title
- * and message, its body the details above and the browser, nothing from the
- * user's tasks. GitHub opens it as a draft the user reads and submits.
- */
-export function reportUrl(p: Problem, browser: string): string {
-  const title = cut(`${problemTitle(p.where)}: ${p.message}`, 120);
-  const body = cut(
-    [
-      'What happened (optional): ',
-      '',
-      '```',
-      problemText(p),
-      `Browser: ${browser}`,
-      '```',
-      '',
-      'Read this before you submit it: these details came from My Tasks on your device.',
-    ].join('\n'),
-    REPORT_CHARS,
-  );
-  return `${ISSUES_URL}?${new URLSearchParams({ title, body }).toString()}`;
 }

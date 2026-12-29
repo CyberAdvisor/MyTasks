@@ -83,4 +83,4 @@ The version you're using is shown at the bottom of the sidebar. Click it to open
 
 My Tasks is open source under the [MIT license](LICENSE). To run it locally or find your way around the code, see [DEVELOPMENT.md](DEVELOPMENT.md). To host your own copy, or change it, see [Your own copy](https://mytasks.fyi/self-hosting/) on the website.
 
-For help, ideas and news of each new milestone, join [r/mytasksfyi](https://www.reddit.com/r/mytasksfyi/) on Reddit. Report bugs in [GitHub issues](https://github.com/CyberAdvisor/MyTasks/issues). If My Tasks helps you, you can [support it on Ko-fi](https://ko-fi.com/Z8O623D716).
+For questions, problems and suggestions, open **Settings › Questions, Problems, Suggestions?** in the app: it writes an email for you to send. If you can't open the app, write to [cyberadvisor@icloud.com](mailto:cyberadvisor@icloud.com). For ideas and news of each new milestone, join [r/mytasksfyi](https://www.reddit.com/r/mytasksfyi/) on Reddit. Bugs are also welcome in [GitHub issues](https://github.com/CyberAdvisor/MyTasks/issues). If My Tasks helps you, you can [support it on Ko-fi](https://ko-fi.com/Z8O623D716).

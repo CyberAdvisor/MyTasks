@@ -39,6 +39,6 @@ export const failureMessages: Record<'storageFull' | 'database', { title: string
   database: {
     title: "Couldn't save",
     message:
-      "Your last change couldn't be saved, so it hasn't happened. Reload My Tasks and try again. If it keeps happening, report it on GitHub.",
+      "Your last change couldn't be saved, so it hasn't happened. Reload My Tasks and try again. If it keeps happening, report it in Settings › Questions, Problems, Suggestions?",
   },
 };

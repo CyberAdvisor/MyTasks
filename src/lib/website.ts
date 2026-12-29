@@ -9,7 +9,7 @@
 /** Where the website lives. */
 const WEBSITE = 'https://mytasks.fyi';
 
-/** The My Tasks community on Reddit, for help, ideas and news (Settings › About My Tasks). */
+/** The My Tasks community on Reddit, for ideas and news (Settings › About My Tasks). */
 export const COMMUNITY = 'https://www.reddit.com/r/mytasksfyi/';
 
 /** The website's pages, by name. tests/website.test.ts checks each exists in site/. */
@@ -44,4 +44,4 @@ export function siteUrl(page: SitePage, hash = ''): string {
  * user's acknowledgment, so it shows which version of the page they read.
  * Change it whenever that page changes (tests/website.test.ts checks they match).
  */
-export const LIMITATIONS_UPDATED = '2026-12-11';
+export const LIMITATIONS_UPDATED = '2026-12-29';

@@ -98,7 +98,7 @@ test('a browser that refuses storage shows what to do, not a blank page (1.28.0)
   await expect(page.getByText('If this is a private or incognito window, open My Tasks in a normal window.')).toBeVisible();
   await expect(page.getByText(/allow them for localhost:\d+\./)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Open the Guide' })).toHaveAttribute('href', 'https://mytasks.fyi/guide/troubleshooting/#storage');
-  await expect(page.getByRole('link', { name: 'Report it' })).toHaveAttribute('href', /^https:\/\/github\.com\/CyberAdvisor\/MyTasks\/issues\/new\?title=Something\+went\+wrong/);
+  await expect(page.getByRole('link', { name: 'Report it' })).toHaveAttribute('href', /^mailto:cyberadvisor@icloud\.com\?subject=My%20Tasks%20Problem.*SecurityError/);
   await expect(page.getByText('SecurityError')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Reload' })).toBeVisible();
 });

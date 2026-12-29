@@ -4,6 +4,21 @@ What changed in each version of My Tasks. The app shows its version at the botto
 
 Versions follow [Semantic Versioning](https://semver.org). The first change to the app in a milestone raises the middle number and later ones the last number; the first number changes only for a major release. Each pull request that changes the app adds its section here and sets the version in `package.json`. The format follows [Keep a Changelog](https://keepachangelog.com).
 
+<a id="v1.32.0"></a>
+
+## 1.32.0 — 2026-12-29
+
+Only the app changes.
+
+### Added
+
+- **Settings › Questions, Problems, Suggestions?** is now the best way to reach me. Fill in your name, contact email, the type and the details, and My Tasks writes an email that opens in your own mail app, for you to add any attachments and send. The version you're using is included; none of your tasks are. If no mail app opens, you can copy the message instead.
+
+### Changed
+
+- **Report it**, on a problem's details, fills in that page instead of opening a public issue on GitHub, so you no longer need to be signed in to GitHub. If My Tasks can't open at all, it opens the email directly.
+- The Guide and the website name the new page first for help. The Guide's [Contact me](https://mytasks.fyi/guide/troubleshooting/#help) has the steps.
+
 <a id="v1.31.1"></a>
 
 ## 1.31.1 — 2026-12-24

@@ -35,7 +35,7 @@ test('Settings › About My Tasks links to the community on Reddit, in a new tab
   await fakeGitHub(context);
   await connect(page);
   await openSettings(page, 'about');
-  const link = page.getByRole('link', { name: 'Help and community (r/mytasksfyi)' });
+  const link = page.getByRole('link', { name: 'Community (r/mytasksfyi)' });
   await expect(link).toHaveAttribute('href', COMMUNITY);
   await expect(link).toHaveAttribute('target', '_blank');
 });

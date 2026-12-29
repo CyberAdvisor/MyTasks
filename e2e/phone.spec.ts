@@ -562,7 +562,7 @@ test('Settings is a list of categories, each its own page with ‹ Settings (FR-
   await connect(page);
   await page.goto('/app/#/settings');
   const nav = page.getByRole('navigation', { name: 'Settings categories' });
-  await expect(nav.getByRole('link')).toHaveCount(7);
+  await expect(nav.getByRole('link')).toHaveCount(8);
   await expect(page.getByRole('heading', { name: 'Appearance' })).toBeHidden();
   await nav.getByRole('link', { name: /^Lists and priorities/ }).tap();
   await expect(page).toHaveURL(/#\/settings\/lists$/);

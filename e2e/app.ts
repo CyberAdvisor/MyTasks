@@ -98,6 +98,7 @@ const SETTINGS_NAMES: Record<string, string> = {
   lists: 'Lists and priorities',
   tags: 'Tags and contexts',
   calendar: 'Calendar and reminders',
+  contact: 'Questions, Problems, Suggestions?',
   about: 'About My Tasks',
 };
 

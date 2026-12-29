@@ -1,10 +1,11 @@
 <!--
   Shown instead of the app when this device's storage couldn't be read at
   start-up (sync.startFailed, 1.28.0): what's wrong, what to do, Reload, the
-  Guide, and Report it with the error.
+  Guide, and Report it, an email with the error (Settings can't open here).
 -->
 <script lang="ts">
-  import { describeError, reportUrl, type Problem } from '../lib/model/problems';
+  import { CONTACT_EMAIL, mailtoUrl, problemMessage } from '../lib/model/contact';
+  import { describeError, type Problem } from '../lib/model/problems';
   import { storageProblem } from '../lib/storageProblem';
   import { versionLabel } from '../lib/version';
   import SiteLink from './SiteLink.svelte';
@@ -24,8 +25,9 @@
   <p class="actions">
     <button type="button" class="btn-primary" onclick={() => location.reload()}>Reload</button>
     <SiteLink page="guideTroubleshooting" hash={text.hash} class="btn-plain">Open the Guide</SiteLink>
-    <a class="btn-plain" href={reportUrl(problem, navigator.userAgent)} target="_blank" rel="noopener noreferrer">Report it</a>
+    <a class="btn-plain" href={mailtoUrl(problemMessage(problem, navigator.userAgent))}>Report it</a>
   </p>
+  <p>Report it opens an email in your mail app. If nothing opens, send the error below to {CONTACT_EMAIL}.</p>
   <p class="error">The browser’s error: <code>{problem.message}</code></p>
 </main>
 

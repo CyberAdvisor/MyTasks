@@ -1,13 +1,16 @@
 <!--
   A problem's details (FR-25.2), opened from the sidebar's red line: what
   failed, when, the version and the error. Copy details puts them on the
-  clipboard; Report it opens a new GitHub issue prefilled with them (and the
-  browser), which the user reads and submits; Dismiss hides the line, the log
+  clipboard; Report it opens Settings › Questions, Problems, Suggestions? with
+  them (and the browser) filled in; Dismiss hides the line, the log
   keeping the problem. Escape closes the dialog and keeps the line.
 -->
 <script lang="ts">
   import { problems } from '../lib/state/problems.svelte';
-  import { SOURCE_NAMES, problemText, problemTime, problemTitle, reportUrl, type Problem } from '../lib/model/problems';
+  import { SOURCE_NAMES, problemText, problemTime, problemTitle, type Problem } from '../lib/model/problems';
+
+  import { fillProblem } from '../lib/state/contact.svelte';
+  import { go } from '../lib/state/route';
 
   let { problem }: { problem: Problem } = $props();
 
@@ -18,6 +21,13 @@
   $effect(() => {
     dialog.showModal();
   });
+
+  /** Report it: the contact page, filled in; the line stays until dismissed. */
+  function report(): void {
+    fillProblem(problem, navigator.userAgent);
+    problems.open = false;
+    go({ kind: 'settings', category: 'contact' });
+  }
 
   async function copy(): Promise<void> {
     try {
@@ -49,13 +59,13 @@
     <dd><code>{problem.message}</code></dd>
   </dl>
   <p class="help">
-    Report it opens a new issue on GitHub with these details and your browser's name, for you to read before you submit it. Every problem on
-    this device is listed in Settings › About My Tasks.
+    Report it fills in an email with these details and your browser's name, for you to read before you send it. Every problem on this
+    device is listed in Settings › About My Tasks.
   </p>
   {#if note}<p class="note" role="status">{note}</p>{/if}
   <div class="actions">
     <button type="button" class="btn-plain" onclick={() => void copy()}>Copy details</button>
-    <a class="btn-plain" href={reportUrl(problem, navigator.userAgent)} target="_blank" rel="noopener noreferrer">Report it</a>
+    <button type="button" class="btn-plain" onclick={report}>Report it</button>
     <button type="button" class="choice" onclick={() => problems.dismiss()}>Dismiss</button>
   </div>
 </dialog>
@@ -109,9 +119,6 @@
     justify-content: flex-end;
     align-items: center;
     gap: 8px;
-  }
-  .actions a {
-    text-decoration: none;
   }
   .choice {
     border: 0;

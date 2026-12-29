@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import SiteLink from '../../components/SiteLink.svelte';
+  import { hrefFor } from '../../lib/state/route';
   import { COMMUNITY } from '../../lib/website';
   import { problems } from '../../lib/state/problems.svelte';
   import { PROBLEMS_KEPT, SOURCE_NAMES, logText, problemTime } from '../../lib/model/problems';
@@ -32,7 +33,7 @@
     <li><SiteLink page="limitations">Risks and limitations</SiteLink></li>
     <li><SiteLink page="privacy">Privacy</SiteLink></li>
     <li><SiteLink page="security">Security</SiteLink></li>
-    <li><a href={COMMUNITY} target="_blank" rel="noopener noreferrer">Help and community (r/mytasksfyi)</a></li>
+    <li><a href={COMMUNITY} target="_blank" rel="noopener noreferrer">Community (r/mytasksfyi)</a></li>
   </ul>
 </section>
 
@@ -58,7 +59,7 @@
   {/if}
   <p class="help">
     The last {PROBLEMS_KEPT} problems on this device, newest first. They're kept on this device only and aren't synced. To report one,
-    copy it into a new issue on GitHub, or ask in r/mytasksfyi.
+    copy it into the Details of <a href={hrefFor({ kind: 'settings', category: 'contact' })}>Questions, Problems, Suggestions?</a>.
   </p>
 </section>
 
@@ -83,6 +84,9 @@
     font-size: 12px;
     overflow-wrap: anywhere;
     user-select: text;
+  }
+  .help a {
+    color: var(--accent-text);
   }
   .none {
     font-size: 14px;

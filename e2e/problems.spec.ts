@@ -45,10 +45,12 @@ test('a failed daily check shows in the sidebar until it next succeeds', async (
   const dialog = page.getByRole('dialog', { name: 'The daily check failed' });
   await expect(dialog).toContainText('The daily check: priorities and repeats');
   await expect(dialog).toContainText('Read refused by the test');
-  const report = dialog.getByRole('link', { name: 'Report it' });
-  await expect(report).toHaveAttribute('href', /^https:\/\/github\.com\/CyberAdvisor\/MyTasks\/issues\/new\?title=The\+daily\+check\+failed/);
-  await page.keyboard.press('Escape');
+  // Report it opens the contact page with the details filled in, and leaves the line.
+  await dialog.getByRole('button', { name: 'Report it' }).click();
   await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/#\/settings\/contact$/);
+  await expect(page.getByRole('button', { name: 'Problem', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Details', { exact: true })).toHaveValue(/Read refused by the test[\s\S]*Browser: /);
   await expect(line).toBeVisible();
 
   // The next check succeeds: the line clears by itself; the log keeps it.

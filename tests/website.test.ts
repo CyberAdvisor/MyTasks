@@ -10,6 +10,8 @@ import appHtml from '../index.html?raw';
 import sitemap from '../site/sitemap.xml?raw';
 import robots from '../site/robots.txt?raw';
 import { COMMUNITY, LIMITATIONS_UPDATED, SITE_PAGES } from '../src/lib/website';
+import { CONTACT_EMAIL } from '../src/lib/model/contact';
+import { categoryName } from '../src/lib/model/settingsCategories';
 import { version } from '../package.json';
 import { VERSION_MARK } from '../src/lib/versionLabel';
 import guideJson from '../guide/guide.json';
@@ -75,6 +77,18 @@ describe('website pages', () => {
     expect(home).toContain('href="/compare/"');
     const header = block(sources['../site/compare/index.html'], '<table class="cmp">', '</tr>');
     expect(header.match(/<th>/g)).toHaveLength(5);
+  });
+
+  it('names the app\'s contact page first for help, with the address for anyone who can\'t open the app', () => {
+    const places = [['index.html', 'id="help"', '</section>'], ['about/index.html', '<main', '</main>'], ['limitations/index.html', 'id="no-warranty"', '</div>'],
+      ['privacy/index.html', '<h2>Contact</h2>', '</main>'], ['guide/troubleshooting/index.html', 'id="help"', '</main>']];
+    for (const [name, start, end] of places) {
+      const text = block(sources[`../site/${name}`], start, end);
+      expect(text, name).toContain(categoryName('contact'));
+      expect(text, name).toContain(`href="mailto:${CONTACT_EMAIL}"`);
+      if (text.includes(COMMUNITY)) expect(text.indexOf(categoryName('contact')), name).toBeLessThan(text.indexOf(COMMUNITY));
+    }
+    expect(block(sources['../site/index.html'], '<footer class="site">', '</footer>')).toContain('<a href="/#help">Contact</a>');
   });
 
   it('points to r/mytasksfyi for help: Home, the footer, Troubleshooting and Limitations item 9', () => {
@@ -184,7 +198,7 @@ describe('website pages', () => {
   it.each(pages)('$name links only to pages, files and anchors that exist', ({ html }) => {
     const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
     for (const [, url] of html.matchAll(/(?:href|src|srcset)="([^"]+)"/g)) {
-      if (/^https?:/.test(url)) continue;
+      if (/^https?:/.test(url) || url === `mailto:${CONTACT_EMAIL}`) continue;
       if (url.startsWith('#')) {
         expect(ids, url).toContain(url.slice(1));
         continue;
