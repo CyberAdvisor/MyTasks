@@ -11,8 +11,10 @@ import page from '../site/changelog/index.html?raw';
 import { version } from '../package.json';
 import readme from '../README.md?raw';
 
-it('shows the package version below the README title', () => {
-  expect(readme.split(/\r?\n/).slice(1).find(line => line.trim())).toBe(`**Current version ${version}**`);
+it('shows the package version and changelog link below the README title', () => {
+  const intro = readme.split(/\r?\n/).slice(1).filter(line => line.trim());
+  expect(intro[0]).toBe(`**Current version ${version}**`);
+  expect(intro[1]).toBe('[View changelog](CHANGELOG.md)');
 });
 
 describe('the Changelog page', () => {
