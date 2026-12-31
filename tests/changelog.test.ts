@@ -9,6 +9,11 @@ import UpdateBanner from '../src/components/UpdateBanner.svelte';
 import source from '../CHANGELOG.md?raw';
 import page from '../site/changelog/index.html?raw';
 import { version } from '../package.json';
+import readme from '../README.md?raw';
+
+it('shows the package version below the README title', () => {
+  expect(readme.split(/\r?\n/).slice(1).find(line => line.trim())).toBe(`**Current version ${version}**`);
+});
 
 describe('the Changelog page', () => {
   it('is up to date with CHANGELOG.md (run npm run changelog)', () => {

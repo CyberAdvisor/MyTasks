@@ -1,5 +1,7 @@
 # My Tasks
 
+**Current version 1.32.0**
+
 **Plan. Do. Succeed.**
 
 A better task manager that is **free**, **private** and **secure**. My Tasks gives you a calm, focused way to plan your work, on every device you own, without a subscription or an account with us.
