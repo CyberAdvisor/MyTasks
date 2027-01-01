@@ -12,6 +12,7 @@
   },
   "homepage": "https://mytasks.fyi",
   "scripts": {
+    "predeploy": "[ ! -x .git/hooks/pre-deploy ] || .git/hooks/pre-deploy",
     "dev": "vite",
     "build": "vite build",
     "preview": "node scripts/serve.mjs",
