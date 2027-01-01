@@ -53,6 +53,10 @@ function website(): Plugin {
       if (readFileSync('site/changelog/index.html', 'utf8') !== changelogPage()) {
         throw new Error('site/changelog/index.html is out of date with CHANGELOG.md: run npm run changelog');
       }
+      const today = readFileSync('docs/images/today.png');
+      if (!today.equals(readFileSync('site/assets/shots/desktop-light.png'))) {
+        throw new Error('The README and website show different Today screenshots. Refresh both with npm run screenshots.');
+      }
       rmSync('dist', { recursive: true, force: true });
     },
     closeBundle() {
